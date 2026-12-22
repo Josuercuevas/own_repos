@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dvoa"
+version = "0.1.0"
+description = "Discrete Virus Optimization Algorithm (DVOA, Cuevas PhD dissertation Chapter 6): five discrete encodings/operators on TSP, CVRP, QAP, GAP and TOP benchmark instances."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "GPL-3.0-or-later" }
+authors = [{ name = "Josue R. Cuevas" }]
+dependencies = ["numpy>=1.21"]
+
+[project.optional-dependencies]
+dev = ["pytest>=7"]
+
+[project.scripts]
+dvoa-experiment = "dvoa.experiments:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+dvoa = ["data/*/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
