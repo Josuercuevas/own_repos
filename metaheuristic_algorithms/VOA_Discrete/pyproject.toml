@@ -10,13 +10,14 @@ readme = "README.md"
 requires-python = ">=3.9"
 license = { text = "GPL-3.0-or-later" }
 authors = [{ name = "Josue R. Cuevas" }]
-dependencies = ["numpy>=1.21"]
+dependencies = ["numpy>=1.21", "numba>=0.57", "scipy>=1.7"]
 
 [project.optional-dependencies]
 dev = ["pytest>=7"]
 
 [project.scripts]
-dvoa-experiment = "dvoa.experiments:main"
+dvoa-experiment = "dvoa.chapter6.experiments:main"
+dvoa-bench = "dvoa.bench.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
