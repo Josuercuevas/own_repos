@@ -1,0 +1,23 @@
+[
+  {
+    "time": "2026-12-22T11:54:28-0600",
+    "command": "/private/tmp/claude-501/s/141576407180/scratchpad/venv/bin/dvoa-bench tune --out results/tuning --workers 13",
+    "dvoa_version": "1.0.0.dev0",
+    "python": "3.9.6",
+    "numpy": "2.0.2",
+    "numba": "0.60.0",
+    "scipy": "1.13.1",
+    "platform": "macOS-26.7.3-arm64-arm-64bit",
+    "machine": "arm64",
+    "tasks": 3240,
+    "to_run": 3240,
+    "stage": "tuning",
+    "kinds": [
+      "tsp",
+      "cvrp",
+      "qap",
+      "gap",
+      "top"
+    ]
+  }
+]

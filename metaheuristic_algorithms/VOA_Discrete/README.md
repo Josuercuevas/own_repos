@@ -1,88 +1,125 @@
-# VOA_Discrete: Discrete Virus Optimization Algorithm (DVOA)
+# VOA_Discrete: the discrete Virus Optimization Algorithm (DVOA)
 
-A Python implementation of the **discrete Virus Optimization Algorithm** of Chapter 6 of the PhD
-dissertation *Virus Optimization Algorithm (VOA): A Novel Meta-heuristic for Optimization
-Problems* (J. R. Cuevas, Yuan Ze University). It includes:
+This repository provides:
 
-* the original VOA loop with five interchangeable discrete techniques (Sec. 6.2): smallest
-  position value, transformation (sigmoid) function, Newton (gravity) method, swap mutation, and
-  the 1-opt/2-opt moves of Fig. 6.3, plus two clearly labelled corrected variants;
-* the five problem types of Sec. 6.3 (TSP, CVRP, QAP, GAP, TOP) with the standard library
-  instances (`src/dvoa/data/`, sources in `SOURCES.md`);
-* a seeded, parallel, resumable experiment runner, a report comparing results with Tables 6.1-6.5,
-  and consistency checks of those tables.
+- **DVOA**, a discrete, memetic version of the Virus Optimization Algorithm (VOA). It keeps
+  VOA's strong and common viruses, intensity rule, antivirus and population control, and works
+  on permutation and assignment problems with local search. See
+  [`docs/ALGORITHM.md`](docs/ALGORITHM.md).
+- **Five benchmark problems**, with standard library instances and published reference values
+  (`src/dvoa/data/`):
 
-> **Read [`docs/SPECIFICATION.md`](docs/SPECIFICATION.md) first.** Chapter 6 does not name its
-> instances or give its budget, VOA settings or decoding rules, so this code is a documented
-> reconstruction. The specification lists every choice made. [`results/RESULTS.md`](results/RESULTS.md)
-> compares the results with the dissertation.
+  | Problem | Instances |
+  |---|---|
+  | TSP | TSPLIB |
+  | CVRP | Augerat A/B/P |
+  | QAP | QAPLIB |
+  | GAP | OR-Library, Yagiura |
+  | TOP | Chao |
+
+- **Baselines** that share the same components and budget, for a fair comparison: iterated local
+  search, a memetic algorithm, and multi-start local search.
+- **A benchmark protocol** fixed before the experiments: separate tuning and test instances,
+  equal tuning effort, 30 seeded runs, and non-parametric tests. See
+  [`docs/PROTOCOL.md`](docs/PROTOCOL.md).
+- **The replication of the dissertation's Chapter 6** (`dvoa.chapter6`), kept as a record. Its
+  findings are in [`results/RESULTS.md`](results/RESULTS.md).
 
 ## Installation
 
-Requires Python ≥ 3.9 and NumPy.
+Requires Python ≥ 3.9, NumPy, numba and SciPy.
 
 ```bash
 cd VOA_Discrete
 python3 -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
-pytest                      # about 100 tests, under a minute
+pytest                       # 153 tests
 ```
+
+The first call of each problem compiles its numba kernels, which takes a few seconds. The
+compiled code is cached.
 
 ## Quick start
 
 ```python
-from dvoa import solve
+import numpy as np
+from dvoa.problems import load
+from dvoa.algorithms import make
 
-r = solve("had12", "swap", max_fes=100_000, seed=1)   # QAPLIB had12, swap mutation
-print(r.best_value, r.best_known, r.gap_percent)
-print(r.best_perm)                                     # the solution, to check independently
+problem = load("tsp", "pr1002")                     # also: cvrp, qap, gap, top
+result = make("dvoa").run(problem, 20_000, np.random.default_rng(1))
+print(result.best_value, result.best_known, result.gap_percent)
+print(result.best_solution)                         # re-check it: problem.objective(np.array(...))
 ```
 
-Methods: `spv`, `tf`, `newton`, `swap`, `opt` (dissertation) and `opt-corrected`, `newton-mass`
-(variants). Instances: `dvoa.INSTANCES` (TSPLIB, QAPLIB, Augerat A, OR-Library GAP, TOP set 1).
-
-## Reproducing the experiments
+The same from the command line:
 
 ```bash
-dvoa-experiment audit                                  # checks of Tables 6.1-6.5, no runs
-scripts/run_experiments.sh 13                          # every experiment in results/, 13 workers
+dvoa-bench solve tsp pr1002 --evals 20000 --seed 1
+dvoa-bench list -v                                   # the test instances and their budgets
+```
+
+To use DVOA on a new problem, implement the small interface in
+[`src/dvoa/problems/base.py`](src/dvoa/problems/base.py):
+
+- `random_solution`
+- `key`
+- `objective`
+- `local_search`
+- `perturb`
+- `crossover` (needed only by the MA baseline)
+- `validate`
+
+## Reproducing the benchmark
+
+```bash
+scripts/run_benchmark.sh 13          # tuning -> comparison -> report, 13 worker processes
 ```
 
 or step by step:
 
 ```bash
-dvoa-experiment run --out results/100k --max-fes 100000 --runs 50 --workers 13
-dvoa-experiment report --out results/100k              # -> REPORT.md, summary.csv
+dvoa-bench tune   --out results/tuning --workers 13        # -> results/tuning/tuned.json
+dvoa-bench run    --out results/main --params results/tuning/tuned.json --workers 13
+dvoa-bench report --out results/main                       # -> REPORT.md, summary.csv
 ```
 
-* Every run has its own seed (`--seed`, default 20261222), derived from the method, instance and
-  run number only, so results do not depend on the number of workers.
-* Runs are appended to `runs.jsonl` as they finish; re-running a command skips finished runs.
-* `metadata.json` records the package, Python and NumPy versions, the platform and the command.
-* A single run can be repeated with `dvoa.experiments.execute(Task(...))`.
+How the results are recorded:
+
+- Each run's seed depends only on (algorithm, instance, run), so results do not depend on the
+  number of workers or the execution order.
+- Finished runs are appended to `runs.jsonl`. Re-running a command continues where it stopped.
+- Each row stores the best solution, the parameters, the seed and the software versions.
+  `metadata.json` records every invocation.
+- An error stops any run whose feasible value beats a proven optimum, because that can only be a
+  bug (`docs/PROTOCOL.md` Sec. 7).
 
 ## Layout
 
 ```
 src/dvoa/
-  instances.py    readers for TSPLIB, QAPLIB, Augerat CVRP, OR-Library GAP, TOP; instance registry
-  problems.py     TSP, CVRP, QAP, GAP, TOP evaluated from permutations (vectorised)
-  evaluator.py    FE budget, best feasible solution, convergence trace, optimum sanity check
-  operators.py    VOA replication and antivirus; permutation moves of Figs. 6.1-6.3
-  encodings.py    the five techniques of Sec. 6.2 and the two variants
-  voa.py          the discrete VOA loop
-  reference.py    Tables 6.1-6.5 transcribed, and the inferred instance of each column
-  audit.py        consistency checks of the published tables
-  experiments.py  experiment runner (CLI: dvoa-experiment)
-  report.py       summaries and comparison with the dissertation
-  data/           benchmark instance files and SOURCES.md
-tests/            unit, property and end-to-end tests
-docs/             SPECIFICATION.md
-scripts/          run_experiments.sh
-results/          REPORT.md, summary.csv and metadata.json per experiment; RESULTS.md
+  problems/     TSP, CVRP, QAP, GAP, TOP: objectives, local search (numba), moves; load(kind, key)
+  algorithms/   voa.py (DVOA), baselines.py (ILS, MA, MLS), base.py (budget, results)
+  bench/        suites (instances, budgets), tune, runner, stats, report, cli (dvoa-bench)
+  chapter6/     replication of dissertation Chapter 6 (CLI: dvoa-experiment)
+  instances.py  file readers
+  data/         instance files, bks.csv (reference values), SOURCES.md
+tests/          model checks against independent code, algorithm, statistics and runner tests
+docs/           ALGORITHM.md, PROTOCOL.md, SPECIFICATION.md (Chapter 6 reconstruction)
+scripts/        run_benchmark.sh, design_study.py, run_experiments.sh (Chapter 6)
+results/        RESULTS.md (Chapter 6 replication), design_study.txt, tuning/, main/
 ```
+
+## Chapter 6 replication
+
+`dvoa-experiment` reproduces the Chapter 6 study as described in the dissertation. See
+[`docs/SPECIFICATION.md`](docs/SPECIFICATION.md) and [`results/RESULTS.md`](results/RESULTS.md).
+
+The published Tables 6.1–6.5 could not be reproduced, and some of their entries are internally
+inconsistent. DVOA is a different design (`docs/ALGORITHM.md` Sec. 5). Its results neither
+confirm nor replace those tables.
 
 ## License
 
-GPL-3.0-or-later, as the original VOA code. The benchmark files keep the terms of their
-original libraries (see `src/dvoa/data/SOURCES.md`).
+GPL-3.0-or-later, as the original VOA code. The benchmark files keep the terms of their original
+libraries (see `src/dvoa/data/SOURCES.md`).

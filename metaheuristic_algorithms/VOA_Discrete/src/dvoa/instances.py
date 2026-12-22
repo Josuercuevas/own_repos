@@ -120,6 +120,17 @@ def read_orlib_gap(path: Path, index: int) -> Dict:
     raise AssertionError("unreachable")
 
 
+def read_single_gap(path: Path) -> Dict:
+    """One-problem GAP file (Yagiura's format): m n, cost (m x n), resource (m x n), capacity."""
+    t = [int(x) for x in _tokens(path)]
+    m, n = t[0], t[1]
+    if len(t) != 2 + 2 * m * n + m:
+        raise ValueError(f"{path.name}: expected {2 + 2 * m * n + m} numbers, found {len(t)}")
+    cost = np.array(t[2: 2 + m * n], dtype=float).reshape(m, n)
+    res = np.array(t[2 + m * n: 2 + 2 * m * n], dtype=float).reshape(m, n)
+    return {"profit": cost, "resource": res, "capacity": np.array(t[2 + 2 * m * n:], dtype=float)}
+
+
 # --------------------------------------------------------------------------- TOP (Chao format)
 def read_top(path: Path) -> Dict:
     """Tsiligirides/Chao TOP file: ``n N``, ``m P``, ``tmax T``, then ``x y score`` lines.

@@ -4,7 +4,10 @@ Distances follow the TSPLIB conventions exactly (nint for EUC_2D, pseudo-Euclide
 ceiling for CEIL_2D), so tour lengths are integers and comparable with the published optima.
 
 Local search: 2-opt and Or-opt (segments of 1-3 cities, both orientations) with K-nearest
-neighbour candidate lists and don't-look bits (Bentley 1992; Johnson & McGeoch 1997).
+neighbour candidate lists and don't-look bits (Bentley 1992; Johnson & McGeoch 1997). The result
+is 2-opt optimal with respect to the candidate lists (the gain criterion used to stop scanning a
+list is exact for 2-opt). For Or-opt the same pruning is a heuristic: some improving relocations
+whose new edges are both long are not examined.
 Kick: segment-swap ("double bridge") with segments of bounded length.
 Crossover (for the memetic GA baseline): order crossover (OX).
 """
