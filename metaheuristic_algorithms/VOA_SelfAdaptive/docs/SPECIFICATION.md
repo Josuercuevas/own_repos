@@ -96,7 +96,7 @@ Figure 5.2 has no population-cap step. The text says only that SaVOA "has the sa
 dynamic population used for the original VOA". This implementation therefore applies VOA's rule:
 when the population exceeds 1000 it is cut to the best `n_initial` (= 2) viruses. This is a big
 perturbation, and it happens repeatedly in long runs. The alternatives can be tested with
-`population_reset_size` and `max_population` (see the sensitivity study in `results/RESULTS.md`).
+`population_reset_size` and `max_population`.
 
 ### 3.5 VOA intensity rule (ambiguity)
 

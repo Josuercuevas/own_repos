@@ -5,7 +5,7 @@ import pytest
 
 from savoa.experiments import Task, build_tasks, execute, main, make_algorithm
 from savoa.reference import FUNCTION_ORDER, MAX_FES, REPORTED, VOA_SETTINGS
-from savoa.report import audit_reported_tests, welch_from_stats
+from savoa.report import welch_from_stats
 
 
 def test_reference_tables_are_complete():
@@ -59,10 +59,6 @@ def test_welch_from_stats():
     assert p == pytest.approx(1.0)
     assert welch_from_stats(0, 0, 30, 0, 0, 30) == 1.0
     assert welch_from_stats(0.0, 0.1, 30, 1.0, 0.1, 30, alternative="less") < 1e-10
-
-
-def test_audit_of_reported_tests_runs():
-    assert len(audit_reported_tests()) == 2 + 8
 
 
 def test_shifted_runs_skip_schwefel_2_26():

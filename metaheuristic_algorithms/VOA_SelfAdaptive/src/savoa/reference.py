@@ -4,8 +4,6 @@
   from Tables 5.2 (30D), 5.5 (100D) and 5.10 (1000D).
 * ``REPORTED[dim][function] = (voa_mean, voa_sd, savoa_mean, savoa_sd)`` of the absolute
   error |F(x) - F(x*)| over 30 runs, from Tables 5.3 (30D), 5.6 (100D) and 5.9 (1000D).
-* ``REPORTED_SIGNIFICANT[dim]``: functions the dissertation reports as significantly different
-  (p = 0.000) in Tables 5.4 / 5.7 / 5.8 and SaVOA/tables.xlsx, with the alternative hypothesis.
 
 Transcribed by hand from rendered PDF pages; double-check against the original before quoting.
 """
@@ -102,11 +100,4 @@ REPORTED: Dict[int, Dict[str, _R]] = {
         "drop_wave": (6.3755e-02, 6.8110e-02, 2.0462e-04, 2.1538e-04),
         "easom": (1.0, 0.0, 1.0, 0.0),
     },
-}
-
-# 30D, Table 5.4 / tables.xlsx sheet "30D": reported p = 0.000 and direction of Ha.
-REPORTED_SIGNIFICANT_30D = {
-    "rosenbrock": "VOA > SaVOA", "schwefel_2_26": "VOA > SaVOA", "schwefel_2_21": "VOA < SaVOA",
-    "ackley": "VOA < SaVOA", "schaffer": "VOA < SaVOA", "griewank": "VOA < SaVOA",
-    "drop_wave": "VOA < SaVOA", "easom": "VOA > SaVOA",
 }

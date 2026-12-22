@@ -11,7 +11,7 @@ from typing import Dict, List, Optional, Tuple
 import numpy as np
 from scipy import stats
 
-from .reference import FUNCTION_ORDER, REPORTED, REPORTED_SIGNIFICANT_30D, RUNS
+from .reference import FUNCTION_ORDER, REPORTED, RUNS
 
 SOLVED = 1e-8  # CEC convention: an error below 1e-8 counts as "found the optimum"
 ALPHA = 0.05
@@ -83,21 +83,6 @@ def compare_to_reported(rep_mean: float, rep_sd: float, s: Dict) -> str:
     if p >= ALPHA:
         return f"consistent (p={p:.2f})" if gap <= 1.0 else f"inconclusive (p={p:.2f}, {gap:.0f} orders apart)"
     return f"{'ours better' if s['mean'] < rep_mean else 'ours worse'} (p={p:.1e})"
-
-
-def audit_reported_tests() -> List[str]:
-    """Recompute the one-sided t-tests of Table 5.4 from the dissertation's own Table 5.3."""
-    lines = [
-        "| Function | Reported Ha | Reported p | Recomputed p (Welch, from Table 5.3 mean/SD, n=30) |",
-        "|---|---|---|---|",
-    ]
-    for f, ha in REPORTED_SIGNIFICANT_30D.items():
-        vm, vs, sm, ss = REPORTED[30][f]
-        alt = "greater" if ha == "VOA > SaVOA" else "less"
-        p = welch_from_stats(vm, vs, RUNS, sm, ss, RUNS, alternative=alt)
-        flag = "" if p < ALPHA else "  **not significant**"
-        lines.append(f"| {f} | {ha} | 0.000 | {p:.3g}{flag} |")
-    return lines
 
 
 def _row_errors(summary: Dict, dim: int, shifted: bool, fes: int, f: str, alg: str) -> Optional[Dict]:
@@ -174,10 +159,6 @@ def write_report(runs: List[Dict], out: Path) -> Path:
             L.append("| " + " | ".join(cells) + " |")
         L.append("")
 
-    L += ["## Re-check of the dissertation's own significance claims (Table 5.4, 30D)", "",
-          "Recomputed from the means and SDs printed in Table 5.3 (no new runs involved).", ""]
-    L += audit_reported_tests()
-    L.append("")
     path = out / "REPORT.md"
     path.write_text("\n".join(L))
     return path

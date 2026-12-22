@@ -6,10 +6,9 @@ A Python implementation of the **Self-adaptive Virus Optimization Algorithm (SaV
 benchmark suite and an experiment harness that re-runs the dissertation's protocol
 (Tables 5.3, 5.6 and 5.9) and compares the results with the published numbers.
 
-> **Read [`docs/SPECIFICATION.md`](docs/SPECIFICATION.md) before using the results.** It maps each
+> **Read [`docs/SPECIFICATION.md`](docs/SPECIFICATION.md) before using the code.** It maps each
 > equation to the code and documents every place where the published description is ambiguous,
-> together with the choice made. [`results/RESULTS.md`](results/RESULTS.md) has the replication
-> results and how they compare with the dissertation.
+> together with the choice made. No experiment results are included in this repository.
 
 ## Installation
 
@@ -47,7 +46,7 @@ with bounds and the known optimum if any) and pass it to `Problem`.
 | `savoa-literal` | `SaVOA(SaVOAConfig(delta_update="literal"))` | SaVOA with Eq. (5-6)/(5-7) exactly as printed |
 | `voa` | `VOA(VOAConfig(...))` | original VOA with the DoE settings of Tables 5.2/5.5/5.10 |
 
-## Reproducing the dissertation experiments
+## Running the dissertation experiments
 
 ```bash
 # 30D, 16 functions x 3 algorithms x 30 runs, 1e6 FEs each (a few minutes on 14 cores)
@@ -84,8 +83,9 @@ src/savoa/
   report.py       summary statistics, Welch tests vs. the dissertation, REPORT.md
 tests/            unit, property and end-to-end tests
 docs/             SPECIFICATION.md
-results/          experiment outputs and RESULTS.md
 ```
+
+Experiment outputs go to the folder given with `--out` (e.g. `results/`, which git ignores).
 
 ## License
 
