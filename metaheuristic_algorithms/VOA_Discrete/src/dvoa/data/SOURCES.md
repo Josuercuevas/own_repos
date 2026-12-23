@@ -140,3 +140,24 @@ Excluded QAPLIB instances (n > 100): esc128, tai150b, tai256c, tho150.
 * **TOP instance files** in the Hammami/Coelho zip (387 files) are byte-identical to the KU Leuven files.
   Chao et al.'s own 1996 results used a different rounding and are not comparable (as noted by
   Hammami et al.).
+
+## CVRP set X (added 2026-12-22)
+
+- **Files.** `cvrp/X-*.vrp` (100 instances) and `cvrp/X-*.sol` (their best known solutions),
+  unmodified. They come from the CVRPLIB downloads
+  `https://galgos.inf.puc-rio.br/cvrplib/index.php/en/download/instance-set/17` (`X.7z`) and
+  `.../download/instance-set-bks/17` (`X-solutions.7z`). Reference: Uchoa, Pecin, Pessoa, Poggi,
+  Vidal & Subramanian, "New benchmark instances for the Capacitated Vehicle Routing Problem",
+  EJOR 257 (2017).
+- **Conventions,** as stated by CVRPLIB for set X: Euclidean distances rounded to the nearest
+  integer (TSPLIB), cost = total distance, number of routes free. These are exactly the CVRP
+  model's conventions.
+- **Reference values.** The `bks.csv` rows `cvrp,X-*` hold the values and the optimal / not
+  optimal flag of the CVRPLIB instance table, accessed 2026-12-22: 61 optimal, 39 best known.
+- **Check.** Every `.sol` file was recomputed with the model's distances. Each visits every
+  customer once, respects capacity, and its cost equals both the printed `Cost` and the table
+  value. This is a unit test: `tests/test_models.py::test_cvrp_x_reference_solutions_reach_their_values`.
+- **Augerat sets A, B, P.** Their CVRPLIB optima assume a fixed number of vehicles. With a free
+  number of routes, cheaper solutions exist, for example on P-n55-k15. Their `bks.csv` status is
+  therefore `fixed_fleet`, and they are used only in unit tests and the design study, never in
+  the benchmark.

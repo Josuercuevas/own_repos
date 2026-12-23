@@ -1,8 +1,10 @@
-"""Capacitated vehicle routing problem (Augerat sets A, B, P; CVRPLIB conventions).
+"""Capacitated vehicle routing problem (CVRPLIB conventions).
 
-Distances are Euclidean rounded to the nearest integer, as in CVRPLIB, so that values are
-comparable with the published optima. The fleet size is not fixed (the number of routes is
-reported); see docs/PROTOCOL.md.
+Distances are Euclidean rounded to the nearest integer and the number of routes is free, the
+conventions of the Uchoa et al. (2017) set X used in the benchmark, so values are directly
+comparable with CVRPLIB's best known solutions. The Augerat sets A, B, P are also shipped (unit
+tests, design study); their CVRPLIB optima assume a fixed number of vehicles, so their reference
+values are marked ``fixed_fleet`` in ``data/bks.csv`` and are not comparable with this model.
 
 Representation: a "giant tour" (permutation of the customers) decoded by the optimal split
 procedure of Prins (2004): the best partition of the sequence into consecutive feasible routes.
@@ -271,9 +273,9 @@ def _neighbour_lists(D, K):
 class CVRP(Problem):
     kind = "cvrp"
     sense = "min"
-    # unlimited fleet vs. the fleet sizes used for some published optima: a value below a proven
-    # optimum is reported as a flag, not treated as a bug
-    reference_comparable = False
+    # free fleet, as in set X: a feasible value below a proven optimum can only be a bug
+    # (Augerat references have status "fixed_fleet" and are never checked)
+    reference_comparable = True
 
     def __init__(self, name: str, path, reference: Reference = Reference(None), neighbours: int = 15):
         data = read_tsplib(path)

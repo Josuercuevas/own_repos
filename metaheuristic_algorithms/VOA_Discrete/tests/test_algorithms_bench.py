@@ -109,3 +109,42 @@ def test_cli_run_resume_and_report(tmp_path: Path):
     t = runner.Task(**rows[0]["task"])
     again = runner.execute(t)
     assert again["best_value"] == rows[0]["best_value"] and again["best_solution"] == rows[0]["best_solution"]
+
+
+def test_infeasible_counts_as_worst_in_per_problem_tests():
+    d = stats._paired_differences(np.array([1.0, np.inf, 2.0, np.inf]), np.array([3.0, 1.0, np.inf, np.inf]))
+    assert d[0] == -2.0 and d[1] > 2.0 and d[2] < -2.0 and d[3] == 0.0
+    table = np.array([[1.0, 2.0, np.inf], [1.0, 3.0, 2.0], [0.5, 1.0, np.inf]])
+    f = stats.friedman(table, ["dvoa", "x", "y"], "dvoa")
+    assert f["instances"] == 3 and f["avg_rank"]["dvoa"] == 1.0
+    assert f["avg_rank"]["y"] > f["avg_rank"]["x"]
+
+
+def _row(alg, inst, value, feasible=True, evals=100):
+    return {"task": {"algorithm": alg, "kind": "qap", "instance": inst, "max_evals": evals,
+                     "base_seed": 1, "params": "{}"},
+            "sense": "min", "best_value": value if feasible else None, "feasible": feasible,
+            "best_known": 10.0, "best_known_status": "optimal",
+            "gap_percent": 10.0 * (value - 10.0) if feasible else None,
+            "seconds": 0.1, "best_solution": [0, 1, 2], "trace": []}
+
+
+def test_report_sections_with_other_reference_and_infeasible_runs(tmp_path: Path):
+    from dvoa.bench.report import write_report
+    rows = []
+    for inst in ("a", "b", "c"):
+        for r in range(4):
+            rows += [_row("dvoa", inst, 10 + r), _row("ils", inst, 11 + r), _row("ma", inst, 12 + r),
+                     _row("mls", inst, 13 + r, feasible=(inst != "c" or r > 0)),
+                     _row("dvoa-nols", inst, 20 + r), _row("ils-nols", inst, 21 + r)]
+    text = write_report(rows, tmp_path).read_text()
+    assert "without local search" in text and "`dvoa-nols` vs" in text
+    assert "1 instances with an infeasible run" in text
+    assert "[3/4 feasible]" in text
+
+
+def test_report_refuses_mixed_budgets(tmp_path: Path):
+    lines = [json.dumps(_row("dvoa", "a", 10, evals=e)) for e in (100, 200)]
+    (tmp_path / "runs.jsonl").write_text("\n".join(lines) + "\n")
+    with pytest.raises(SystemExit, match="different budgets"):
+        bench_main(["report", "--out", str(tmp_path)])

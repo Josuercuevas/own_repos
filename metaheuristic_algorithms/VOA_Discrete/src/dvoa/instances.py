@@ -1,11 +1,10 @@
-"""Readers for the benchmark libraries and the registry of the instances shipped in ``data/``.
+"""Readers for the benchmark libraries shipped in ``data/``.
 
-Sources (see ``data/SOURCES.md``): TSPLIB, QAPLIB, the Augerat A set (CVRP), OR-Library GAP
-(gap1-gap12) and the Tsiligirides/Chao TOP sets.
+Sources (see ``data/SOURCES.md``): TSPLIB, QAPLIB, CVRPLIB (Uchoa et al. set X; Augerat sets
+A, B, P), OR-Library GAP, Yagiura's GAP types C/D/E and the Chao/Tsiligirides TOP sets.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
 from importlib import resources
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
@@ -142,62 +141,3 @@ def read_top(path: Path) -> Dict:
 
 
 # --------------------------------------------------------------------------- registry
-@dataclass(frozen=True)
-class InstanceInfo:
-    key: str
-    kind: str  # tsp | qap | cvrp | gap | top
-    file: str
-    best_known: Optional[float]
-    best_known_source: str
-    proven_optimal: bool = False  # True: best_known is a proven optimum (used for sanity checks)
-    index: int = 1  # problem index inside multi-problem files (GAP)
-
-
-def _qap_opt(name: str) -> float:
-    """Optimal value recomputed from the permutation in the ``.sln`` file.
-
-    QAPLIB solution files do not all use the same orientation (kra30a/kra30b list the inverse
-    permutation of the had* files), and the value printed in kra32.sln (88900) disagrees with its
-    own permutation, whose cost is 88700 (the value listed on the QAPLIB site). Both
-    orientations are feasible solutions, so the smaller cost is the proven optimum."""
-    A, B = read_qaplib(DATA / "qap" / f"{name}.dat")
-    _, perm = read_qaplib_solution(DATA / "qap" / f"{name}.sln")
-    costs = [float((A * B[np.ix_(p, p)]).sum()) for p in (perm, np.argsort(perm))]
-    return min(costs)
-
-
-_GAP_OPT = {  # OR-Library gapinfo.html, optimal values "when solved as maximisation problems"
-    ("gap1", 1): 336, ("gap3", 2): 564, ("gap3", 5): 564, ("gap4", 1): 656, ("gap5", 1): 563,
-    ("gap5", 3): 564, ("gap8", 1): 1133, ("gap8", 2): 1134, ("gap12", 1): 1451,
-}
-_GAP_NAME = {"gap1": "c515", "gap3": "c525", "gap4": "c530", "gap5": "c824", "gap8": "c848",
-             "gap12": "c1060"}
-
-INSTANCES: Dict[str, InstanceInfo] = {}
-
-
-def _add(info: InstanceInfo) -> None:
-    INSTANCES[info.key] = info
-
-
-for _k, _v in {"bier127": 118282, "att48": 10628, "berlin52": 7542, "eil76": 538, "a280": 2579}.items():
-    _add(InstanceInfo(_k, "tsp", f"tsp/{_k}.tsp", _v,
-                      "TSPLIB optimal tour length (integer-rounded distances)", proven_optimal=True))
-for _k in ("had12", "had16", "had20", "kra30a", "kra30b", "kra32"):
-    _add(InstanceInfo(_k, "qap", f"qap/{_k}.dat", _qap_opt(_k), "QAPLIB .sln file", proven_optimal=True))
-for _p in sorted((DATA / "cvrp").glob("*.vrp")):
-    _comment = _p.read_text().split("COMMENT", 1)[1].split("\n", 1)[0]
-    _opt = "Optimal value" in _comment
-    _val = float(_comment.split("value:")[1].strip(" )"))
-    _add(InstanceInfo(_p.stem, "cvrp", f"cvrp/{_p.name}", _val,
-                      "file COMMENT, " + ("optimal" if _opt else "best value known when the file was written")
-                      + " (integer-rounded distances)", proven_optimal=_opt))
-for (_f, _i), _v in _GAP_OPT.items():
-    _add(InstanceInfo(f"{_GAP_NAME[_f]}-{_i}", "gap", f"gap/{_f}.txt", _v,
-                      "OR-Library gapinfo (maximisation)", proven_optimal=True, index=_i))
-for _p in sorted((DATA / "top").glob("*.txt")):
-    _add(InstanceInfo(_p.stem, "top", f"top/{_p.name}", None, "not recorded"))
-
-
-def instance_path(info: InstanceInfo) -> Path:
-    return DATA / info.file

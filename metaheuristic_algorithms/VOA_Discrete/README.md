@@ -2,7 +2,8 @@
 
 This repository provides:
 
-- **DVOA**, a discrete, memetic version of the Virus Optimization Algorithm (VOA). It keeps
+- **DVOA**, the discrete extension of the Virus Optimization Algorithm (VOA; Liang & Cuevas Juárez,
+  2016), as a memetic algorithm. It keeps
   VOA's strong and common viruses, intensity rule, antivirus and population control, and works
   on permutation and assignment problems with local search. See
   [`docs/ALGORITHM.md`](docs/ALGORITHM.md).
@@ -12,7 +13,7 @@ This repository provides:
   | Problem | Instances |
   |---|---|
   | TSP | TSPLIB |
-  | CVRP | Augerat A/B/P |
+  | CVRP | CVRPLIB set X (Uchoa et al. 2017) |
   | QAP | QAPLIB |
   | GAP | OR-Library, Yagiura |
   | TOP | Chao |
@@ -22,8 +23,6 @@ This repository provides:
 - **A benchmark protocol** fixed before the experiments: separate tuning and test instances,
   equal tuning effort, 30 seeded runs, and non-parametric tests. See
   [`docs/PROTOCOL.md`](docs/PROTOCOL.md).
-- **The replication of the dissertation's Chapter 6** (`dvoa.chapter6`), kept as a record. Its
-  findings are in [`results/RESULTS.md`](results/RESULTS.md).
 
 ## Installation
 
@@ -33,7 +32,7 @@ Requires Python ≥ 3.9, NumPy, numba and SciPy.
 cd VOA_Discrete
 python3 -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
-pytest                       # 153 tests
+pytest                       # 56 tests
 ```
 
 The first call of each problem compiles its numba kernels, which takes a few seconds. The
@@ -101,23 +100,13 @@ src/dvoa/
   problems/     TSP, CVRP, QAP, GAP, TOP: objectives, local search (numba), moves; load(kind, key)
   algorithms/   voa.py (DVOA), baselines.py (ILS, MA, MLS), base.py (budget, results)
   bench/        suites (instances, budgets), tune, runner, stats, report, cli (dvoa-bench)
-  chapter6/     replication of dissertation Chapter 6 (CLI: dvoa-experiment)
   instances.py  file readers
   data/         instance files, bks.csv (reference values), SOURCES.md
 tests/          model checks against independent code, algorithm, statistics and runner tests
-docs/           ALGORITHM.md, PROTOCOL.md, SPECIFICATION.md (Chapter 6 reconstruction)
-scripts/        run_benchmark.sh, design_study.py, run_experiments.sh (Chapter 6)
-results/        RESULTS.md (Chapter 6 replication), design_study.txt, tuning/, main/
+docs/           ALGORITHM.md (the algorithm), PROTOCOL.md (benchmark protocol)
+scripts/        run_benchmark.sh, design_study.py
+results/        design_study.txt, tuning/, main/
 ```
-
-## Chapter 6 replication
-
-`dvoa-experiment` reproduces the Chapter 6 study as described in the dissertation. See
-[`docs/SPECIFICATION.md`](docs/SPECIFICATION.md) and [`results/RESULTS.md`](results/RESULTS.md).
-
-The published Tables 6.1–6.5 could not be reproduced, and some of their entries are internally
-inconsistent. DVOA is a different design (`docs/ALGORITHM.md` Sec. 5). Its results neither
-confirm nor replace those tables.
 
 ## License
 

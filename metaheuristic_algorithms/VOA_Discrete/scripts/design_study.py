@@ -10,7 +10,7 @@ from dvoa.problems import load
 from dvoa.algorithms import make
 from dvoa.algorithms.voa import DVOA, DVOAConfig
 from dvoa.algorithms import base as B
-from dvoa.chapter6.operators import antivirus
+from dvoa.algorithms.voa import antivirus
 from dvoa.algorithms.base import Budget, BudgetExhausted, Population, finish
 
 class DVOAx(DVOA):

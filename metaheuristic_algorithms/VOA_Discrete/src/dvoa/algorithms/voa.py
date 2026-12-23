@@ -1,41 +1,58 @@
-"""Discrete Virus Optimization Algorithm (DVOA), the version proposed for publication.
+"""Discrete Virus Optimization Algorithm (DVOA).
 
-It keeps the structure of the original VOA (Liang & Cuevas Juarez 2016) and replaces the
-continuous replication formulas by problem moves:
+DVOA extends the Virus Optimization Algorithm (VOA; Liang & Cuevas Juarez 2016) to permutation and
+assignment problems. It keeps VOA's structure and replaces the continuous replication formulas by
+problem moves:
 
 * Population of viruses ranked by quality; the best ``n_strong`` are *strong*, the rest *common*.
-* Replication: each strong virus produces ``growth_strong`` new viruses by a *small* random
-  change of strength ``max(1, round(kick_strong / intensity))`` (exploitation, the discrete
-  counterpart of Eq. 3-2, whose step shrinks as the intensity grows); each common virus produces
-  ``growth_common`` new viruses by a *large* change of strength ``kick_common`` (exploration,
-  counterpart of Eq. 3-3). A change of strength k is k random moves of the problem's kick
-  neighbourhood (``Problem.perturb``). Each new virus is improved by the problem's local search
-  (memetic variant; ``local_search=False`` disables it).
-* Intensity (after Sec. 3.3.3.1 of the dissertation): increased by one whenever the mean quality
-  of the strong viruses did not improve in an iteration, so the strong viruses' changes shrink
-  while the search stagnates.
-* Antivirus (Eq. 3-1): a random number of common viruses is removed, the worst first.
+* Replication: each strong virus produces ``growth_strong`` new viruses by a *small* random change
+  of strength ``max(1, round(kick_strong / intensity))`` (exploitation; as in VOA, the strong
+  viruses' step shrinks as the intensity grows); each common virus produces ``growth_common`` new
+  viruses by a *large* change of strength ``kick_common`` (exploration). A change of strength k is
+  k random moves of the problem's kick neighbourhood (``Problem.perturb``). Each new virus is
+  improved by the problem's local search (memetic variant; ``local_search=False`` disables it).
+* Intensity: increased by one whenever the mean quality of the strong viruses did not improve in
+  an iteration, so the strong viruses' changes shrink while the search stagnates.
+* Antivirus (``antivirus``): a random number of common viruses is removed, the worst first.
 * Restart: after ``patience`` consecutive iterations without improvement of the strong viruses,
   only the strong viruses survive, the population is refilled to ``n_initial`` with large changes
   (strength ``kick_common``) of the best virus, and the intensity returns to 1.
 * Population limit: when the population exceeds ``max_population`` only the best ``n_initial``
   survive.
 
-Departures from the continuous VOA, all documented in docs/ALGORITHM.md: replication uses problem
-moves instead of Eqs. 3-2/3-3; new viruses go through local search; identical viruses are kept
-only once; the intensity follows the strong viruses rather than the whole population; and the
-stagnation restart. The last two were chosen in a design study on the tuning instances only
-(docs/ALGORITHM.md, Sec. 4).
+Differences from the continuous VOA are listed in docs/ALGORITHM.md.
 """
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass
+from typing import Tuple
 
 import numpy as np
 
-from ..chapter6.operators import antivirus
 from ..problems.base import Problem
 from .base import Budget, BudgetExhausted, Population, RunResult, finish
+
+
+def antivirus(keys_sorted: np.ndarray, n_strong: int, rng: np.random.Generator) -> Tuple[np.ndarray, int]:
+    """VOA's antivirus: remove ``amount ~ U{0, ..., population - strong}`` common viruses, first
+    those worse than or equal to the population mean (worst first), then randomly chosen better
+    ones. Strong viruses are never removed. ``keys_sorted`` must be ascending (lower is better).
+    Returns (keep mask, number removed)."""
+    m = keys_sorted.shape[0]
+    s = min(n_strong, m)
+    keep = np.ones(m, dtype=bool)
+    amount = int(rng.integers(0, m - s, endpoint=True))
+    if amount == 0:
+        return keep, 0
+    common = np.arange(s, m)
+    worse_mask = keys_sorted[common] >= keys_sorted.mean()
+    worse, better = common[worse_mask], common[~worse_mask]
+    if worse.size >= amount:
+        kill = worse[worse.size - amount:]
+    else:
+        kill = np.concatenate([worse, rng.choice(better, amount - worse.size, replace=False)])
+    keep[kill] = False
+    return keep, amount
 
 
 @dataclass(frozen=True)

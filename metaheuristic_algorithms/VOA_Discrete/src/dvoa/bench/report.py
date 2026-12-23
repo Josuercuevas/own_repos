@@ -67,7 +67,7 @@ def _fmt(x: Optional[float], d: int = 2) -> str:
     return "–" if x is None or not np.isfinite(x) else f"{x:.{d}f}"
 
 
-def _section(rows: List[Dict], kind: str, algs: Sequence[str], title: str) -> List[str]:
+def _section(rows: List[Dict], kind: str, algs: Sequence[str], title: str, ref: str = REF) -> List[str]:
     by = defaultdict(lambda: defaultdict(list))  # inst -> alg -> oriented values
     meta = {}
     for r in rows:
@@ -79,11 +79,11 @@ def _section(rows: List[Dict], kind: str, algs: Sequence[str], title: str) -> Li
     insts = [i for i in insts if all(a in by[i] for a in algs)]
     if not insts:
         return []
-    others = [a for a in algs if a != REF]
+    others = [a for a in algs if a != ref]
     lines = [f"### {title}", "",
              "Mean gap to the best known value in % over the runs (best run in brackets). "
-             f"Marks after a mean: comparison of `{REF}` with that algorithm on the instance "
-             "(Mann-Whitney U, Holm, α = 0.05): **+** `dvoa` significantly better, **−** worse, "
+             f"Marks after a mean: comparison of `{ref}` with that algorithm on the instance "
+             f"(Mann-Whitney U, Holm, α = 0.05): **+** `{ref}` significantly better, **−** worse, "
              "**=** no significant difference. Bold: lowest mean on the instance.", "",
              "| Instance | BKS | " + " | ".join(f"`{a}`" for a in algs) + " |",
              "|---|---|" + "---|" * len(algs)]
@@ -94,7 +94,7 @@ def _section(rows: List[Dict], kind: str, algs: Sequence[str], title: str) -> Li
         sense = r0["sense"]
         bk = r0["best_known"]
         vals = {a: [_oriented(r) for r in by[inst][a]] for a in algs}
-        cmp = instance_comparison(vals, REF)
+        cmp = instance_comparison(vals, ref)
         means = {}
         cells = []
         for a in algs:
@@ -102,7 +102,8 @@ def _section(rows: List[Dict], kind: str, algs: Sequence[str], title: str) -> Li
             gaps = [r["gap_percent"] for r in rs if r["gap_percent"] is not None]
             feas = sum(r["feasible"] for r in rs)
             v = np.array(vals[a])
-            means[a] = float(np.mean(v)) if np.all(np.isfinite(v)) else np.inf
+            # per-problem tests use the mean gap (scale-free); an infeasible run makes it +inf
+            means[a] = float(np.mean(gaps)) if feas == len(rs) and len(gaps) == len(rs) else np.inf
             if bk is not None and gaps:
                 best = min(gaps)
                 cell = f"{_fmt(np.mean(gaps))} ({_fmt(best)})"
@@ -118,7 +119,7 @@ def _section(rows: List[Dict], kind: str, algs: Sequence[str], title: str) -> Li
         for k, a in enumerate(algs):
             if means[a] == low and np.isfinite(low):
                 cells[k] = f"**{cells[k]}**"
-            if a != REF:
+            if a != ref:
                 sym = cmp[a][0]
                 cells[k] += f" {'+' if sym == '+' else ('−' if sym == '-' else '=')}"
                 wtl[a][{"+": 0, "=": 1, "-": 2}[sym]] += 1
@@ -126,16 +127,17 @@ def _section(rows: List[Dict], kind: str, algs: Sequence[str], title: str) -> Li
         bks = "–" if bk is None else (f"{bk:g}" + ("" if status == "optimal" else "*"))
         lines.append(f"| {inst} | {bks} | " + " | ".join(cells) + " |")
     lines += ["", "\\* best known, not proven optimal.", ""]
-    lines += ["| `dvoa` vs | better | no sig. difference | worse |", "|---|---|---|---|"]
+    lines += [f"| `{ref}` vs | better | no sig. difference | worse |", "|---|---|---|---|"]
     lines += [f"| `{a}` | {w[0]} | {w[1]} | {w[2]} |" for a, w in wtl.items()]
     T = np.array(table, dtype=float)
-    finite = np.all(np.isfinite(T), axis=1)
-    if finite.sum() >= 2:
-        f = friedman(T[finite], list(algs), REF)
-        lines += ["", f"Over {f['instances']} instances (mean values): average rank (1 = best) "
+    with_inf = int((~np.all(np.isfinite(T), axis=1)).sum())
+    if len(T) >= 2:
+        f = friedman(T, list(algs), ref)
+        lines += ["", f"Over {f['instances']} instances (mean gap; {with_inf} instances with an "
+                  "infeasible run, counted as the worst result): average rank (1 = best) "
                   + ", ".join(f"`{a}` {r:.2f}" for a, r in f["avg_rank"].items())
                   + (f"; Friedman p = {f['friedman_p']:.3g}" if "friedman_p" in f else "")
-                  + "; Wilcoxon signed-rank, Holm, `dvoa` vs "
+                  + f"; Wilcoxon signed-rank, Holm, `{ref}` vs "
                   + ", ".join(f"`{a}` p = {p:.3g}" for a, p in f["wilcoxon_holm"].items()) + "."]
     lines.append("")
     return lines
@@ -163,7 +165,7 @@ def write_report(rows: List[Dict], out: Path, title: str = "DVOA benchmark") -> 
         nols = [a for a in algs_present if a.endswith("-nols")]
         if "dvoa-nols" in nols and len(nols) > 1:
             lines += _section(rows, kind, ["dvoa-nols"] + sorted(a for a in nols if a != "dvoa-nols"),
-                              f"{kind.upper()}: without local search")
+                              f"{kind.upper()}: without local search", ref="dvoa-nols")
     # time
     lines += ["## Mean run time (seconds)", "", "| Problem | " + " | ".join(f"`{a}`" for a in sorted(algs_present)) + " |",
               "|---|" + "---|" * len(algs_present)]

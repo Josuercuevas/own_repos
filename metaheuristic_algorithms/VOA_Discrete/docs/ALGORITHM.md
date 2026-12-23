@@ -1,8 +1,8 @@
 # The discrete Virus Optimization Algorithm (DVOA)
 
-Implementation: `src/dvoa/algorithms/voa.py`. This document describes the algorithm proposed for
-publication. It is a new design. It is **not** the method of the dissertation's Chapter 6, whose
-replication is in `src/dvoa/chapter6/` and `results/RESULTS.md`; Sec. 5 explains the relation.
+Implementation: `src/dvoa/algorithms/voa.py`. DVOA extends the continuous Virus Optimization
+Algorithm (VOA; Liang & Cuevas Juárez, 2016) to discrete permutation and assignment problems,
+keeping VOA's search mechanisms (Sec. 3).
 
 ## 1. Origin
 
@@ -10,11 +10,11 @@ The Virus Optimization Algorithm (VOA; Liang & Cuevas Juárez, 2016) is a popula
 for continuous optimisation. Its viruses have these elements:
 
 - **Strong and common viruses.** The best viruses are *strong* and the rest *common*.
-- **Replication.** Strong viruses replicate with small steps (Eq. 3-2) and common viruses with
-  large steps (Eq. 3-3).
+- **Replication.** Strong viruses replicate with small steps and common viruses with large
+  steps.
 - **Intensity.** It grows when the population stops improving and shrinks the strong viruses'
   steps.
-- **Antivirus.** It removes a random number of the worst common viruses (Eq. 3-1).
+- **Antivirus.** It removes a random number of the worst common viruses.
 - **Population limit.** The population is cut back to its initial size when it grows too large.
 
 DVOA keeps these elements. It replaces the continuous formulas with moves on permutations or
@@ -35,7 +35,7 @@ while evaluations < B:
     m ← mean key of the n_strong best
     if m < prev: stall ← 0  else: stall ← stall + 1;  intensity ← intensity + 1
     prev ← m
-    antivirus: remove r ~ U{0, …, |C|} common viruses, those worse than the mean first (Eq. 3-1)
+    antivirus: remove r ~ U{0, …, |C|} common viruses, those worse than the mean first
     if stall ≥ patience:                                      # stagnation restart
         keep only S; refill to n_initial with LS(perturb(best, kick_common))
         intensity ← 1;  stall ← 0;  prev ← +∞
@@ -64,10 +64,10 @@ parameters chosen by the tuning procedure of `docs/PROTOCOL.md`.
 | VOA (continuous) | DVOA |
 |---|---|
 | Strong and common viruses by rank | Same |
-| Eq. 3-2, step `rand · v / intensity` | `max(1, round(kick_strong / intensity))` random moves |
-| Eq. 3-3, step `rand · v` | `kick_common` random moves |
+| Strong replication, step `rand · v / intensity` | `max(1, round(kick_strong / intensity))` random moves |
+| Common replication, step `rand · v` | `kick_common` random moves |
 | Intensity +1 when the population average does not improve | +1 when the strong viruses' average does not improve |
-| Antivirus, Eq. 3-1 | Same (`chapter6.operators.antivirus`) |
+| Antivirus | Same (`voa.antivirus`) |
 | Population limit → initial size | Same |
 | — | Local search on every new virus (memetic) |
 | — | Duplicate viruses are kept once |
@@ -91,21 +91,15 @@ parameters chosen by the tuning procedure of `docs/PROTOCOL.md`.
    - (c) (b) plus resetting the intensity when the best improves;
    - (d) (b) plus a stagnation restart.
 
-   Variant (d) was best or tied on 7 of the 8 instances. On the GAP instance it was second to
-   MA. It was adopted as DVOA.
+   Results are in `results/design_study.txt` (mean of 8 runs). Variant (d):
+   - had the best mean of all eight algorithms on 4 instances (tai40a, sko49, nug28, rd400);
+   - tied with every other algorithm on 2 (pr264, p1.4.p);
+   - was 0.04% behind the best on A-n60-k9;
+   - was fourth on d10200, behind MA and both ILS settings.
+
+   It was the best of the four variants overall and was adopted as DVOA.
 3. The ablation variants `dvoa-noint`, `dvoa-noav` and `dvoa-nors` measure the contribution of
    the intensity rule, the antivirus and the restart on the test instances.
 
 No change to the algorithm was made after the reported experiments started. If one is ever made,
 it must be recorded in the "Changes" section of `docs/PROTOCOL.md` and the experiments rerun.
-
-## 5. Relation to the dissertation (Chapter 6)
-
-Chapter 6 of the dissertation applied the continuous VOA to five discrete problems through five
-techniques: SPV, transformation function, Newton method, swap mutation and 1-/2-opt. A faithful
-re-implementation (`src/dvoa/chapter6/`) did **not** reproduce Tables 6.1–6.5. Several table
-entries are internally inconsistent: see `results/RESULTS.md`.
-
-DVOA as described here differs from Chapter 6 in its representation, moves and local search. Its
-results must not be presented as reproducing or confirming Chapter 6. A paper based on this code
-should state the relation openly.

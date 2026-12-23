@@ -28,7 +28,7 @@ import numpy as np
 class Reference:
     """Best known value of an instance and where it comes from (``data/bks.csv``)."""
     value: Optional[float]
-    status: str = "unknown"          # optimal | best_known | unknown
+    status: str = "unknown"          # optimal | best_known | unknown | fixed_fleet (CVRP, not comparable)
     source: str = ""
 
 

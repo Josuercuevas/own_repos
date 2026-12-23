@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "dvoa"
 version = "1.0.0.dev0"
-description = "Discrete Virus Optimization Algorithm (DVOA) with local search, baselines and a reproducible benchmark on TSP, CVRP, QAP, GAP and TOP; includes the replication of dissertation Chapter 6."
+description = "Discrete Virus Optimization Algorithm (DVOA) with local search, baselines and a reproducible benchmark on TSP, CVRP, QAP, GAP and TOP."
 readme = "README.md"
 requires-python = ">=3.9"
 license = { text = "GPL-3.0-or-later" }
@@ -16,7 +16,6 @@ dependencies = ["numpy>=1.21", "numba>=0.57", "scipy>=1.7"]
 dev = ["pytest>=7"]
 
 [project.scripts]
-dvoa-experiment = "dvoa.chapter6.experiments:main"
 dvoa-bench = "dvoa.bench.cli:main"
 
 [tool.setuptools.packages.find]

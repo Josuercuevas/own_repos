@@ -10,7 +10,7 @@ from dvoa.problems.cvrp import split
 from dvoa.problems.qap import best_improvement, qap_cost, swap_delta
 
 SAMPLES = [("tsp", "berlin52"), ("tsp", "a280"), ("tsp", "att48"), ("cvrp", "A-n32-k5"),
-           ("cvrp", "A-n65-k9"), ("qap", "had12"), ("qap", "kra30a"), ("gap", "c515-1"),
+           ("cvrp", "X-n101-k25"), ("cvrp", "X-n237-k14"), ("qap", "had12"), ("qap", "kra30a"), ("gap", "c515-1"),
            ("gap", "d05100"), ("top", "p1.2.p"), ("top", "p1.4.p")]
 
 
@@ -163,6 +163,38 @@ def test_cvrp_split_is_optimal():
             if ok:
                 best = min(best, cost)
         assert split(g, p.D, p.q, p.Q)[0] == pytest.approx(best)
+
+
+def test_cvrp_x_reference_solutions_reach_their_values():
+    """Every vendored CVRPLIB set-X solution is feasible for the model, and its cost recomputed
+    with the model's distances equals both the cost printed in the file and the reference in
+    bks.csv. The optimal split of the same customer order can only be cheaper or equal."""
+    import re
+    from dvoa.problems import reference
+    files = sorted((DATA / "cvrp").glob("X-*.sol"))
+    assert len(files) == 100
+    for path in files:
+        name = path.stem
+        p = load("cvrp", name)
+        text = path.read_text()
+        routes = [[int(c) for c in line.split(":")[1].split()] for line in text.splitlines()
+                  if line.startswith("Route")]
+        assert sorted(c for r in routes for c in r) == list(range(1, p.size + 1)), name
+        cost = 0.0
+        for r in routes:
+            assert p.q[r].sum() <= p.Q, name
+            nodes = [0, *r, 0]
+            cost += sum(p.D[a, b] for a, b in zip(nodes, nodes[1:]))
+        printed = float(re.search(r"Cost\s+(\S+)", text).group(1))
+        assert cost == printed == reference("cvrp", name).value, name
+        assert p.key(np.array([c - 1 for r in routes for c in r])) <= cost
+
+
+def test_cvrp_reference_conventions():
+    from dvoa.problems import reference
+    assert load("cvrp", "X-n101-k25").reference_comparable
+    assert reference("cvrp", "X-n101-k25").status == "optimal"
+    assert reference("cvrp", "P-n55-k15").status == "fixed_fleet"  # fixed-fleet optimum
 
 
 def test_qap_reference_solutions_reach_their_values():

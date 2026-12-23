@@ -19,5 +19,22 @@
       "gap",
       "top"
     ]
+  },
+  {
+    "time": "2026-12-22T18:27:58-0600",
+    "command": "/private/tmp/claude-501/s/141576407180/scratchpad/venv/bin/dvoa-bench tune --kinds cvrp --out results/tuning --workers 2",
+    "dvoa_version": "1.0.0.dev0",
+    "python": "3.9.6",
+    "numpy": "2.0.2",
+    "numba": "0.60.0",
+    "scipy": "1.13.1",
+    "platform": "macOS-26.7.3-arm64-arm-64bit",
+    "machine": "arm64",
+    "tasks": 540,
+    "to_run": 540,
+    "stage": "tuning",
+    "kinds": [
+      "cvrp"
+    ]
   }
 ]

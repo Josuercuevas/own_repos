@@ -3,10 +3,13 @@
 * Per instance: two-sided Mann-Whitney U test between DVOA and each other algorithm on the 30
   final values, Holm-corrected over the comparisons of that instance; effect size: Vargha-Delaney
   A12 (probability that a DVOA run is better than a run of the other algorithm; 0.5 = equal).
-* Per problem: Friedman test on the per-instance mean values, average ranks, and Wilcoxon
-  signed-rank tests of DVOA against each other algorithm over instances, Holm-corrected.
+* Per problem: Friedman test on the per-instance mean gaps to the reference value, average ranks,
+  and Wilcoxon signed-rank tests of DVOA against each other algorithm over instances,
+  Holm-corrected. Gaps make the instances comparable in scale.
 
-All values are oriented so that lower is better (``sign * value``) before testing.
+All values are oriented so that lower is better before testing. An infeasible result is +inf, the
+worst possible result: it ranks last in the Mann-Whitney and Friedman tests, and in the Wilcoxon
+test (``_paired_differences``) a finite-vs-infinite pair counts as the largest difference.
 """
 from __future__ import annotations
 
@@ -61,6 +64,20 @@ def instance_comparison(values: Dict[str, Sequence[float]], ref: str, alpha: flo
     return out
 
 
+def _paired_differences(x: np.ndarray, y: np.ndarray) -> np.ndarray:
+    """x - y with +inf (infeasible) as the worst result: inf - inf = 0, and a pair with exactly
+    one infinite value gets a difference larger in magnitude than every finite one."""
+    x, y = np.asarray(x, float), np.asarray(y, float)
+    xi, yi = np.isinf(x), np.isinf(y)
+    d = np.zeros_like(x)
+    both = ~xi & ~yi
+    d[both] = x[both] - y[both]
+    big = (np.abs(d[both]).max() if both.any() else 0.0) + 1.0
+    d[xi & ~yi] = big
+    d[~xi & yi] = -big
+    return d
+
+
 def friedman(table: np.ndarray, algorithms: Sequence[str], ref: str) -> Dict:
     """``table``: instances x algorithms, lower is better. Returns the Friedman statistic and p,
     average ranks, and Holm-adjusted Wilcoxon p-values of ``ref`` against the others."""
@@ -76,8 +93,8 @@ def friedman(table: np.ndarray, algorithms: Sequence[str], ref: str) -> Dict:
     others = [j for j in range(k) if j != i]
     raw = []
     for j in others:
-        d = table[:, i] - table[:, j]
-        raw.append(1.0 if np.all(d == 0) else float(stats.wilcoxon(table[:, i], table[:, j]).pvalue))
+        d = _paired_differences(table[:, i], table[:, j])
+        raw.append(1.0 if np.all(d == 0) else float(stats.wilcoxon(d).pvalue))
     adj = holm(raw) if raw else []
     out["wilcoxon_holm"] = {algorithms[j]: p for j, p in zip(others, adj)}
     out["better_mean_on"] = {algorithms[j]: int((table[:, i] < table[:, j]).sum()) for j in others}

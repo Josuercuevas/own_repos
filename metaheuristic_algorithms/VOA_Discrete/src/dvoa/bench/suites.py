@@ -14,7 +14,8 @@ from ..problems import KINDS, available, load, reference
 
 TUNING: Dict[str, List[str]] = {
     "tsp": ["kroB150", "kroB200", "pr264", "rd400"],
-    "cvrp": ["A-n60-k9", "B-n63-k10", "P-n70-k10"],
+    # set X instances at the 1st, 2nd and 3rd size quartiles of those with n <= 400
+    "cvrp": ["X-n167-k10", "X-n237-k14", "X-n308-k13"],
     "qap": ["nug28", "tai40a", "sko49", "ste36b"],
     "gap": ["c520-1", "b10200", "d10200", "e10200"],
     "top": ["p4.3.k", "p5.3.r", "p7.2.p"],
@@ -24,7 +25,7 @@ TUNING: Dict[str, List[str]] = {
 FACTOR = {"tsp": 20, "cvrp": 100, "qap": 100, "gap": 50, "top": 100}
 MIN_EVALS = 2000
 
-MAX_SIZE = {"tsp": 1002, "cvrp": 1000, "qap": 100, "gap": 400, "top": 1000}
+MAX_SIZE = {"tsp": 1002, "cvrp": 400, "qap": 100, "gap": 400, "top": 1000}
 MIN_SIZE = {"tsp": 100, "cvrp": 1, "qap": 20, "gap": 1, "top": 1}
 
 
@@ -52,8 +53,11 @@ def test_instances(kind: str) -> List[str]:
             continue
         if kind == "top" and _top_set(inst) not in (4, 5, 6, 7):
             continue  # sets 1-3 are small (n <= 33) and solved by every method
-        if reference(kind, inst).value is None:
+        ref = reference(kind, inst)
+        if ref.value is None:
             continue  # no published reference value (mostly trivial TOP cases left out of the literature)
+        if ref.status == "fixed_fleet":
+            continue  # CVRP Augerat sets: optima for a fixed fleet, not comparable with the model
         if MIN_SIZE[kind] <= size(kind, inst) <= MAX_SIZE[kind]:
             out.append(inst)
     return out

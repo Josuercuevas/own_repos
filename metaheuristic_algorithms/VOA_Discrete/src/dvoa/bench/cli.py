@@ -87,6 +87,13 @@ def cmd_report(a):
     seeds = {r["task"]["base_seed"] for r in rows}
     if len(seeds) > 1:
         raise SystemExit(f"runs with different base seeds {sorted(seeds)} in one folder")
+    budgets = {}
+    for r in rows:
+        t = r["task"]
+        budgets.setdefault((t["kind"], t["instance"]), set()).add(t["max_evals"])
+    mixed = sorted(k for k, b in budgets.items() if len(b) > 1)
+    if mixed:
+        raise SystemExit(f"runs with different budgets on the same instance in one folder: {mixed[:5]}")
     print(f"wrote {write_report(rows, out)}")
 
 

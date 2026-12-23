@@ -50,80 +50,80 @@ tsp,tsp225,3916,min,optimal,https://raw.githubusercontent.com/mastqe/tsplib/mast
 tsp,u159,42080,min,optimal,https://raw.githubusercontent.com/mastqe/tsplib/master/solutions
 tsp,u574,36905,min,optimal,https://raw.githubusercontent.com/mastqe/tsplib/master/solutions
 tsp,u724,41910,min,optimal,https://raw.githubusercontent.com/mastqe/tsplib/master/solutions
-cvrp,A-n32-k5,784,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
-cvrp,A-n33-k5,661,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
-cvrp,A-n33-k6,742,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
-cvrp,A-n34-k5,778,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
-cvrp,A-n36-k5,799,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
-cvrp,A-n37-k5,669,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
-cvrp,A-n37-k6,949,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
-cvrp,A-n38-k5,730,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
-cvrp,A-n39-k5,822,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
-cvrp,A-n39-k6,831,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
-cvrp,A-n44-k7,937,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
-cvrp,A-n45-k6,944,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
-cvrp,A-n45-k7,1146,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
-cvrp,A-n46-k7,914,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
-cvrp,A-n48-k7,1073,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
-cvrp,A-n53-k7,1010,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
-cvrp,A-n54-k7,1167,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
-cvrp,A-n55-k9,1073,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
-cvrp,A-n60-k9,1354,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
-cvrp,A-n61-k9,1034,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
-cvrp,A-n62-k8,1288,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
-cvrp,A-n63-k10,1314,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
-cvrp,A-n63-k9,1616,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
-cvrp,A-n64-k9,1401,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
-cvrp,A-n65-k9,1174,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
-cvrp,A-n69-k9,1159,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
-cvrp,A-n80-k10,1763,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
-cvrp,B-n31-k5,672,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
-cvrp,B-n34-k5,788,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
-cvrp,B-n35-k5,955,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
-cvrp,B-n38-k6,805,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
-cvrp,B-n39-k5,549,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
-cvrp,B-n41-k6,829,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
-cvrp,B-n43-k6,742,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
-cvrp,B-n44-k7,909,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
-cvrp,B-n45-k5,751,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
-cvrp,B-n45-k6,678,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
-cvrp,B-n50-k7,741,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
-cvrp,B-n50-k8,1312,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
-cvrp,B-n51-k7,1032,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
-cvrp,B-n52-k7,747,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
-cvrp,B-n56-k7,707,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
-cvrp,B-n57-k7,1153,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
-cvrp,B-n57-k9,1598,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
-cvrp,B-n63-k10,1496,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
-cvrp,B-n64-k9,861,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
-cvrp,B-n66-k9,1316,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
-cvrp,B-n67-k10,1032,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
-cvrp,B-n68-k9,1272,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
-cvrp,B-n78-k10,1221,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
-cvrp,P-n101-k4,681,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
-cvrp,P-n16-k8,450,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
-cvrp,P-n19-k2,212,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
-cvrp,P-n20-k2,216,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
-cvrp,P-n21-k2,211,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
-cvrp,P-n22-k2,216,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
-cvrp,P-n22-k8,603,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
-cvrp,P-n23-k8,529,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
-cvrp,P-n40-k5,458,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
-cvrp,P-n45-k5,510,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
-cvrp,P-n50-k10,696,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
-cvrp,P-n50-k7,554,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
-cvrp,P-n50-k8,631,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
-cvrp,P-n51-k10,741,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
-cvrp,P-n55-k10,694,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
-cvrp,P-n55-k15,989,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
-cvrp,P-n55-k7,568,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
-cvrp,P-n55-k8,588,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
-cvrp,P-n60-k10,744,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
-cvrp,P-n60-k15,968,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
-cvrp,P-n65-k10,792,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
-cvrp,P-n70-k10,827,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
-cvrp,P-n76-k4,593,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
-cvrp,P-n76-k5,627,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
+cvrp,A-n32-k5,784,min,fixed_fleet,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
+cvrp,A-n33-k5,661,min,fixed_fleet,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
+cvrp,A-n33-k6,742,min,fixed_fleet,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
+cvrp,A-n34-k5,778,min,fixed_fleet,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
+cvrp,A-n36-k5,799,min,fixed_fleet,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
+cvrp,A-n37-k5,669,min,fixed_fleet,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
+cvrp,A-n37-k6,949,min,fixed_fleet,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
+cvrp,A-n38-k5,730,min,fixed_fleet,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
+cvrp,A-n39-k5,822,min,fixed_fleet,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
+cvrp,A-n39-k6,831,min,fixed_fleet,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
+cvrp,A-n44-k7,937,min,fixed_fleet,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
+cvrp,A-n45-k6,944,min,fixed_fleet,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
+cvrp,A-n45-k7,1146,min,fixed_fleet,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
+cvrp,A-n46-k7,914,min,fixed_fleet,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
+cvrp,A-n48-k7,1073,min,fixed_fleet,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
+cvrp,A-n53-k7,1010,min,fixed_fleet,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
+cvrp,A-n54-k7,1167,min,fixed_fleet,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
+cvrp,A-n55-k9,1073,min,fixed_fleet,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
+cvrp,A-n60-k9,1354,min,fixed_fleet,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
+cvrp,A-n61-k9,1034,min,fixed_fleet,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
+cvrp,A-n62-k8,1288,min,fixed_fleet,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
+cvrp,A-n63-k10,1314,min,fixed_fleet,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
+cvrp,A-n63-k9,1616,min,fixed_fleet,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
+cvrp,A-n64-k9,1401,min,fixed_fleet,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
+cvrp,A-n65-k9,1174,min,fixed_fleet,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
+cvrp,A-n69-k9,1159,min,fixed_fleet,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
+cvrp,A-n80-k10,1763,min,fixed_fleet,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
+cvrp,B-n31-k5,672,min,fixed_fleet,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
+cvrp,B-n34-k5,788,min,fixed_fleet,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
+cvrp,B-n35-k5,955,min,fixed_fleet,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
+cvrp,B-n38-k6,805,min,fixed_fleet,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
+cvrp,B-n39-k5,549,min,fixed_fleet,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
+cvrp,B-n41-k6,829,min,fixed_fleet,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
+cvrp,B-n43-k6,742,min,fixed_fleet,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
+cvrp,B-n44-k7,909,min,fixed_fleet,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
+cvrp,B-n45-k5,751,min,fixed_fleet,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
+cvrp,B-n45-k6,678,min,fixed_fleet,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
+cvrp,B-n50-k7,741,min,fixed_fleet,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
+cvrp,B-n50-k8,1312,min,fixed_fleet,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
+cvrp,B-n51-k7,1032,min,fixed_fleet,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
+cvrp,B-n52-k7,747,min,fixed_fleet,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
+cvrp,B-n56-k7,707,min,fixed_fleet,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
+cvrp,B-n57-k7,1153,min,fixed_fleet,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
+cvrp,B-n57-k9,1598,min,fixed_fleet,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
+cvrp,B-n63-k10,1496,min,fixed_fleet,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
+cvrp,B-n64-k9,861,min,fixed_fleet,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
+cvrp,B-n66-k9,1316,min,fixed_fleet,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
+cvrp,B-n67-k10,1032,min,fixed_fleet,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
+cvrp,B-n68-k9,1272,min,fixed_fleet,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
+cvrp,B-n78-k10,1221,min,fixed_fleet,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
+cvrp,P-n101-k4,681,min,fixed_fleet,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
+cvrp,P-n16-k8,450,min,fixed_fleet,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
+cvrp,P-n19-k2,212,min,fixed_fleet,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
+cvrp,P-n20-k2,216,min,fixed_fleet,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
+cvrp,P-n21-k2,211,min,fixed_fleet,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
+cvrp,P-n22-k2,216,min,fixed_fleet,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
+cvrp,P-n22-k8,603,min,fixed_fleet,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
+cvrp,P-n23-k8,529,min,fixed_fleet,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
+cvrp,P-n40-k5,458,min,fixed_fleet,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
+cvrp,P-n45-k5,510,min,fixed_fleet,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
+cvrp,P-n50-k10,696,min,fixed_fleet,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
+cvrp,P-n50-k7,554,min,fixed_fleet,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
+cvrp,P-n50-k8,631,min,fixed_fleet,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
+cvrp,P-n51-k10,741,min,fixed_fleet,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
+cvrp,P-n55-k10,694,min,fixed_fleet,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
+cvrp,P-n55-k15,989,min,fixed_fleet,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
+cvrp,P-n55-k7,568,min,fixed_fleet,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
+cvrp,P-n55-k8,588,min,fixed_fleet,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
+cvrp,P-n60-k10,744,min,fixed_fleet,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
+cvrp,P-n60-k15,968,min,fixed_fleet,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
+cvrp,P-n65-k10,792,min,fixed_fleet,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
+cvrp,P-n70-k10,827,min,fixed_fleet,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
+cvrp,P-n76-k4,593,min,fixed_fleet,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
+cvrp,P-n76-k5,627,min,fixed_fleet,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances
 qap,bur26a,5426670,min,unknown,https://coral.ise.lehigh.edu/wp-content/uploads/2014/07/qapsoln.tar.gz
 qap,bur26b,3817852,min,unknown,https://coral.ise.lehigh.edu/wp-content/uploads/2014/07/qapsoln.tar.gz
 qap,bur26c,5426795,min,unknown,https://coral.ise.lehigh.edu/wp-content/uploads/2014/07/qapsoln.tar.gz
@@ -522,3 +522,103 @@ top,p7.4.q,909,max,best_known,http://www.leandro-coelho.com/wp-content/uploads/2
 top,p7.4.r,970,max,best_known,http://www.leandro-coelho.com/wp-content/uploads/2020/06/TOP-Instances-and-Solutions_Final.zip
 top,p7.4.s,1022,max,best_known,http://www.leandro-coelho.com/wp-content/uploads/2020/06/TOP-Instances-and-Solutions_Final.zip
 top,p7.4.t,1077,max,best_known,http://www.leandro-coelho.com/wp-content/uploads/2020/06/TOP-Instances-and-Solutions_Final.zip
+cvrp,X-n101-k25,27591,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances (set X; accessed 2026-12-22)
+cvrp,X-n106-k14,26362,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances (set X; accessed 2026-12-22)
+cvrp,X-n110-k13,14971,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances (set X; accessed 2026-12-22)
+cvrp,X-n115-k10,12747,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances (set X; accessed 2026-12-22)
+cvrp,X-n120-k6,13332,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances (set X; accessed 2026-12-22)
+cvrp,X-n125-k30,55539,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances (set X; accessed 2026-12-22)
+cvrp,X-n129-k18,28940,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances (set X; accessed 2026-12-22)
+cvrp,X-n134-k13,10916,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances (set X; accessed 2026-12-22)
+cvrp,X-n139-k10,13590,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances (set X; accessed 2026-12-22)
+cvrp,X-n143-k7,15700,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances (set X; accessed 2026-12-22)
+cvrp,X-n148-k46,43448,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances (set X; accessed 2026-12-22)
+cvrp,X-n153-k22,21220,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances (set X; accessed 2026-12-22)
+cvrp,X-n157-k13,16876,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances (set X; accessed 2026-12-22)
+cvrp,X-n162-k11,14138,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances (set X; accessed 2026-12-22)
+cvrp,X-n167-k10,20557,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances (set X; accessed 2026-12-22)
+cvrp,X-n172-k51,45607,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances (set X; accessed 2026-12-22)
+cvrp,X-n176-k26,47812,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances (set X; accessed 2026-12-22)
+cvrp,X-n181-k23,25569,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances (set X; accessed 2026-12-22)
+cvrp,X-n186-k15,24145,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances (set X; accessed 2026-12-22)
+cvrp,X-n190-k8,16980,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances (set X; accessed 2026-12-22)
+cvrp,X-n195-k51,44225,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances (set X; accessed 2026-12-22)
+cvrp,X-n200-k36,58578,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances (set X; accessed 2026-12-22)
+cvrp,X-n204-k19,19565,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances (set X; accessed 2026-12-22)
+cvrp,X-n209-k16,30656,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances (set X; accessed 2026-12-22)
+cvrp,X-n214-k11,10856,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances (set X; accessed 2026-12-22)
+cvrp,X-n219-k73,117595,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances (set X; accessed 2026-12-22)
+cvrp,X-n223-k34,40437,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances (set X; accessed 2026-12-22)
+cvrp,X-n228-k23,25742,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances (set X; accessed 2026-12-22)
+cvrp,X-n233-k16,19230,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances (set X; accessed 2026-12-22)
+cvrp,X-n237-k14,27042,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances (set X; accessed 2026-12-22)
+cvrp,X-n242-k48,82751,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances (set X; accessed 2026-12-22)
+cvrp,X-n247-k50,37274,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances (set X; accessed 2026-12-22)
+cvrp,X-n251-k28,38684,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances (set X; accessed 2026-12-22)
+cvrp,X-n256-k16,18839,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances (set X; accessed 2026-12-22)
+cvrp,X-n261-k13,26558,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances (set X; accessed 2026-12-22)
+cvrp,X-n266-k58,75478,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances (set X; accessed 2026-12-22)
+cvrp,X-n270-k35,35291,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances (set X; accessed 2026-12-22)
+cvrp,X-n275-k28,21245,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances (set X; accessed 2026-12-22)
+cvrp,X-n280-k17,33503,min,best_known,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances (set X; accessed 2026-12-22)
+cvrp,X-n284-k15,20215,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances (set X; accessed 2026-12-22)
+cvrp,X-n289-k60,95151,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances (set X; accessed 2026-12-22)
+cvrp,X-n294-k50,47161,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances (set X; accessed 2026-12-22)
+cvrp,X-n298-k31,34231,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances (set X; accessed 2026-12-22)
+cvrp,X-n303-k21,21736,min,best_known,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances (set X; accessed 2026-12-22)
+cvrp,X-n308-k13,25859,min,best_known,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances (set X; accessed 2026-12-22)
+cvrp,X-n313-k71,94043,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances (set X; accessed 2026-12-22)
+cvrp,X-n317-k53,78355,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances (set X; accessed 2026-12-22)
+cvrp,X-n322-k28,29834,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances (set X; accessed 2026-12-22)
+cvrp,X-n327-k20,27532,min,best_known,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances (set X; accessed 2026-12-22)
+cvrp,X-n331-k15,31102,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances (set X; accessed 2026-12-22)
+cvrp,X-n336-k84,139111,min,best_known,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances (set X; accessed 2026-12-22)
+cvrp,X-n344-k43,42050,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances (set X; accessed 2026-12-22)
+cvrp,X-n351-k40,25896,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances (set X; accessed 2026-12-22)
+cvrp,X-n359-k29,51505,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances (set X; accessed 2026-12-22)
+cvrp,X-n367-k17,22814,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances (set X; accessed 2026-12-22)
+cvrp,X-n376-k94,147713,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances (set X; accessed 2026-12-22)
+cvrp,X-n384-k52,65928,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances (set X; accessed 2026-12-22)
+cvrp,X-n393-k38,38260,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances (set X; accessed 2026-12-22)
+cvrp,X-n401-k29,66154,min,best_known,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances (set X; accessed 2026-12-22)
+cvrp,X-n411-k19,19712,min,best_known,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances (set X; accessed 2026-12-22)
+cvrp,X-n420-k130,107798,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances (set X; accessed 2026-12-22)
+cvrp,X-n429-k61,65449,min,best_known,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances (set X; accessed 2026-12-22)
+cvrp,X-n439-k37,36391,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances (set X; accessed 2026-12-22)
+cvrp,X-n449-k29,55233,min,best_known,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances (set X; accessed 2026-12-22)
+cvrp,X-n459-k26,24139,min,best_known,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances (set X; accessed 2026-12-22)
+cvrp,X-n469-k138,221824,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances (set X; accessed 2026-12-22)
+cvrp,X-n480-k70,89449,min,best_known,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances (set X; accessed 2026-12-22)
+cvrp,X-n491-k59,66483,min,best_known,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances (set X; accessed 2026-12-22)
+cvrp,X-n502-k39,69226,min,best_known,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances (set X; accessed 2026-12-22)
+cvrp,X-n513-k21,24201,min,best_known,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances (set X; accessed 2026-12-22)
+cvrp,X-n524-k153,154593,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances (set X; accessed 2026-12-22)
+cvrp,X-n536-k96,94809,min,best_known,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances (set X; accessed 2026-12-22)
+cvrp,X-n548-k50,86700,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances (set X; accessed 2026-12-22)
+cvrp,X-n561-k42,42717,min,best_known,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances (set X; accessed 2026-12-22)
+cvrp,X-n573-k30,50673,min,best_known,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances (set X; accessed 2026-12-22)
+cvrp,X-n586-k159,190316,min,best_known,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances (set X; accessed 2026-12-22)
+cvrp,X-n599-k92,108444,min,best_known,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances (set X; accessed 2026-12-22)
+cvrp,X-n613-k62,59535,min,best_known,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances (set X; accessed 2026-12-22)
+cvrp,X-n627-k43,62164,min,best_known,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances (set X; accessed 2026-12-22)
+cvrp,X-n641-k35,63682,min,best_known,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances (set X; accessed 2026-12-22)
+cvrp,X-n655-k131,106780,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances (set X; accessed 2026-12-22)
+cvrp,X-n670-k130,146332,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances (set X; accessed 2026-12-22)
+cvrp,X-n685-k75,68205,min,best_known,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances (set X; accessed 2026-12-22)
+cvrp,X-n701-k44,81899,min,best_known,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances (set X; accessed 2026-12-22)
+cvrp,X-n716-k35,43327,min,best_known,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances (set X; accessed 2026-12-22)
+cvrp,X-n733-k159,136179,min,best_known,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances (set X; accessed 2026-12-22)
+cvrp,X-n749-k98,77237,min,best_known,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances (set X; accessed 2026-12-22)
+cvrp,X-n766-k71,114410,min,best_known,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances (set X; accessed 2026-12-22)
+cvrp,X-n783-k48,72369,min,best_known,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances (set X; accessed 2026-12-22)
+cvrp,X-n801-k40,73305,min,best_known,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances (set X; accessed 2026-12-22)
+cvrp,X-n819-k171,158118,min,best_known,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances (set X; accessed 2026-12-22)
+cvrp,X-n837-k142,193718,min,best_known,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances (set X; accessed 2026-12-22)
+cvrp,X-n856-k95,88965,min,optimal,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances (set X; accessed 2026-12-22)
+cvrp,X-n876-k59,99291,min,best_known,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances (set X; accessed 2026-12-22)
+cvrp,X-n895-k37,53829,min,best_known,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances (set X; accessed 2026-12-22)
+cvrp,X-n916-k207,329164,min,best_known,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances (set X; accessed 2026-12-22)
+cvrp,X-n936-k151,132715,min,best_known,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances (set X; accessed 2026-12-22)
+cvrp,X-n957-k87,85460,min,best_known,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances (set X; accessed 2026-12-22)
+cvrp,X-n979-k58,118904,min,best_known,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances (set X; accessed 2026-12-22)
+cvrp,X-n1001-k43,72332,min,best_known,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances (set X; accessed 2026-12-22)
