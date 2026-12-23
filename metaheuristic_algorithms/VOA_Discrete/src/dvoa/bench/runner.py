@@ -8,12 +8,13 @@ resumes where it stopped (tasks already in the file are skipped).
 """
 from __future__ import annotations
 
+import itertools
 import json
 import platform
 import sys
 import time
 import zlib
-from concurrent.futures import ProcessPoolExecutor, as_completed
+from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor, wait
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Dict, Iterable, List, Optional
@@ -122,20 +123,34 @@ def run_tasks(tasks: Iterable[Task], out: Path, workers: int, record: Optional[D
     if not quiet:
         print(f"{len(todo)} runs to execute ({len(tasks) - len(todo)} already done) -> {runs_path}", flush=True)
     t0, failed = time.time(), 0
+    # At most a few tasks per worker are in flight: submitting tens of thousands of tasks at once
+    # can deadlock ProcessPoolExecutor on Python < 3.12 (CPython gh-105829, full wake-up pipe).
+    window = max(1, 4 * workers)
+    pending = iter(todo)
     with runs_path.open("a") as fh, ProcessPoolExecutor(max_workers=workers) as pool:
-        futures = {pool.submit(execute, t): t for t in todo}
-        for k, fut in enumerate(as_completed(futures), 1):
-            try:
-                row = fut.result()
-            except Exception as exc:  # keep the other runs; record the failure
-                failed += 1
-                with (out / "errors.jsonl").open("a") as eh:
-                    eh.write(json.dumps({"task": asdict(futures[fut]), "error": repr(exc)}) + "\n")
-                continue
-            fh.write(json.dumps(row) + "\n")
-            fh.flush()
-            if not quiet and (k % max(1, len(todo) // 20) == 0 or k == len(todo)):
-                print(f"  {k}/{len(todo)} done, {time.time() - t0:.0f}s elapsed", flush=True)
+        futures = {}
+        for t in itertools.islice(pending, window):
+            futures[pool.submit(execute, t)] = t
+        k = 0
+        while futures:
+            finished, _ = wait(futures, return_when=FIRST_COMPLETED)
+            for fut in finished:
+                task = futures.pop(fut)
+                k += 1
+                nxt = next(pending, None)
+                if nxt is not None:
+                    futures[pool.submit(execute, nxt)] = nxt
+                try:
+                    row = fut.result()
+                except Exception as exc:  # keep the other runs; record the failure
+                    failed += 1
+                    with (out / "errors.jsonl").open("a") as eh:
+                        eh.write(json.dumps({"task": asdict(task), "error": repr(exc)}) + "\n")
+                    continue
+                fh.write(json.dumps(row) + "\n")
+                fh.flush()
+                if not quiet and (k % max(1, len(todo) // 20) == 0 or k == len(todo)):
+                    print(f"  {k}/{len(todo)} done, {time.time() - t0:.0f}s elapsed", flush=True)
     if failed:
         raise RuntimeError(f"{failed} run(s) failed; see {out / 'errors.jsonl'}")
     wanted = {t.key for t in tasks}

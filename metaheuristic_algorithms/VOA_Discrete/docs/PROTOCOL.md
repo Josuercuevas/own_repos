@@ -153,3 +153,9 @@ regenerated from `runs.jsonl` with `dvoa-bench report`.
   - CVRP was re-tuned with the unchanged procedure of Sec. 5, and its comparison was rerun.
     The Augerat CVRP rows of both stages were discarded unread.
   - Nothing else changed.
+- **2026-12-22, runner fix, no effect on results.** The first attempts at the main comparison
+  produced no results. Submitting about 90,000 tasks at once deadlocked Python 3.9's
+  `ProcessPoolExecutor` (CPython gh-105829). The runner now keeps at most four tasks per worker
+  in flight. Each run's seed depends only on its task, so results do not depend on submission
+  order. The CVRP set-X runs finished before the restart (966) were kept: their task keys are
+  identical.
