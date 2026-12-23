@@ -89,8 +89,9 @@ def read_qaplib(path: Path) -> Tuple[np.ndarray, np.ndarray]:
 
 
 def read_qaplib_solution(path: Path) -> Tuple[float, np.ndarray]:
-    """QAPLIB ``.sln``: n, optimal value, then the optimal permutation (1-based)."""
-    t = _tokens(path)
+    """QAPLIB ``.sln``: n, optimal value, then the optimal permutation (1-based). Some files
+    separate the permutation with commas."""
+    t = Path(path).read_text().replace(",", " ").split()
     n = int(t[0])
     return float(t[1]), np.array(t[2: 2 + n], dtype=int) - 1
 

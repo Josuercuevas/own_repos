@@ -43,7 +43,7 @@ are collected in `bks.csv` (`kind,key,value,sense,status,source`, 524 rows).
 | `gap/` | 16 OR-Library files (`gap1.txt`..`gap12.txt`, `gapa.txt`..`gapd.txt`) + 45 Yagiura files (`c05100`..`c801600`, `d05100`..`d801600`, `e05100`..`e801600`) | OR-Library GAP (Beasley); Yagiura types C/D/E | `https://people.brunel.ac.uk/~mastjjb/jeb/orlib/files/` (http redirects to https); `http://www.al.cm.is.nagoya-u.ac.jp/~yagiura/gap/gap_{c,d,e}.tar.gz` |
 | `top/` | 387 `.txt` (sets 1-7: 54, 33, 60, 60, 78, 42, 60) | Chao, Golden, Wasil 1996 (sets 1-3 derived from Tsiligirides) | `https://www.mech.kuleuven.be/en/mim/op/instances/{TsiligiridesTOP1,TsiligiridesTOP2,TsiligiridesTOP3,ChaoTOP4,ChaoTOP5,ChaoTOP6,ChaoTOP7}` (zip files) |
 
-Excluded QAPLIB instances (n > 100): esc128, tai150b, tai256c, tho150.
+Excluded QAPLIB instances (n > 100) at first: esc128, tai150b, tai256c, tho150 (the first three were added later; see "Held-out instances").
 
 ### Reference values: sources and status (`bks.csv`)
 
@@ -161,3 +161,16 @@ Excluded QAPLIB instances (n > 100): esc128, tai150b, tai256c, tho150.
   number of routes, cheaper solutions exist, for example on P-n55-k15. Their `bks.csv` status is
   therefore `fixed_fleet`, and they are used only in unit tests and the design study, never in
   the benchmark.
+
+## Held-out instances (added 2026-12-23)
+
+Added for the held-out suite of the final evaluation (`docs/PROTOCOL.md`, Sec. 4). No algorithm
+was run on them before the design of DVOA was frozen.
+
+| Folder | Files | Source | Reference values (`bks.csv`) |
+|---|---|---|---|
+| `tsp/` | u1060, vm1084, pcb1173, d1291, rl1304, rl1323, nrw1379, fl1400, u1432 (`.tsp`) | `https://raw.githubusercontent.com/mastqe/tsplib/master/<name>.tsp` | proven optima from `.../master/solutions` (status `optimal`) |
+| `qap/` | esc128, tai150b, tho150 (`.dat` + `.sln`) | `qapdata.tar.gz` and `qapsoln.tar.gz` above | header line of each `.sln` (status `unknown`, as for every QAP row). The permutations of esc128 and tho150 reach their value in the inverse convention; the test suite checks every `.sln` |
+
+The held-out CVRP instances (set X, 410 ≤ n ≤ 490) were already vendored with set X.
+QAPLIB instance tai256c (n = 256) is still excluded.

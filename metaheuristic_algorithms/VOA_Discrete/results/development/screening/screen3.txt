@@ -1,0 +1,28 @@
+== tsp
+  kroB150      newer=0.002 newer-basin-ks2x=0.001 newer-noint-ksILS=0.002 newer-basin-ks2x-noav=0.001
+  kroB200      newer=0.000 newer-basin-ks2x=0.000 newer-noint-ksILS=0.000 newer-basin-ks2x-noav=0.000
+  pr264        newer=0.000 newer-basin-ks2x=0.000 newer-noint-ksILS=0.000 newer-basin-ks2x-noav=0.000
+  rd400        newer=0.105 newer-basin-ks2x=0.192 newer-noint-ksILS=0.111 newer-basin-ks2x-noav=0.152
+  avg rank: newer=2.50 newer-basin-ks2x=2.62 newer-noint-ksILS=2.50 newer-basin-ks2x-noav=2.38
+== cvrp
+  X-n167-k10   newer=1.109 newer-basin-ks2x=1.308 newer-noint-ksILS=1.240 newer-basin-ks2x-noav=1.247
+  X-n237-k14   newer=1.143 newer-basin-ks2x=1.039 newer-noint-ksILS=1.348 newer-basin-ks2x-noav=1.156
+  X-n308-k13   newer=2.083 newer-basin-ks2x=1.882 newer-noint-ksILS=2.084 newer-basin-ks2x-noav=1.796
+  avg rank: newer=2.00 newer-basin-ks2x=2.33 newer-noint-ksILS=3.33 newer-basin-ks2x-noav=2.33
+== qap
+  nug28        newer=0.046 newer-basin-ks2x=0.000 newer-noint-ksILS=0.000 newer-basin-ks2x-noav=0.000
+  tai40a       newer=1.503 newer-basin-ks2x=1.204 newer-noint-ksILS=1.364 newer-basin-ks2x-noav=1.311
+  sko49        newer=0.168 newer-basin-ks2x=0.064 newer-noint-ksILS=0.065 newer-basin-ks2x-noav=0.070
+  ste36b       newer=0.000 newer-basin-ks2x=0.000 newer-noint-ksILS=0.000 newer-basin-ks2x-noav=0.000
+  avg rank: newer=3.62 newer-basin-ks2x=1.62 newer-noint-ksILS=2.38 newer-basin-ks2x-noav=2.38
+== gap
+  c520-1       newer=0.000 newer-basin-ks2x=0.000 newer-noint-ksILS=0.000 newer-basin-ks2x-noav=0.000
+  b10200       newer=0.156 newer-basin-ks2x=0.166 newer-noint-ksILS=0.159 newer-basin-ks2x-noav=0.226
+  d10200       newer=1.391 newer-basin-ks2x=1.244 newer-noint-ksILS=1.170 newer-basin-ks2x-noav=1.190
+  e10200       newer=0.900 newer-basin-ks2x=0.732 newer-noint-ksILS=0.676 newer-basin-ks2x-noav=0.650
+  avg rank: newer=2.88 newer-basin-ks2x=2.88 newer-noint-ksILS=1.88 newer-basin-ks2x-noav=2.38
+== top
+  p4.3.k       newer=0.326 newer-basin-ks2x=0.359 newer-noint-ksILS=0.305 newer-basin-ks2x-noav=0.131
+  p5.3.r       newer=0.000 newer-basin-ks2x=0.000 newer-noint-ksILS=0.000 newer-basin-ks2x-noav=0.000
+  p7.2.p       newer=0.599 newer-basin-ks2x=1.238 newer-noint-ksILS=1.457 newer-basin-ks2x-noav=0.429
+  avg rank: newer=2.50 newer-basin-ks2x=3.17 newer-noint-ksILS=2.83 newer-basin-ks2x-noav=1.50

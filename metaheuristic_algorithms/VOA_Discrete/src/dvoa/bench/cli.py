@@ -20,10 +20,10 @@ import numpy as np
 from ..algorithms import ALGORITHMS, make
 from ..problems import KINDS, load
 from .runner import DEFAULT_SEED, Task, load_runs, params_json, run_tasks
-from .suites import TUNING, budget, size, test_instances
+from .suites import HELDOUT, TUNING, budget, size, suite_instances, test_instances
 from .tune import tune, tuned_params
 
-MAIN_ALGORITHMS = "dvoa,ils,ma,mls,dvoa-noint,dvoa-noav,dvoa-nors"
+MAIN_ALGORITHMS = "dvoa,ils,ma,mls,dvoa-v1,dvoa-nobasin,dvoa-nodrift,dvoa-noint,dvoa-noav,dvoa-nors"
 
 
 def _split(v: str) -> List[str]:
@@ -33,7 +33,8 @@ def _split(v: str) -> List[str]:
 def cmd_list(a):
     for kind in _split(a.kinds):
         test = test_instances(kind)
-        print(f"{kind}: {len(test)} test instances, {len(TUNING[kind])} tuning instances")
+        print(f"{kind}: {len(test)} test instances, {len(TUNING[kind])} tuning instances, "
+              f"{len(HELDOUT[kind])} held-out instances")
         for inst in test if a.verbose else []:
             print(f"   {inst:12s} size {size(kind, inst):5d}  evals {budget(kind, inst)}")
 
@@ -55,7 +56,8 @@ def build_tasks(a) -> List[Task]:
         raise SystemExit(f"{params_file} not found (run `dvoa-bench tune` first)")
     tasks = []
     for kind in _split(a.kinds):
-        insts = [i for i in _split(a.instances) if _exists(kind, i)] if a.instances else test_instances(kind)
+        insts = ([i for i in _split(a.instances) if _exists(kind, i)] if a.instances
+                 else suite_instances(kind, a.suite))
         for inst in insts:
             n_evals = a.evals or budget(kind, inst)
             for alg in algs:
@@ -74,7 +76,7 @@ def _exists(kind, inst) -> bool:
 
 def cmd_run(a):
     tasks = build_tasks(a)
-    run_tasks(tasks, Path(a.out), a.workers, {"stage": "run", "params_file": a.params,
+    run_tasks(tasks, Path(a.out), a.workers, {"stage": "run", "suite": a.suite, "params_file": a.params,
                                                "algorithms": a.algorithms, "kinds": a.kinds})
 
 
@@ -95,6 +97,12 @@ def cmd_report(a):
     if mixed:
         raise SystemExit(f"runs with different budgets on the same instance in one folder: {mixed[:5]}")
     print(f"wrote {write_report(rows, out)}")
+
+
+def cmd_figures(a):
+    from .figures import make_all
+    for path in make_all(Path(a.out), Path(a.to) if a.to else None):
+        print(f"wrote {path}")
 
 
 def cmd_solve(a):
@@ -128,7 +136,8 @@ def main(argv=None) -> None:
     p.add_argument("--out", default="results/main")
     p.add_argument("--algorithms", default=MAIN_ALGORITHMS)
     p.add_argument("--kinds", default=",".join(KINDS))
-    p.add_argument("--instances", default="", help="comma-separated subset (default: test suite)")
+    p.add_argument("--instances", default="", help="comma-separated subset (default: the --suite)")
+    p.add_argument("--suite", default="test", choices=["test", "heldout", "tuning"])
     p.add_argument("--runs", type=int, default=30)
     p.add_argument("--evals", type=int, default=0, help="override the budget rule")
     p.add_argument("--params", default="", help="tuned.json from `dvoa-bench tune`")
@@ -139,6 +148,11 @@ def main(argv=None) -> None:
     p = sub.add_parser("report", help="summary.csv and REPORT.md from runs.jsonl")
     p.add_argument("--out", default="results/main")
     p.set_defaults(func=cmd_report)
+
+    p = sub.add_parser("figures", help="figures (PDF and PNG) from runs.jsonl; needs matplotlib")
+    p.add_argument("--out", default="results/main", help="results folder")
+    p.add_argument("--to", default="", help="output folder (default: <out>/figures)")
+    p.set_defaults(func=cmd_figures)
 
     p = sub.add_parser("solve", help="one run of one algorithm on one instance")
     p.add_argument("kind", choices=KINDS)

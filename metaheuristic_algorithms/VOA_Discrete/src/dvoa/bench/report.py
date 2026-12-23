@@ -13,7 +13,7 @@ from .stats import friedman, instance_comparison
 
 REF = "dvoa"
 MAIN = ("dvoa", "ils", "ma", "mls")
-ABLATION = ("dvoa", "dvoa-noint", "dvoa-noav", "dvoa-nors")
+ABLATION = ("dvoa", "dvoa-v1", "dvoa-nobasin", "dvoa-nodrift", "dvoa-noint", "dvoa-noav", "dvoa-nors")
 
 
 def _oriented(r: Dict) -> float:

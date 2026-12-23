@@ -622,3 +622,15 @@ cvrp,X-n936-k151,132715,min,best_known,https://galgos.inf.puc-rio.br/cvrplib/ind
 cvrp,X-n957-k87,85460,min,best_known,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances (set X; accessed 2026-12-22)
 cvrp,X-n979-k58,118904,min,best_known,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances (set X; accessed 2026-12-22)
 cvrp,X-n1001-k43,72332,min,best_known,https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances (set X; accessed 2026-12-22)
+tsp,u1060,224094,min,optimal,https://raw.githubusercontent.com/mastqe/tsplib/master/solutions
+tsp,vm1084,239297,min,optimal,https://raw.githubusercontent.com/mastqe/tsplib/master/solutions
+tsp,pcb1173,56892,min,optimal,https://raw.githubusercontent.com/mastqe/tsplib/master/solutions
+tsp,d1291,50801,min,optimal,https://raw.githubusercontent.com/mastqe/tsplib/master/solutions
+tsp,rl1304,252948,min,optimal,https://raw.githubusercontent.com/mastqe/tsplib/master/solutions
+tsp,rl1323,270199,min,optimal,https://raw.githubusercontent.com/mastqe/tsplib/master/solutions
+tsp,nrw1379,56638,min,optimal,https://raw.githubusercontent.com/mastqe/tsplib/master/solutions
+tsp,fl1400,20127,min,optimal,https://raw.githubusercontent.com/mastqe/tsplib/master/solutions
+tsp,u1432,152970,min,optimal,https://raw.githubusercontent.com/mastqe/tsplib/master/solutions
+qap,esc128,64,min,unknown,https://coral.ise.lehigh.edu/wp-content/uploads/2014/07/qapsoln.tar.gz
+qap,tai150b,498896643,min,unknown,https://coral.ise.lehigh.edu/wp-content/uploads/2014/07/qapsoln.tar.gz
+qap,tho150,8133398,min,unknown,https://coral.ise.lehigh.edu/wp-content/uploads/2014/07/qapsoln.tar.gz

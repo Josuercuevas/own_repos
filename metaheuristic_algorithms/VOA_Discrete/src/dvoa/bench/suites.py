@@ -2,7 +2,10 @@
 
 TUNING instances are used only to choose parameters (``bench.tune``) and are excluded from the
 reported comparison. The TEST suite is every other vendored instance that satisfies the size
-rules below; the rules are fixed in advance and applied mechanically.
+rules below; the rules are fixed in advance and applied mechanically. The HELD-OUT suite holds
+larger instances that were never run during the development of DVOA (docs/PROTOCOL.md, Sec. 3):
+they are outside the size rules of the test suite and are run once, with the final design and the
+tuned parameters.
 """
 from __future__ import annotations
 
@@ -19,6 +22,18 @@ TUNING: Dict[str, List[str]] = {
     "qap": ["nug28", "tai40a", "sko49", "ste36b"],
     "gap": ["c520-1", "b10200", "d10200", "e10200"],
     "top": ["p4.3.k", "p5.3.r", "p7.2.p"],
+}
+
+HELDOUT: Dict[str, List[str]] = {
+    # TSPLIB instances with 1000 < n <= 1432 that have a proven optimum (9 instances)
+    "tsp": ["u1060", "vm1084", "pcb1173", "d1291", "rl1304", "rl1323", "nrw1379", "fl1400", "u1432"],
+    # the 9 smallest set X instances above the test limit (400 < n <= 490)
+    "cvrp": ["X-n411-k19", "X-n420-k130", "X-n429-k61", "X-n439-k37", "X-n449-k29", "X-n459-k26",
+             "X-n469-k138", "X-n480-k70", "X-n491-k59"],
+    # the QAPLIB instances with 100 < n <= 150
+    "qap": ["esc128", "tai150b", "tho150"],
+    "gap": [],  # the next larger GAP instances (n = 900) cost about 20 times a test run; none
+    "top": [],  # every Chao instance of sets 4-7 with a reference value is already in the test suite
 }
 
 # evaluations (local-search calls) per run = FACTOR * size, at least MIN_EVALS
@@ -61,3 +76,14 @@ def test_instances(kind: str) -> List[str]:
         if MIN_SIZE[kind] <= size(kind, inst) <= MAX_SIZE[kind]:
             out.append(inst)
     return out
+
+
+def suite_instances(kind: str, suite: str) -> List[str]:
+    """Instances of ``suite`` ("test", "heldout" or "tuning") for one problem kind."""
+    if suite == "test":
+        return test_instances(kind)
+    if suite == "heldout":
+        return list(HELDOUT[kind])
+    if suite == "tuning":
+        return list(TUNING[kind])
+    raise KeyError(f"unknown suite {suite!r}; expected test, heldout or tuning")

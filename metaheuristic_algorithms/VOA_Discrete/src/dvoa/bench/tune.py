@@ -28,7 +28,9 @@ def _grid(**axes) -> List[Dict]:
 
 
 GRIDS: Dict[str, List[Dict]] = {
-    "dvoa": _grid(n_strong=[2, 4], kick_strong=[2, 4], kick_common=[4, 8, 16]),
+    # the same six kick strengths as ILS (common change = twice the strong change) x one switch
+    "dvoa": [{"kick_strong": k, "kick_common": 2 * k, "antivirus_mode": m}
+             for k in (1, 2, 3, 4, 8, 16) for m in ("voa", "worse")],
     "ils": _grid(kick=[1, 2, 3, 4, 8, 16], restart_after=[0, 500]),
     "ma": _grid(population=[10, 20, 40], p_mutation=[0.2, 0.5], kick=[2, 8]),
 }

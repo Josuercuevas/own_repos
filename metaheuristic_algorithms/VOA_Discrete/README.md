@@ -2,11 +2,10 @@
 
 This repository provides:
 
-- **DVOA**, the discrete extension of the Virus Optimization Algorithm (VOA; Liang & Cuevas Juárez,
-  2016), as a memetic algorithm. It keeps
-  VOA's strong and common viruses, intensity rule, antivirus and population control, and works
-  on permutation and assignment problems with local search. See
-  [`docs/ALGORITHM.md`](docs/ALGORITHM.md).
+- **DVOA**, the discrete extension of the Virus Optimization Algorithm (VOA; Liang & Cuevas
+  Juárez, 2016), as a memetic algorithm. It keeps VOA's strong and common viruses, intensity
+  rule, antivirus and population control, and adapts the intensity rule to a search space of
+  local optima (basin floor, plateau drift). See [`docs/ALGORITHM.md`](docs/ALGORITHM.md).
 - **Five benchmark problems**, with standard library instances and published reference values
   (`src/dvoa/data/`):
 
@@ -20,19 +19,20 @@ This repository provides:
 
 - **Baselines** that share the same components and budget, for a fair comparison: iterated local
   search, a memetic algorithm, and multi-start local search.
-- **A benchmark protocol** fixed before the experiments: separate tuning and test instances,
-  equal tuning effort, 30 seeded runs, and non-parametric tests. See
+- **A benchmark protocol**: separate tuning, test and held-out instances, equal tuning effort,
+  30 seeded runs, non-parametric tests, and a record of every change. See
   [`docs/PROTOCOL.md`](docs/PROTOCOL.md).
+- **The software design** is described in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
 ## Installation
 
-Requires Python ≥ 3.9, NumPy, numba and SciPy.
+Requires Python ≥ 3.9, NumPy, numba and SciPy; matplotlib for the figures.
 
 ```bash
 cd VOA_Discrete
 python3 -m venv .venv && source .venv/bin/activate
-pip install -e ".[dev]"
-pytest                       # 56 tests
+pip install -e ".[dev,figures]"
+pytest                       # 69 tests
 ```
 
 The first call of each problem compiles its numba kernels, which takes a few seconds. The
@@ -59,28 +59,25 @@ dvoa-bench list -v                                   # the test instances and th
 ```
 
 To use DVOA on a new problem, implement the small interface in
-[`src/dvoa/problems/base.py`](src/dvoa/problems/base.py):
-
-- `random_solution`
-- `key`
-- `objective`
-- `local_search`
-- `perturb`
-- `crossover` (needed only by the MA baseline)
-- `validate`
+[`src/dvoa/problems/base.py`](src/dvoa/problems/base.py) (`random_solution`, `key`,
+`objective`, `local_search`, `perturb`, `crossover` for the MA baseline only, `validate`). See
+[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md), Sec. 5.
 
 ## Reproducing the benchmark
 
 ```bash
-scripts/run_benchmark.sh 13          # tuning -> comparison -> report, 13 worker processes
+scripts/run_benchmark.sh 14          # tuning -> test suite -> held-out suite -> reports, figures
 ```
 
 or step by step:
 
 ```bash
-dvoa-bench tune   --out results/tuning --workers 13        # -> results/tuning/tuned.json
-dvoa-bench run    --out results/main --params results/tuning/tuned.json --workers 13
-dvoa-bench report --out results/main                       # -> REPORT.md, summary.csv
+dvoa-bench tune    --out results/tuning --workers 14                      # -> tuned.json
+dvoa-bench run     --out results/main --suite test --params results/tuning/tuned.json --workers 14
+dvoa-bench run     --out results/heldout --suite heldout --params results/tuning/tuned.json \
+                   --algorithms dvoa,ils,ma,mls --workers 14
+dvoa-bench report  --out results/main                                      # REPORT.md, summary.csv
+dvoa-bench figures --out results/main                                      # figures/*.pdf, *.png
 ```
 
 How the results are recorded:
@@ -91,21 +88,22 @@ How the results are recorded:
 - Each row stores the best solution, the parameters, the seed and the software versions.
   `metadata.json` records every invocation.
 - An error stops any run whose feasible value beats a proven optimum, because that can only be a
-  bug (`docs/PROTOCOL.md` Sec. 7).
+  bug (`docs/PROTOCOL.md`, Sec. 7).
+- `runs.jsonl` files are large and are not kept in git; they are archived with each release.
 
 ## Layout
 
 ```
 src/dvoa/
   problems/     TSP, CVRP, QAP, GAP, TOP: objectives, local search (numba), moves; load(kind, key)
-  algorithms/   voa.py (DVOA), baselines.py (ILS, MA, MLS), base.py (budget, results)
-  bench/        suites (instances, budgets), tune, runner, stats, report, cli (dvoa-bench)
+  algorithms/   voa.py (DVOA), baselines.py (ILS, MA, MLS), base.py (budget, population, results)
+  bench/        suites, tune, runner, stats, report, figures, cli (dvoa-bench)
   instances.py  file readers
   data/         instance files, bks.csv (reference values), SOURCES.md
 tests/          model checks against independent code, algorithm, statistics and runner tests
-docs/           ALGORITHM.md (the algorithm), PROTOCOL.md (benchmark protocol)
-scripts/        run_benchmark.sh, design_study.py
-results/        design_study.txt, tuning/, main/
+docs/           ALGORITHM.md, PROTOCOL.md, ARCHITECTURE.md
+scripts/        run_benchmark.sh; development/ (design study, diagnostics, screening)
+results/        tuning/, main/, heldout/ (final evaluation); development/ (first version)
 ```
 
 ## License

@@ -60,6 +60,54 @@ def test_dvoa_ablation_switches():
     assert r.info["config"]["use_intensity"] is False and r.info["final_intensity"] == 1
     r = make("dvoa-noav").run(p, 300, np.random.default_rng(1))
     assert r.info["config"]["use_antivirus"] is False
+    r = make("dvoa-v1").run(p, 300, np.random.default_rng(1))
+    assert r.info["config"]["kick_floor"] == "none" and r.info["config"]["ties"] == "older"
+
+
+def test_dvoa_records_dynamics_and_validates_options():
+    p = load("qap", "had16")
+    r = make("dvoa").run(p, 400, np.random.default_rng(2))
+    assert r.evals == 400 and r.feasible
+    dyn = r.info["dynamics"]
+    assert dyn and all(d[1] >= 1 and d[2] >= 1 and d[3] >= 1 for d in dyn)  # population, intensity, kick
+    for bad in ({"ties": "other"}, {"kick_floor": "other"}, {"antivirus_mode": "other"}):
+        with pytest.raises(ValueError):
+            DVOAConfig(**bad)
+
+
+def test_basin_floor_raises_the_strong_change_after_fallbacks():
+    """On QAP a 1-move change is undone by the swap local search, so the first version keeps
+    wasting evaluations at the smallest change while the basin floor raises it."""
+    p = load("qap", "nug20")
+    params = {"kick_strong": 1, "kick_common": 8}
+    v2 = make("dvoa", params).run(p, 1500, np.random.default_rng(3))
+    v1 = make("dvoa-v1", params).run(p, 1500, np.random.default_rng(3))
+    assert v2.info["basin_fallbacks"] > 0 and v1.info["basin_fallbacks"] == 0
+    assert max(d[3] for d in v2.info["dynamics"]) > 1
+    assert all(d[3] == 1 for d in v1.info["dynamics"])
+
+
+def test_population_ties_newer_first():
+    from dvoa.algorithms.base import Population
+    pop = Population()
+    for i, k in enumerate([3.0, 1.0, 3.0, 1.0, 2.0]):
+        pop.add(np.array([i]), k)
+    pop.sort(newer_first=True)
+    assert [int(x[0]) for x in pop.sols] == [3, 1, 4, 2, 0]
+    pop.sort()
+    assert [int(x[0]) for x in pop.sols] == [3, 1, 4, 2, 0]  # stable: keeps the current order
+
+
+def test_antivirus_modes_never_remove_strong_and_worse_mode_spares_good_viruses():
+    from dvoa.algorithms.voa import antivirus
+    keys = np.arange(20, dtype=float)  # ascending; mean 9.5
+    for seed in range(200):
+        rng = np.random.default_rng(seed)
+        keep, n = antivirus(keys, 3, rng, "voa")
+        assert keep[:3].all() and n == (~keep).sum()
+        keep, n = antivirus(keys, 3, np.random.default_rng(seed), "worse")
+        assert keep[:10].all()  # every virus better than the mean survives
+        assert n <= 10
 
 
 def test_task_seeds_are_stable_and_distinct():
@@ -148,3 +196,15 @@ def test_report_refuses_mixed_budgets(tmp_path: Path):
     (tmp_path / "runs.jsonl").write_text("\n".join(lines) + "\n")
     with pytest.raises(SystemExit, match="different budgets"):
         bench_main(["report", "--out", str(tmp_path)])
+
+
+def test_figures_from_a_small_results_folder(tmp_path):
+    pytest.importorskip("matplotlib")
+    from dvoa.bench.figures import make_all
+    args = ["run", "--out", str(tmp_path), "--kinds", "qap", "--instances", "had12,had14",
+            "--algorithms", "dvoa,ils,ma,mls,dvoa-v1,dvoa-noav", "--runs", "3", "--evals", "120", "--workers", "2"]
+    bench_main(args)
+    paths = make_all(tmp_path)
+    names = {p.stem for p in paths}
+    assert {"convergence", "ranks", "gap_ecdf", "ablation", "dynamics", "runtime"} <= names
+    assert all(p.stat().st_size > 1000 for p in paths)

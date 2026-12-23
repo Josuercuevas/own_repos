@@ -122,8 +122,16 @@ class Population:
         self.keys.append(key)
         return True
 
-    def sort(self) -> None:
-        order = np.argsort(np.asarray(self.keys), kind="stable")
+    def sort(self, newer_first: bool = False) -> None:
+        """Sort by key. Ties keep their order (older first), or with ``newer_first`` the most
+        recently added solution comes first, so that equally good new solutions replace old ones
+        (drift across plateaus, as the acceptance of equal moves in ILS)."""
+        keys = np.asarray(self.keys)
+        if newer_first:
+            n = len(keys)
+            order = (n - 1 - np.argsort(keys[::-1], kind="stable"))
+        else:
+            order = np.argsort(keys, kind="stable")
         self.sols = [self.sols[i] for i in order]
         self.keys = [self.keys[i] for i in order]
 

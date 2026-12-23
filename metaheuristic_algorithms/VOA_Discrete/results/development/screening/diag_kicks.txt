@@ -1,0 +1,17 @@
+tsp: strong kicks (tuned k_s=2); common duplicate share 0.03; ILS (kick 3) returns to current 0.00
+   k= 1 used  73.9%  duplicate 0.07  improves parent 0.002
+   k= 2 used  26.1%  duplicate 0.03  improves parent 0.048
+cvrp: strong kicks (tuned k_s=4); common duplicate share 0.00; ILS (kick 1) returns to current 0.10
+   k= 1 used  73.8%  duplicate 0.11  improves parent 0.006
+   k= 2 used   8.9%  duplicate 0.01  improves parent 0.009
+   k= 4 used  17.3%  duplicate 0.00  improves parent 0.015
+qap: strong kicks (tuned k_s=2); common duplicate share 0.04; ILS (kick 16) returns to current 0.07
+   k= 1 used  78.5%  duplicate 1.00  improves parent 0.001
+   k= 2 used  21.5%  duplicate 0.99  improves parent 0.003
+gap: strong kicks (tuned k_s=4); common duplicate share 0.30; ILS (kick 4) returns to current 0.40
+   k= 1 used  59.2%  duplicate 1.00  improves parent 0.000
+   k= 2 used  11.3%  duplicate 0.81  improves parent 0.008
+   k= 4 used  29.5%  duplicate 0.35  improves parent 0.082
+top: strong kicks (tuned k_s=2); common duplicate share 0.30; ILS (kick 16) returns to current 0.35
+   k= 1 used  78.7%  duplicate 0.96  improves parent 0.001
+   k= 2 used  21.3%  duplicate 0.91  improves parent 0.002

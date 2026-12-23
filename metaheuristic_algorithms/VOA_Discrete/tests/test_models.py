@@ -211,3 +211,26 @@ def test_top_infeasible_ranks_last():
     tokens = np.arange(p.nc + p.m)  # all customers on the first path: far over tmax
     assert not p.objective(tokens)[1]
     assert p.key(tokens) > 0 > p.key(p.local_search(tokens)[0])
+
+
+# tai40a: the permutation in QAPLIB's tai40a.sln costs 3750110, not the value 3139370 printed in
+# the same file (the published best known value). tai40a is a tuning instance only.
+QAP_SLN_EXCEPTIONS = {"tai40a"}
+
+
+def test_qap_reference_values_are_reached_by_the_published_permutations():
+    """Every QAPLIB .sln permutation (in either of the two conventions used by QAPLIB) reaches the
+    reference value of bks.csv, so the QAP gaps are measured against reachable values."""
+    from dvoa.instances import read_qaplib_solution
+    from dvoa.problems import available, reference
+    checked = 0
+    for name in available("qap"):
+        path = DATA / "qap" / f"{name}.sln"
+        ref = reference("qap", name).value
+        if not path.exists() or ref is None or name in QAP_SLN_EXCEPTIONS:
+            continue
+        q = load("qap", name)
+        _, perm = read_qaplib_solution(path)
+        assert min(q.key(perm), q.key(np.argsort(perm))) <= ref, name
+        checked += 1
+    assert checked >= 100
