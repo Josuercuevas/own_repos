@@ -2,10 +2,14 @@
 
 A batched, GPU-resident implementation of the **continuous Virus Optimization Algorithm** (VOA;
 Liang & Cuevas, *Engineering Optimization* 48(1), 2016; J. R. Cuevas, PhD dissertation, Ch. 3). It
-comes with the experiment harness that compares it against the original continuous VOA
-(`../VOA_SelfAdaptive`, package `savoa`) for solution quality and speed.
+comes with the experiment harness that compares it against the **original continuous VOA** for
+solution quality and speed.
 
-* **Same algorithm** as `savoa.VOA`: strong/common classification, replication (Eq. 3-2/3-3),
+> **Baseline = the original VOA, not SaVOA.** Its NumPy implementation is the class `VOA` in
+> `../VOA_SelfAdaptive/src/savoa/voa.py`. It lives in that package only because the SaVOA study used it
+> as its baseline too. SaVOA (`savoa.SaVOA`) takes no part in this comparison.
+
+* **Same algorithm** as the original VOA (`VOA` class in `voa.py`): strong/common classification, replication (Eq. 3-2/3-3),
   intensity rule, antivirus (Eq. 3-1), population cap. The implementation is checked operator by
   operator and statistically against the reference.
 * **Restructured for the GPU**: many independent runs advance together. Every step is a tensor
@@ -23,7 +27,7 @@ inside the PyTorch wheel; no CUDA toolkit is needed.
 
 ```bash
 cd metaheuristic_algorithms/VOA_gpu
-scripts/setup_env.sh                     # venv + torch + savoa + voa_gpu, then `voa-gpu doctor`
+scripts/setup_env.sh                     # venv + torch + VOA reference + voa_gpu, then `voa-gpu doctor`
 source .venv/bin/activate
 pytest                                   # ~200 tests, including the CUDA tests on a GPU machine
 QUICK=1 scripts/run_paper_experiments.sh # whole pipeline with 3 runs x 20,000 FEs (minutes)
@@ -76,7 +80,7 @@ run0 = res.runs[0]                               # best_x, best_f, best_error, f
 
 ```
 src/voa_gpu/  voa.py (algorithm) · benchmarks.py · device.py · experiments.py · report.py · cli.py
-tests/        operators, benchmarks, algorithm, statistical equivalence with savoa, CLI, devices
+tests/        operators, benchmarks, algorithm, statistical equivalence with the original VOA, CLI, devices
 scripts/      setup_env.sh · run_paper_experiments.sh
 docs/         DESIGN.md
 ```

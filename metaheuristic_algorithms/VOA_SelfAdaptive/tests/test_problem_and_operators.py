@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from savoa import BudgetExhausted, Problem, get_benchmark
+from savoa import Benchmark, BudgetExhausted, Problem, get_benchmark
 from savoa.operators import antivirus, repair_out_of_bounds
 
 
@@ -86,3 +86,16 @@ def test_value_below_the_known_optimum_is_an_error():
 def test_shifting_an_unsafe_benchmark_is_refused():
     with pytest.raises(ValueError):
         Problem(get_benchmark("schwefel_2_26"), 3, 10, shift=np.ones(3))
+
+
+def test_overflow_to_inf_is_a_valid_worst_value_but_nan_is_an_error():
+    """Schwefel 2.22 at 1000D: prod |x_i| overflows float64 at random points. The run must go on
+    (inf ranks worst) and reach finite values; NaN stays an error."""
+    from savoa import VOA
+
+    p = Problem(get_benchmark("schwefel_2_22"), 1000, 30_000)
+    r = VOA().run(p, np.random.default_rng(0))
+    assert r.fes == 30_000 and np.isfinite(r.best_error)
+    bad = Benchmark("nan", "nan", lambda x: np.full(x.shape[0], np.nan), -1, 1, 0.0)
+    with pytest.raises(FloatingPointError):
+        Problem(bad, 2, 10).evaluate(np.zeros((1, 2)))

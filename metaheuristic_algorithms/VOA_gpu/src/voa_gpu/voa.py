@@ -1,6 +1,7 @@
 """Batched, GPU-resident Virus Optimization Algorithm (continuous VOA, Dissertation Chapter 3).
 
-This is the same algorithm as the CPU reference ``savoa.VOA`` (``VOA_SelfAdaptive/src/savoa/voa.py``),
+This is the same algorithm as the original VOA on the CPU: class ``VOA`` in
+``VOA_SelfAdaptive/src/savoa/voa.py`` (the original VOA, not SaVOA; it only lives in that package),
 restructured for a GPU:
 
 * ``R`` independent runs are advanced together. The population of every run is a slice of one
@@ -29,6 +30,9 @@ from .benchmarks import BatchObjective, Benchmark, get_benchmark
 from .device import Timer, free_memory_bytes, resolve_device, resolve_dtype
 
 INF = float("inf")
+# Padding slots hold NaN, which sorts after every number, +inf included: +inf is a legitimate
+# objective value (overflow of the true value, e.g. Schwefel 2.22 at 1000D) and ranks worst.
+PAD = float("nan")
 
 
 @dataclass(frozen=True)
@@ -246,7 +250,7 @@ class BatchedVOA:
         n0 = min(c.n_initial, problem.max_fes)
         X = rand(R, n0, n).mul_(hi - lo).add_(lo)
         F = objective.evaluate(X.reshape(R * n0, n), runs.repeat_interleave(n0)).view(R, n0)
-        nonfinite |= ~torch.isfinite(F).all()
+        nonfinite |= (torch.isnan(F) | (F == -INF)).any()
         fes = torch.full((R,), n0, **i64)
         best_f, arg = F.min(1)
         best_x = X[runs, arg].clone()
@@ -281,7 +285,9 @@ class BatchedVOA:
             kids = X.gather(1, parent.unsqueeze(-1).expand(R, C, n))
             scale = torch.where(is_strong, 1.0 / intensity.unsqueeze(1).to(dt),
                                 torch.ones((), **fl)).unsqueeze(-1)
-            noise = rand(R, C, n).mul_(2.0).sub_(1.0).mul_(scale).add_(1.0)  # 1 + scale*U(-1, 1)
+            # 1 + scale*U, U = 1 - 2r in (-1, 1]: same law as sign*U(0,1), and like the reference it
+            # never gives the factor 0 exactly (2r - 1 would, with prob. 2^-24 per coordinate in float32)
+            noise = rand(R, C, n).mul_(-2.0).add_(1.0).mul_(scale).add_(1.0)
             kids.mul_(noise)
             del noise
             # ---- infeasible coordinates are regenerated uniformly in the domain ---------------
@@ -297,11 +303,11 @@ class BatchedVOA:
                 flat = torch.arange(N, device=dev)
                 rr = torch.searchsorted(ends, flat, right=True)
                 cc = flat - (ends - n_children)[rr]
-                Fc = torch.full((R, C), INF, **fl)
+                Fc = torch.full((R, C), PAD, **fl)
                 Fc[rr, cc] = objective.evaluate(kids[rr, cc], rr)
-            nonfinite |= (valid & ~torch.isfinite(Fc)).any()
+            nonfinite |= (valid & (torch.isnan(Fc) | (Fc == -INF))).any()
             fes_before, fes = fes, fes + n_children
-            mn, arg = Fc.min(1)
+            mn, arg = torch.where(valid, Fc, torch.full((), INF, **fl)).min(1)
             improved = mn < best_f
             best_f = torch.where(improved, mn, best_f)
             best_x = torch.where(improved.unsqueeze(1), kids[runs, arg], best_x)
@@ -334,7 +340,7 @@ class BatchedVOA:
             W_new, C, N, bad = torch.stack(
                 [P_new.max(), n_children.max(), n_children.sum(), nonfinite.long()]).tolist()
             if bad:
-                raise FloatingPointError(f"{bench.key}: the objective returned a non-finite value")
+                raise FloatingPointError(f"{bench.key}: the objective returned NaN or -inf")
 
             # ---- compact survivors (order preserved) with one gather of the pool --------------
             W_new = min(_round_up(W_new, self.width_multiple), FP.shape[1])
@@ -343,7 +349,7 @@ class BatchedVOA:
             X = XP.gather(1, final.unsqueeze(-1).expand(R, W_new, n))
             F = FP.gather(1, final)
             F = torch.where(torch.arange(W_new, device=dev).unsqueeze(0) < P_new.unsqueeze(1), F,
-                            torch.full((), INF, **fl))
+                            torch.full((), PAD, **fl))
             P = P_new
 
             crossed = checkpoint_crossings(cps, fes_before, fes)

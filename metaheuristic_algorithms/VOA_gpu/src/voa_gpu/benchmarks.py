@@ -49,7 +49,11 @@ def schwefel_1_2(x: torch.Tensor) -> torch.Tensor:
 
 def schwefel_2_22(x: torch.Tensor) -> torch.Tensor:
     ax = x.abs()
-    return ax.sum(-1) + ax.prod(-1)
+    prod = ax.prod(-1)
+    # the running product can overflow to inf before it meets a zero (inf * 0 = NaN): the exact
+    # product is then 0. Identical to the reference wherever the reference is defined.
+    prod = torch.where((ax == 0).any(-1), torch.zeros_like(prod), prod)
+    return ax.sum(-1) + prod
 
 
 def ackley(x: torch.Tensor) -> torch.Tensor:

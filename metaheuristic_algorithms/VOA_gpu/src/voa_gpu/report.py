@@ -89,7 +89,7 @@ def write_report(out: Path) -> Path:
     keys = sorted(summary, key=lambda k: (k[0], k[1], k[2], order.get(k[3], 99)))
 
     csv_rows, lines = [], ["# GPU-VOA vs. original VOA", ""]
-    lines += [f"Result sets: reference = `{REFERENCE}` (savoa, NumPy, CPU); compared: "
+    lines += [f"Result sets: reference = `{REFERENCE}` (original VOA, NumPy, CPU; not SaVOA); compared: "
               + ", ".join(f"`{a}`" for a in algos) + ".", "",
               f"Error = |F(x) − F(x*)| of the best evaluated solution. Test: two-sided Mann–Whitney U, "
               f"α = {ALPHA}; A12 < 0.5 means smaller errors than the reference. '=' means no significant "

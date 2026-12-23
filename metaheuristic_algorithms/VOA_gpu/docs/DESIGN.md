@@ -2,15 +2,16 @@
 
 This document describes how the continuous Virus Optimization Algorithm (VOA; Liang & Cuevas 2016,
 Dissertation Chapter 3) is mapped to a GPU, why the GPU version is the same algorithm as the
-original, and how the comparison for the paper is run. The CPU reference is
-`VOA_SelfAdaptive/src/savoa/voa.py` (`savoa.VOA`), whose interpretation of the published algorithm
+original, and how the comparison for the paper is run. The CPU reference is the original VOA,
+class `VOA` in `VOA_SelfAdaptive/src/savoa/voa.py`. **It is not SaVOA**: the file only lives in the
+SaVOA package because the SaVOA study used it as its baseline too. Its interpretation of the published algorithm
 is documented in `VOA_SelfAdaptive/docs/SPECIFICATION.md`. Read that document first.
 
 ## 1. What is being compared
 
 | Name in the results | What it is |
 |---|---|
-| `voa` (folder `reference/`) | the original continuous VOA, NumPy, one run per CPU process (`savoa.VOA`) |
+| `voa` (folder `reference/`) | the original continuous VOA, NumPy, one run per CPU process (class `VOA` of `voa.py`, not SaVOA) |
 | `voa-cuda-float64` | this package on an NVIDIA GPU, double precision (same arithmetic as the reference) |
 | `voa-cuda-float32` | the same, single precision (speed mode) |
 | `voa-cpu-float64` | this package on the CPU. It separates the gain of restructuring the algorithm (batching and vectorisation) from the gain of the GPU hardware |
@@ -23,7 +24,7 @@ in much less time.** Section 5 gives the evidence for the first part, and Sectio
 Notation: R = concurrent runs, W = padded population width, C = padded offspring width,
 n = dimension. `P[r]` = population size of run r, `s[r] = min(n_strong, P[r])`.
 
-| Step (Sec. of Ch. 3) | Reference (`savoa.VOA`) | GPU (`voa_gpu.voa.BatchedVOA`) |
+| Step (Sec. of Ch. 3) | Original VOA (`voa.py`, class `VOA`) | GPU (`voa_gpu.voa.BatchedVOA`) |
 |---|---|---|
 | Initial population | `uniform(lo, hi, (n_initial, n))`, evaluated, stable-sorted | same, for R runs at once: tensor (R, n_initial, n) |
 | Classification (3.3.2.1) | first `s` of the sorted population are strong | same; per-run `s[r]` |
@@ -132,7 +133,7 @@ as such.
 
 * time per run = batch wall-clock time / runs in the batch (runs execute concurrently). The timer
   synchronises the device at both ends, and a warm-up run comes first (CUDA context, kernel loading);
-* reference time per run = wall-clock time of one `savoa.VOA` run in one process (NumPy, single
+* reference time per run = wall-clock time of one original-VOA run (`voa.py`) in one process (NumPy, single
   thread: BLAS threads are set to 1);
 * the scaling study varies the dimension (30, 100, 1000) and the number of concurrent runs
   (1 … 128), in float64 and float32, on the GPU and on the CPU (`voa-cpu-*`), and reports seconds per

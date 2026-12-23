@@ -68,8 +68,12 @@ class Problem:
         if np.any(X < self.lower) or np.any(X > self.upper):
             raise ValueError("candidate outside the search domain")
         F = np.asarray(self._func(X), dtype=float)
-        if not np.all(np.isfinite(F)):
-            raise FloatingPointError("objective returned a non-finite value")
+        # +inf is a legitimate value: the true objective exceeds the float64 range (e.g. the product
+        # term of Schwefel 2.22 at 1000D, ~1e1300 at random points). It ranks worst, as in IEEE /
+        # MATLAB arithmetic. Only NaN (an undefined value) is an error. Runs that never produce
+        # +inf are unaffected by this rule.
+        if np.any(np.isnan(F)) or np.any(F == -np.inf):
+            raise FloatingPointError("objective returned NaN or -inf")
         tol = 1e-9 * max(1.0, abs(self.f_opt))
         if F.min() < self.f_opt - tol:
             raise AssertionError(f"value {F.min()!r} below the known optimum {self.f_opt!r}: "

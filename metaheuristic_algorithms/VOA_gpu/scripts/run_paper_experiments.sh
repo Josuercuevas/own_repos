@@ -8,7 +8,7 @@
 # Stages (in this order):
 #   doctor     check the machine
 #   gpu        batched VOA on the GPU, float64 and float32, dims $DIMS            -> $OUT/voa-cuda-float*/
-#   reference  original VOA (savoa, NumPy), one run per CPU process, dims $DIMS  -> $OUT/reference/
+#   reference  original VOA (NumPy, VOA class; not SaVOA), one run/process, dims $DIMS  -> $OUT/reference/
 #   cpu        batched VOA on the CPU (same code, no GPU), dims $CPU_DIMS         -> $OUT/voa-cpu-float64/
 #   scaling    time per run vs. dimension and concurrent runs                     -> $OUT/scaling/
 #   report     $OUT/REPORT.md and summary.csv
@@ -29,9 +29,6 @@ SEED="${SEED:-20261221}"
 NCPU="$(python -c 'import os; print(os.cpu_count() or 2)')"
 WORKERS="${WORKERS:-$((NCPU > 1 ? NCPU - 1 : 1))}"
 ALL="sphere,rosenbrock,schwefel_2_26,schwefel_2_21,schwefel_1_2,schwefel_2_22,ackley,levy,schaffer,griewank,rastrigin,weierstrass,elliptic,different_powers,drop_wave,easom"
-# Schwefel 2.22 overflows float64 at 1000D (prod |x_i| ~ 1e1300 at random points) in both
-# implementations: the reference harness aborts on it, so it is left out of the 1000D runs.
-NO_S222="${ALL/schwefel_2_22,/}"
 
 EXTRA=()
 if [ "${QUICK:-0}" = "1" ]; then
@@ -41,7 +38,9 @@ fi
 STAGES=("$@")
 [ $# -eq 0 ] && STAGES=(doctor gpu reference cpu scaling report)
 
-functions_for() { if [ "$1" -ge 1000 ]; then echo "$NO_S222"; else echo "$ALL"; fi; }
+# All 16 functions in every dimension. Schwefel 2.22 overflows float64 at 1000D at random points;
+# both implementations treat +inf as a valid worst value (docs/DESIGN.md, Sec. 7).
+functions_for() { echo "$ALL"; }
 
 for stage in "${STAGES[@]}"; do
   echo "=== $stage ($(date '+%F %T'))"

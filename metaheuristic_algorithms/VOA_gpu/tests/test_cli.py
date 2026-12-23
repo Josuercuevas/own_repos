@@ -57,10 +57,36 @@ def test_doctor_on_cpu(capsys):
     assert "RESULT: OK" in capsys.readouterr().out
 
 
-def test_overflowing_function_is_recorded_and_skipped(tmp_path):
-    # prod |x_i| of Schwefel 2.22 overflows float32 at 100D: the batch fails, the study goes on
-    assert main(["run", "--out", str(tmp_path), "--dims", "100", "--functions", "schwefel_2_22,sphere",
-                 "--runs", "2", "--max-fes", "500", "--device", "cpu", "--dtypes", "float32"]) == 0
-    fails = load_runs(tmp_path / "voa-cpu-float32" / "failures.jsonl")
-    assert [f["function"] for f in fails] == ["schwefel_2_22"]
-    assert {r["function"] for r in load_runs(tmp_path / "voa-cpu-float32" / "runs.jsonl")} == {"sphere"}
+def test_schwefel_2_22_overflow_runs_through(tmp_path):
+    # prod |x_i| overflows float32 at 100D at random points: +inf is a valid (worst) value now
+    assert main(["run", "--out", str(tmp_path), "--dims", "100", "--functions", "schwefel_2_22",
+                 "--runs", "2", "--max-fes", "3000", "--device", "cpu", "--dtypes", "float32"]) == 0
+    recs = load_runs(tmp_path / "voa-cpu-float32" / "runs.jsonl")
+    assert len(recs) == 2 and not (tmp_path / "voa-cpu-float32" / "failures.jsonl").exists()
+
+
+def test_failing_batch_is_recorded_and_the_study_goes_on(tmp_path, monkeypatch):
+    import voa_gpu.experiments as ex
+    real = ex.execute_batch
+
+    def flaky(batch, *a, **k):
+        if batch.function == "rastrigin":
+            raise FloatingPointError("NaN")
+        return real(batch, *a, **k)
+
+    monkeypatch.setattr(ex, "execute_batch", flaky)
+    assert main(["run", "--out", str(tmp_path), "--dims", "5", "--functions", "rastrigin,sphere",
+                 "--runs", "2", "--max-fes", "500", "--device", "cpu"]) == 0
+    fails = load_runs(tmp_path / "voa-cpu-float64" / "failures.jsonl")
+    assert [f["function"] for f in fails] == ["rastrigin"]
+    assert {r["function"] for r in load_runs(tmp_path / "voa-cpu-float64" / "runs.jsonl")} == {"sphere"}
+
+
+def test_parallel_cpu_workers_give_the_same_results_as_one_process(tmp_path):
+    args = ["--dims", "5", "--functions", "sphere,ackley", "--runs", "4", "--max-fes", "2000",
+            "--device", "cpu", "--batch-runs", "2"]
+    assert main(["run", "--out", str(tmp_path / "a"), *args]) == 0
+    assert main(["run", "--out", str(tmp_path / "b"), *args, "--workers", "2"]) == 0
+    a = {r["key"]: r["best_error"] for r in load_runs(tmp_path / "a" / "voa-cpu-float64" / "runs.jsonl")}
+    b = {r["key"]: r["best_error"] for r in load_runs(tmp_path / "b" / "voa-cpu-float64" / "runs.jsonl")}
+    assert a == b and len(a) == 8

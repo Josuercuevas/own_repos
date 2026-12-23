@@ -1,7 +1,7 @@
 """Command line: ``voa-gpu {doctor, run, reference, scaling, report}``.
 
     voa-gpu doctor                                   # check the machine before anything else
-    voa-gpu reference --out results/paper --dims 30  # original VOA on the CPU (savoa)
+    voa-gpu reference --out results/paper --dims 30  # original VOA on the CPU (not SaVOA)
     voa-gpu run       --out results/paper --dims 30  # batched VOA on the GPU
     voa-gpu scaling   --out results/paper            # speed-up vs. dimension and concurrent runs
     voa-gpu report    --out results/paper            # REPORT.md + summary.csv
@@ -42,7 +42,7 @@ def cmd_doctor(args: argparse.Namespace) -> int:
         print("  WARNING: no CUDA device found; checking the code path on", dev)
     dtypes = ["float64", "float32"] if supports_float64(dev) else ["float32"]
 
-    print("== benchmarks on the device vs. the NumPy reference (savoa), 30D, 256 random points")
+    print("== benchmarks on the device vs. the original NumPy definitions, 30D, 256 random points")
     try:
         from savoa.benchmarks import get_benchmark as ref_benchmark
     except ImportError:
@@ -97,7 +97,7 @@ def cmd_doctor(args: argparse.Namespace) -> int:
 def cmd_run(args: argparse.Namespace) -> int:
     for dtype in args.dtypes:
         run_gpu(Path(args.out), args.functions, args.dims, args.runs, args.max_fes, args.shifted,
-                args.seed, args.device, dtype, args.batch_runs, args.width_multiple, args.label)
+                args.seed, args.device, dtype, args.batch_runs, args.width_multiple, args.label, args.workers)
     return 0
 
 
@@ -146,9 +146,11 @@ def main(argv: Optional[List[str]] = None) -> int:
                    help="concurrent runs per batch (reduced automatically to fit device memory)")
     r.add_argument("--width-multiple", type=int, default=1)
     r.add_argument("--label", default=None, help="result-set name (default voa-<device>-<dtype>)")
+    r.add_argument("--workers", type=int, default=1,
+                   help="CPU only: run batches in this many single-thread processes")
     r.set_defaults(func=cmd_run)
 
-    ref = sub.add_parser("reference", help="the original VOA on the CPU (savoa), same protocol")
+    ref = sub.add_parser("reference", help="the original VOA on the CPU (NumPy; not SaVOA), same protocol")
     _protocol_args(ref)
     ref.add_argument("--workers", type=int, default=default_workers())
     ref.set_defaults(func=cmd_reference)

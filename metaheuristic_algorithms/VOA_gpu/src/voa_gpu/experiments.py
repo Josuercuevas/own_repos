@@ -4,7 +4,7 @@ the speed-scaling study.
 Output layout (one folder per study, e.g. ``results/paper``)::
 
     results/paper/
-      reference/          runs.jsonl  metadata.json   original VOA (savoa, NumPy, one run per process)
+      reference/          runs.jsonl  metadata.json   original VOA (NumPy, one run/process; not SaVOA)
       voa-cuda-float64/   runs.jsonl  metadata.json   batched VOA on the GPU, float64
       voa-cuda-float32/   ...                         same, float32 (speed mode)
       voa-cpu-float64/    ...                         batched VOA on the CPU (no GPU): isolates the
@@ -48,7 +48,7 @@ def _savoa():
         import savoa.experiments
         import savoa.reference
     except ImportError as exc:  # pragma: no cover - environment problem
-        raise SystemExit("The CPU reference package `savoa` is not installed. Run scripts/setup_env.sh, "
+        raise SystemExit("The package holding the original VOA (`savoa`, ../VOA_SelfAdaptive) is not installed. Run scripts/setup_env.sh, "
                          "or: pip install -e ../VOA_SelfAdaptive") from exc
     return savoa
 
@@ -150,18 +150,35 @@ def execute_batch(batch: Batch, device: torch.device, dtype: torch.dtype, width_
     return records
 
 
+def _worker_init(threads: int) -> None:
+    torch.set_num_threads(threads)
+
+
+def _execute_safe(batch: Batch, device: str, dtype: str, width_multiple: int):
+    """Runs one batch; returns (batch, records, error). Picklable entry point for worker processes."""
+    dev = resolve_device(device)
+    try:
+        return batch, execute_batch(batch, dev, resolve_dtype(dtype, dev), width_multiple), None
+    except FloatingPointError as exc:  # NaN / -inf from the objective: record it, go on
+        return batch, [], str(exc)
+
+
 def run_gpu(out: Path, functions: Sequence[str], dims: Sequence[int], runs: int, max_fes: Optional[int],
             shifted: bool, base_seed: int, device: str, dtype: str, batch_runs: int,
-            width_multiple: int = 1, label: Optional[str] = None) -> Path:
+            width_multiple: int = 1, label: Optional[str] = None, workers: int = 1) -> Path:
+    """``workers > 1`` (CPU only) executes batches in that many processes with one thread each:
+    the way to use a multi-core CPU without a GPU. On a GPU keep ``workers = 1``."""
     dev = resolve_device(device)
     dt = resolve_dtype(dtype, dev)
+    if workers > 1 and dev.type != "cpu":
+        raise ValueError("--workers > 1 is only for --device cpu")
     label = label or f"voa-{dev.type}-{dtype}"
     folder = out / label
     folder.mkdir(parents=True, exist_ok=True)
     runs_file = folder / "runs.jsonl"
     done = {r["key"] for r in load_runs(runs_file)}
     _write_metadata(folder, {"environment": environment_info(dev), "label": label, "dtype": dtype,
-                             "batch_runs": batch_runs, "width_multiple": width_multiple})
+                             "batch_runs": batch_runs, "width_multiple": width_multiple, "workers": workers})
     pending = []
     for d in dims:
         br = suggest_batch_runs(VOAConfig(max_population=1000, growth_rate_strong=8, growth_rate_common=8),
@@ -174,21 +191,32 @@ def run_gpu(out: Path, functions: Sequence[str], dims: Sequence[int], runs: int,
     print(f"[{label}] {len(pending)} batches / {n_runs} runs to execute -> {runs_file}", flush=True)
     if not pending:
         return runs_file
-    warm_up(dev, dt, min(dims))
     t0 = time.time()
+
+    def results():
+        if workers <= 1:
+            warm_up(dev, dt, min(dims))
+            for b in pending:
+                yield _execute_safe(b, str(dev), dtype, width_multiple)
+            return
+        from concurrent.futures import ProcessPoolExecutor, as_completed
+        import multiprocessing as mp
+        with ProcessPoolExecutor(workers, mp_context=mp.get_context("spawn"), initializer=_worker_init,
+                                 initargs=(1,)) as pool:
+            futures = [pool.submit(_execute_safe, b, str(dev), dtype, width_multiple) for b in pending]
+            for fut in as_completed(futures):
+                yield fut.result()
+
     with runs_file.open("a") as fh:
-        for i, b in enumerate(pending, 1):
-            try:
-                recs = [r for r in execute_batch(b, dev, dt, width_multiple) if r["key"] not in done]
-            except FloatingPointError as exc:
-                # e.g. Schwefel 2.22 overflows (prod |x_i|) at 1000D in float64 and ~100D in float32.
-                # The reference raises the same error; record it and go on with the other functions.
+        for i, (b, recs, error) in enumerate(results(), 1):
+            if error is not None:
                 with (folder / "failures.jsonl").open("a") as ff:
                     ff.write(json.dumps({"function": b.function, "dim": b.dim, "runs": list(b.runs),
-                                         "dtype": dtype, "error": str(exc)}) + "\n")
-                print(f"  [{i}/{len(pending)}] {b.function} {b.dim}D: FAILED ({exc}); see failures.jsonl",
+                                         "dtype": dtype, "error": error}) + "\n")
+                print(f"  [{i}/{len(pending)}] {b.function} {b.dim}D: FAILED ({error}); see failures.jsonl",
                       flush=True)
                 continue
+            recs = [r for r in recs if r["key"] not in done]
             for r in recs:
                 fh.write(json.dumps(r) + "\n")
             fh.flush()
@@ -201,7 +229,8 @@ def run_gpu(out: Path, functions: Sequence[str], dims: Sequence[int], runs: int,
 
 def run_reference(out: Path, functions: Sequence[str], dims: Sequence[int], runs: int,
                   max_fes: Optional[int], shifted: bool, base_seed: int, workers: int) -> Path:
-    """The original continuous VOA (``savoa``) on the same protocol, through its own harness."""
+    """The original continuous VOA (class ``VOA`` of ``VOA_SelfAdaptive/src/savoa/voa.py``; not SaVOA)
+    on the same protocol, through the harness of that package with ``--algorithms voa``."""
     sx = _savoa().experiments
     folder = out / "reference"
     argv = ["run", "--out", str(folder), "--algorithms", "voa", "--dims", ",".join(map(str, dims)),
@@ -219,7 +248,7 @@ def run_scaling(out: Path, functions: Sequence[str], dims: Sequence[int], batch_
                 max_fes: int, devices: Sequence[str], dtypes: Sequence[str], reference_runs: int,
                 base_seed: int, width_multiple: int = 1) -> Path:
     """Wall-clock time per run vs. dimension and number of concurrent runs, against the CPU
-    reference (``savoa.VOA``, one run at a time, one process). Speed-up = reference seconds per run
+    original VOA (class ``VOA``, NumPy; not SaVOA; one run at a time, one process). Speed-up = reference seconds per run
     / batched seconds per run. ``reference_runs = 0`` skips the reference."""
     sv = _savoa()
     folder = out / "scaling"
@@ -241,7 +270,7 @@ def run_scaling(out: Path, functions: Sequence[str], dims: Sequence[int], batch_
                         algo.run(p, np.random.default_rng(base_seed + r))
                         times.append(time.perf_counter() - t)
                     ref_s = float(np.mean(times))
-                    print(f"  {f:17s} {d:5d}D reference (savoa, numpy) {ref_s:8.3f} s/run", flush=True)
+                    print(f"  {f:17s} {d:5d}D original VOA (numpy)   {ref_s:8.3f} s/run", flush=True)
                 for dev_name in devices:
                     dev = resolve_device(dev_name)
                     for dtype in dtypes:
