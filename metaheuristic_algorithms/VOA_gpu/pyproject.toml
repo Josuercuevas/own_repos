@@ -31,4 +31,8 @@ markers = [
   "mps: needs an Apple GPU (skipped otherwise)",
   "slow: statistical comparison of VOA-GPU with VOA (deselect with -m 'not slow')",
 ]
-filterwarnings = ["ignore:overflow encountered:RuntimeWarning"]
+filterwarnings = [
+    "ignore:overflow encountered:RuntimeWarning",
+    "ignore::DeprecationWarning:matplotlib.*",  # pyparsing deprecations inside matplotlib
+    "ignore::DeprecationWarning:pyparsing.*",
+]

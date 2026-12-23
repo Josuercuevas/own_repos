@@ -1,34 +1,42 @@
 #!/usr/bin/env bash
-# The full GPU-VOA study, resumable: re-run the same command after an interruption.
+# The full VOA vs. VOA-GPU study. Resumable: re-run the same command after an interruption and
+# only the missing runs are executed.
 #
-#   scripts/run_paper_experiments.sh                    # every stage
-#   scripts/run_paper_experiments.sh gpu report         # only some stages
-#   QUICK=1 scripts/run_paper_experiments.sh            # 3 runs x 20,000 FEs: checks the pipeline in minutes
+#   scripts/run_paper_experiments.sh                 # every stage
+#   scripts/run_paper_experiments.sh gpu report      # only some stages
+#   QUICK=1 scripts/run_paper_experiments.sh         # 3 runs x 20,000 FEs: checks the pipeline in minutes
 #
 # Stages (in this order):
-#   doctor     check the machine
-#   gpu        batched VOA on the GPU, float64 and float32, dims $DIMS            -> $OUT/voa-cuda-float*/
-#   reference  original VOA (NumPy, VOA class; not SaVOA), one run/process, dims $DIMS  -> $OUT/reference/
-#   cpu        batched VOA on the CPU (same code, no GPU), dims $CPU_DIMS         -> $OUT/voa-cpu-float64/
-#   scaling    time per run vs. dimension and concurrent runs                     -> $OUT/scaling/
-#   report     $OUT/REPORT.md and summary.csv
+#   doctor   check the machine
+#   gpu      VOA-GPU on $DEVICE, float64 and float32, dims $DIMS       -> $OUT/VOA-GPU-cuda-float64/, ...-float32/
+#   voa      VOA (original, NumPy), one run per CPU process, dims $DIMS -> $OUT/VOA/
+#   shifted  both algorithms on randomly shifted instances, dims $SHIFTED_DIMS (same folders, shifted=true)
+#   cpu      VOA-GPU code on the CPU (no GPU), dims $CPU_DIMS            -> $OUT/VOA-GPU-cpu-float64/
+#   scaling  time per run vs. dimension and number of concurrent runs   -> $OUT/scaling/
+#   report   $OUT/REPORT.md and summary.csv
+#   figures  $OUT/figures/*.pdf|png
 #
-# Environment: OUT (results/paper), DIMS (30,100,1000), CPU_DIMS (30,100), WORKERS (CPU count - 1),
-#              DEVICE (cuda), BATCH_RUNS (30), SEED (20261221).
+# Environment: OUT (results/paper), DIMS (30,100,1000), SHIFTED_DIMS (30), CPU_DIMS (30,100),
+#              WORKERS (CPU count - 1), DEVICE (cuda), BATCH_RUNS (30), SEED (20261221).
+#
+# Cost of the voa stage (one CPU core per run): about 0.13 / 0.72 / 19 core-hours per function at
+# 30 / 100 / 1000D for 30 runs. With WORKERS=31 the full 1000D set takes about 10 hours.
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$HERE"
+# shellcheck disable=SC1091
 [ -f .venv/bin/activate ] && . .venv/bin/activate
 
 OUT="${OUT:-results/paper}"
 DIMS="${DIMS:-30,100,1000}"
+SHIFTED_DIMS="${SHIFTED_DIMS:-30}"
 CPU_DIMS="${CPU_DIMS:-30,100}"
 DEVICE="${DEVICE:-cuda}"
 BATCH_RUNS="${BATCH_RUNS:-30}"
 SEED="${SEED:-20261221}"
 NCPU="$(python -c 'import os; print(os.cpu_count() or 2)')"
 WORKERS="${WORKERS:-$((NCPU > 1 ? NCPU - 1 : 1))}"
-ALL="sphere,rosenbrock,schwefel_2_26,schwefel_2_21,schwefel_1_2,schwefel_2_22,ackley,levy,schaffer,griewank,rastrigin,weierstrass,elliptic,different_powers,drop_wave,easom"
+export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1  # VOA: one thread per process
 
 EXTRA=()
 if [ "${QUICK:-0}" = "1" ]; then
@@ -36,37 +44,36 @@ if [ "${QUICK:-0}" = "1" ]; then
   OUT="${OUT}_quick"
 fi
 STAGES=("$@")
-[ $# -eq 0 ] && STAGES=(doctor gpu reference cpu scaling report)
+[ $# -eq 0 ] && STAGES=(doctor gpu voa shifted cpu scaling report figures)
 
-# All 16 functions in every dimension. Schwefel 2.22 overflows float64 at 1000D at random points;
-# both implementations treat +inf as a valid worst value (docs/DESIGN.md, Sec. 7).
-functions_for() { echo "$ALL"; }
+gpu() {  # gpu <dims> [more args]: VOA-GPU on $DEVICE, both precisions
+  voa-gpu gpu --out "$OUT" --dims "$1" --device "$DEVICE" --dtypes float64,float32 \
+    --batch-runs "$BATCH_RUNS" --seed "$SEED" "${@:2}" ${EXTRA[@]+"${EXTRA[@]}"}
+}
+voa() {  # voa <dims> [more args]: VOA, one run per process
+  voa-gpu voa --out "$OUT" --dims "$1" --workers "$WORKERS" --seed "$SEED" "${@:2}" ${EXTRA[@]+"${EXTRA[@]}"}
+}
 
 for stage in "${STAGES[@]}"; do
   echo "=== $stage ($(date '+%F %T'))"
   case "$stage" in
-    doctor)    voa-gpu doctor --device "$DEVICE" ;;
-    gpu)       for d in ${DIMS//,/ }; do
-                 voa-gpu run --out "$OUT" --dims "$d" --functions "$(functions_for "$d")" --device "$DEVICE" \
-                   --dtypes float64,float32 --batch-runs "$BATCH_RUNS" --seed "$SEED" ${EXTRA[@]+"${EXTRA[@]}"}
-               done ;;
-    reference) for d in ${DIMS//,/ }; do
-                 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 \
-                   voa-gpu reference --out "$OUT" --dims "$d" --functions "$(functions_for "$d")" \
-                   --workers "$WORKERS" --seed "$SEED" ${EXTRA[@]+"${EXTRA[@]}"}
-               done ;;
-    cpu)       for d in ${CPU_DIMS//,/ }; do
-                 voa-gpu run --out "$OUT" --dims "$d" --functions "$(functions_for "$d")" --device cpu \
-                   --dtypes float64 --batch-runs "$BATCH_RUNS" --seed "$SEED" ${EXTRA[@]+"${EXTRA[@]}"}
-               done ;;
-    scaling)   if [ "${QUICK:-0}" = "1" ]; then
-                 voa-gpu scaling --out "$OUT" --devices "$DEVICE" --dims 30,100 --batch-sizes 1,8,32 \
-                   --max-fes 20000 --reference-runs 1
-               else
-                 voa-gpu scaling --out "$OUT" --devices "$DEVICE",cpu
-               fi ;;
-    report)    voa-gpu report --out "$OUT" ;;
-    *)         echo "unknown stage: $stage" >&2; exit 2 ;;
+    doctor)  voa-gpu doctor --device "$DEVICE" ;;
+    gpu)     for d in ${DIMS//,/ }; do gpu "$d"; done ;;
+    voa)     for d in ${DIMS//,/ }; do voa "$d"; done ;;
+    shifted) for d in ${SHIFTED_DIMS//,/ }; do gpu "$d" --shifted; voa "$d" --shifted; done ;;
+    cpu)     for d in ${CPU_DIMS//,/ }; do
+               voa-gpu gpu --out "$OUT" --dims "$d" --device cpu --dtypes float64 --batch-runs 6 \
+                 --workers "$WORKERS" --seed "$SEED" ${EXTRA[@]+"${EXTRA[@]}"}
+             done ;;
+    scaling) if [ "${QUICK:-0}" = "1" ]; then
+               voa-gpu scaling --out "$OUT" --devices "$DEVICE" --dims 30,100 --batch-sizes 1,8,32 \
+                 --max-fes 20000 --voa-runs 1
+             else
+               voa-gpu scaling --out "$OUT" --devices "$DEVICE",cpu
+             fi ;;
+    report)  voa-gpu report --out "$OUT" ;;
+    figures) voa-gpu figures --out "$OUT" ;;
+    *)       echo "unknown stage: $stage" >&2; exit 2 ;;
   esac
 done
 echo "=== done: $OUT"
