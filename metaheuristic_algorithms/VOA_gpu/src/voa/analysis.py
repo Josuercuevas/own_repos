@@ -1,7 +1,4 @@
-"""Comparison of the batched/GPU VOA with the original continuous VOA.
-
-The baseline (algorithm name ``voa``, folder ``reference/``) is the ORIGINAL VOA: class ``VOA`` in
-``VOA_SelfAdaptive/src/savoa/voa.py``, NumPy, one run per process. It is not SaVOA.
+"""Statistical comparison of VOA-GPU with VOA (the original algorithm, ``voa.cpu``); writes REPORT.md.
 
 For every result set, (dimension, shift, budget) and function:
 
@@ -9,13 +6,13 @@ For every result set, (dimension, shift, budget) and function:
 * the test statistic uses the CEC convention: errors below ``SOLVED`` = 1e-8 count as solved and
   are set to 1e-8. Below that level, differences reflect the floating-point format (float64 vs
   float32, flush-to-zero), not the algorithm;
-* two-sided Mann-Whitney U against the original VOA, Holm-corrected over all comparisons of the
+* two-sided Mann-Whitney U against the VOA, Holm-corrected over all comparisons of the
   result set; Vargha-Delaney A12 with its magnitude (negligible < 0.06 <= small < 0.14 <= medium
   < 0.21 <= large, as |A12 - 0.5|);
 * the verdict: '=' (no significant difference after Holm), 'better' or 'worse';
 * the mean number of replications (iterations) of each implementation: a check on the population
   dynamics that does not depend on the error values;
-* mean seconds per run and the speed-up over the original VOA.
+* mean seconds per run and the speed-up over the VOA.
 """
 from __future__ import annotations
 
@@ -28,10 +25,10 @@ from typing import Dict, List, Optional, Tuple
 import numpy as np
 from scipy import stats
 
-from .experiments import MAX_FES, load_runs
+from .config import DISSERTATION_VOA, MAX_FES
+from .experiments import VOA_NAME, load_runs
 
-REFERENCE = "voa"  # algorithm name of the original-VOA records (written by savoa-experiment --algorithms voa)
-REFERENCE_NAME = "original VOA"
+BASELINE = VOA_NAME  # the baseline result set
 ALPHA = 0.05
 SOLVED = 1e-8
 
@@ -106,11 +103,11 @@ def compare(summary) -> List[Dict]:
     """One row per (result set, group, function) with tests; Holm within each result set."""
     rows: List[Dict] = []
     for (dim, shifted, max_fes, fn), g in summary.items():
-        ref = g.get(REFERENCE)
+        ref = g.get(BASELINE)
         if ref is None:
             continue
         for algo, s in g.items():
-            if algo == REFERENCE:
+            if algo == BASELINE:
                 continue
             x, y = floored(s["errors"]), floored(ref["errors"])
             A = a12(x, y)
@@ -139,11 +136,7 @@ def compare(summary) -> List[Dict]:
 def _dissertation(dim: int, shifted: bool, max_fes: int, fn: str) -> Optional[float]:
     if shifted or max_fes != MAX_FES.get(dim):
         return None  # the dissertation's numbers only apply to its own protocol
-    try:
-        from savoa.reference import REPORTED
-    except ImportError:  # pragma: no cover
-        return None
-    return REPORTED.get(dim, {}).get(fn, (None,))[0]
+    return DISSERTATION_VOA.get(dim, {}).get(fn, (None,))[0]
 
 
 def write_report(out: Path) -> Path:
@@ -157,31 +150,32 @@ def write_report(out: Path) -> Path:
     rows.sort(key=lambda r: (r["algorithm"], r["dim"], r["shifted"], r["max_fes"], order.get(r["function"], 99)))
     algos = sorted({r["algorithm"] for r in rows})
 
-    L = ["# Batched/GPU VOA vs. the original VOA", "",
-         f"Baseline: **{REFERENCE_NAME}** (result set `{REFERENCE}`, folder `reference/`): class `VOA` of "
-         "`VOA_SelfAdaptive/src/savoa/voa.py`, NumPy, one run per CPU process. **Not SaVOA.**", "",
+    L = ["# VOA-GPU vs. VOA", "",
+         "Baseline: **VOA**, the original algorithm (NumPy, one run per CPU process; result set `VOA`). "
+         "Compared: **VOA-GPU**, the same algorithm batched on a PyTorch device (result sets "
+         "`VOA-GPU-<device>-<dtype>`).", "",
          "Error = |F(x) − F(x*)| of the best evaluated solution. Tests use the CEC convention (errors "
          f"< {SOLVED:g} count as solved and are set to {SOLVED:g}). Two-sided Mann–Whitney U, Holm-corrected "
          f"over all comparisons of a result set, α = {ALPHA}. A12 < 0.5 means smaller errors than the "
-         "original VOA. '=' means no significant difference, which is the expected outcome: the same "
+         "VOA. '=' means no significant difference, which is the expected outcome: the same "
          "algorithm, implemented differently.", "",
          "## Overview", "",
          "| Result set | Dim | Instances | Functions | = | better | worse | both always solved | "
-         "replications (ours / original) | speed-up of total time |", "|---|---|---|---|---|---|---|---|---|---|"]
+         "replications (VOA-GPU / VOA) | speed-up of total time |", "|---|---|---|---|---|---|---|---|---|---|"]
     groups: Dict[Tuple, List[Dict]] = defaultdict(list)
     for r in rows:
         groups[(r["algorithm"], r["dim"], r["shifted"], r["max_fes"])].append(r)
     for (a, dim, sh, fes), rs in sorted(groups.items()):
         v = [r["verdict"] for r in rs]
         it = np.mean([r["iterations"] / r["ref_iterations"] for r in rs if r["ref_iterations"] > 0])
-        t_ours = sum(r["seconds_per_run"] * r["n"] for r in rs)
-        t_ref = sum(r["ref_seconds_per_run"] * r["ref_n"] for r in rs)
+        t_gpu = sum(r["seconds_per_run"] * r["n"] for r in rs)
+        t_voa = sum(r["ref_seconds_per_run"] * r["ref_n"] for r in rs)
         L.append(f"| {a} | {dim} | {'shifted' if sh else 'standard'}, {fes:,} FEs | {len(rs)} | {v.count('=')} | "
                  f"{v.count('better')} | {v.count('worse')} | {sum(r['both_solved'] for r in rs)} | "
-                 f"{it:.3f} | ×{t_ref / t_ours:.1f} |")
-    L += ["", "Replications (ours / original): mean over the functions of the ratio of the mean number of "
+                 f"{it:.3f} | ×{t_voa / t_gpu:.1f} |")
+    L += ["", "Replications (VOA-GPU / VOA): mean over the functions of the ratio of the mean number of "
           "replications per run; 1.000 means identical population dynamics. Speed-up of total time: total "
-          "seconds of the original VOA / total seconds of the result set (batched seconds per run = batch "
+          "seconds of the VOA / total seconds of the result set (batched seconds per run = batch "
           "wall time / runs in the batch)."]
 
     for a in algos:
@@ -192,8 +186,8 @@ def write_report(out: Path) -> Path:
                 current = grp
                 L += ["", f"## {a} — {r['dim']}D, {'shifted' if r['shifted'] else 'standard'}, "
                       f"{r['max_fes']:,} FEs", "",
-                      "| Function | Diss. VOA mean | Original VOA mean (sd) | solved | Ours mean (sd) | solved | "
-                      "p (Holm) | A12 | verdict | replications orig. / ours | speed-up |",
+                      "| Function | Diss. VOA mean | VOA mean (sd) | solved | VOA-GPU mean (sd) | solved | "
+                      "p (Holm) | A12 | verdict | replications VOA / VOA-GPU | speed-up |",
                       "|---|---|---|---|---|---|---|---|---|---|---|"]
             L.append(
                 f"| {r['function']} | {fmt(_dissertation(r['dim'], r['shifted'], r['max_fes'], r['function']))} | "

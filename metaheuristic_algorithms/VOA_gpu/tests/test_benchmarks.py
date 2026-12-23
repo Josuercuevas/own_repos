@@ -1,93 +1,89 @@
-import math
+"""One definition per benchmark serves NumPy (VOA) and PyTorch (VOA-GPU)."""
+import json
+from pathlib import Path
 
 import numpy as np
 import pytest
 import torch
 
-import savoa.benchmarks as ref
-import savoa.reference
 from conftest import DEVICE_DTYPES
-from voa_gpu.benchmarks import BENCHMARKS, FUNCTION_ORDER, BatchObjective, get_benchmark
+from voa.benchmarks import BENCHMARKS, FUNCTION_ORDER, get_benchmark, random_shift
 
 KEYS = list(BENCHMARKS)
+FROZEN = json.loads((Path(__file__).parent / "data" / "benchmark_values.json").read_text())
 
 
-def test_same_suite_and_order_as_the_reference():
-    assert set(BENCHMARKS) == set(ref.BENCHMARKS)
-    assert FUNCTION_ORDER == savoa.reference.FUNCTION_ORDER
+def test_suite_and_order():
+    assert len(BENCHMARKS) == 16 and FUNCTION_ORDER[0] == "sphere" and FUNCTION_ORDER[-1] == "easom"
+    with pytest.raises(KeyError):
+        get_benchmark("nope")
 
 
-@pytest.mark.parametrize("key", KEYS)
-def test_same_domain_and_optimum_as_the_reference(key):
-    a, b = BENCHMARKS[key], ref.BENCHMARKS[key]
-    assert (a.lower, a.upper, a.shift_safe) == (b.lower, b.upper, b.shift_safe)
-    assert a.optimum_location == pytest.approx(b.optimum_location, rel=1e-15)
-    for n in (2, 30, 1000):
-        assert a.optimum_f(n) == b.optimum_f(n)
+@pytest.mark.parametrize("case", sorted(FROZEN))
+def test_numpy_values_are_bit_identical_to_the_frozen_definitions(case):
+    """Values computed with the definitions VOA used before the code was restructured."""
+    key, _ = case.split("|")
+    x, want = np.array(FROZEN[case]["x"]), np.array(FROZEN[case]["f"])
+    np.testing.assert_array_equal(BENCHMARKS[key](x), want)
 
 
 @pytest.mark.parametrize("key", KEYS)
 @pytest.mark.parametrize("n", [2, 3, 30, 1000])
-def test_same_values_as_the_reference_float64(key, n):
+def test_pytorch_matches_numpy(key, n):
     b = BENCHMARKS[key]
     x = np.random.default_rng(n).uniform(b.lower, b.upper, (64 if n < 1000 else 8, n))
-    want = ref.BENCHMARKS[key](x)
+    with np.errstate(over="ignore"):
+        want = b(x)
     got = b(torch.tensor(x, dtype=torch.float64)).numpy()
     np.testing.assert_allclose(got, want, rtol=1e-11, atol=1e-11)
 
 
 @pytest.mark.parametrize("key", KEYS)
-def test_optimum_value_at_optimum_location(key):
+def test_optimum_value_at_the_optimum(key):
     b = BENCHMARKS[key]
     for n in (2, 30):
-        x = torch.full((1, n), b.optimum_location, dtype=torch.float64)
-        assert float(b(x)[0]) == pytest.approx(b.optimum_f(n), abs=1e-9)
+        assert float(b(b.optimum_x(n))) == pytest.approx(b.optimum_f(n), abs=1e-9)
 
 
 @pytest.mark.parametrize("device,dtype", DEVICE_DTYPES)
 @pytest.mark.parametrize("key", KEYS)
-def test_device_values_match_the_reference(device, dtype, key):
+def test_every_device_computes_the_same_values(device, dtype, key):
     b = BENCHMARKS[key]
-    if device == "mps" and b.needs_float64:
+    dt = torch.float64 if b.needs_float64 else getattr(torch, dtype)
+    if device == "mps" and dt == torch.float64:
         pytest.skip("MPS has no float64")
-    dt = getattr(torch, dtype)
     x = np.random.default_rng(7).uniform(b.lower, b.upper, (128, 30))
-    want = ref.BENCHMARKS[key](x)
-    got = BatchObjective(b, 30, torch.device(device), dt).evaluate(
-        torch.tensor(x, dtype=dt, device=device)).cpu().double().numpy()
+    got = b(torch.tensor(x, dtype=dt, device=device)).cpu().double().numpy()
     tol = 1e-10 if dt == torch.float64 else 5e-4
-    assert np.max(np.abs(got - want) / np.maximum(1.0, np.abs(want))) < tol
+    assert np.max(np.abs(got - b(x)) / np.maximum(1.0, np.abs(b(x)))) < tol
 
 
-def test_shifts_and_chunking():
-    b = get_benchmark("rastrigin")
-    rng = np.random.default_rng(1)
-    shifts = rng.uniform(-1, 1, (3, 10))
-    rows = rng.uniform(-5, 5, (50, 10))
-    run = rng.integers(0, 3, 50)
-    obj = BatchObjective(b, 10, torch.device("cpu"), torch.float64, torch.tensor(shifts), chunk_elements=70)
-    assert obj.chunk_rows == 7
-    got = obj.evaluate(torch.tensor(rows), torch.tensor(run)).numpy()
-    np.testing.assert_allclose(got, ref.rastrigin(rows - shifts[run]), rtol=1e-12)
-
-
-def test_schwefel_2_26_cannot_be_shifted():
-    with pytest.raises(ValueError):
-        BatchObjective(get_benchmark("schwefel_2_26"), 5, torch.device("cpu"), torch.float64,
-                       torch.zeros(1, 5))
-
-
-def test_weierstrass_is_evaluated_in_float64_even_in_float32_mode():
+def test_weierstrass_needs_float64():
+    """In float32 the term cos(2π·3^20·(x+0.5)) is noise: the value at the optimum is far from 0."""
     b = get_benchmark("weierstrass")
-    obj = BatchObjective(b, 30, torch.device("cpu"), torch.float32)
-    assert obj.eval_dtype == torch.float64
-    zero = obj.evaluate(torch.zeros(1, 30))
-    assert zero.dtype == torch.float32 and abs(float(zero[0])) < 1e-9
-    # what float32 evaluation would give at the optimum: far from 0
+    assert b.needs_float64
     assert abs(float(b(torch.zeros(1, 30, dtype=torch.float32))[0])) > 1e-3
+    assert abs(float(b(torch.zeros(1, 30, dtype=torch.float64))[0])) < 1e-9
 
 
-@pytest.mark.skipif(not torch.backends.mps.is_available(), reason="needs MPS")
-def test_weierstrass_refused_on_mps():
-    with pytest.raises(ValueError, match="float64"):
-        BatchObjective(get_benchmark("weierstrass"), 30, torch.device("mps"), torch.float32)
+def test_schwefel_2_22_overflows_to_inf_not_nan():
+    b = get_benchmark("schwefel_2_22")
+    x = np.full((1, 1000), 9.0)
+    with np.errstate(over="ignore"):
+        assert b(x)[0] == np.inf
+    x[0, -1] = 0.0  # the running product overflows before it meets the zero: exact product is 0
+    with np.errstate(over="ignore", invalid="ignore"):
+        assert b(x)[0] == pytest.approx(9.0 * 999)
+    assert float(b(torch.tensor(x))[0]) == pytest.approx(9.0 * 999)
+
+
+def test_random_shift_keeps_the_optimum_inside_the_domain():
+    rng = np.random.default_rng(0)
+    for key in KEYS:
+        b = BENCHMARKS[key]
+        if not b.shift_safe:
+            with pytest.raises(ValueError):
+                random_shift(b, 5, rng)
+            continue
+        moved = b.optimum_x(30) + random_shift(b, 30, rng)
+        assert np.all(moved >= b.lower) and np.all(moved <= b.upper)

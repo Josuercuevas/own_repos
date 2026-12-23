@@ -1,9 +1,9 @@
 """Figures for the paper (PDF for the manuscript, PNG for quick viewing).
 
 * ``convergence_<dim>D[_shifted].pdf``: median best error vs. FEs with the interquartile band,
-  one panel per function, original VOA and every other result set;
+  one panel per function, VOA and every VOA-GPU result set;
 * ``errors_<dim>D[_shifted].pdf``: final-error distribution of every function (box plots);
-* ``speedup.pdf``: speed-up over the original VOA vs. concurrent runs, one line per dimension
+* ``speedup.pdf``: speed-up over VOA vs. concurrent runs, one line per dimension
   (from ``scaling/scaling.csv``).
 
 Needs matplotlib (``pip install -e ".[plots]"``).
@@ -18,26 +18,27 @@ import numpy as np
 
 from .benchmarks import FUNCTION_ORDER
 from .experiments import load_runs
-from .report import REFERENCE, SOLVED, load_all
+from .analysis import BASELINE, SOLVED, load_all
 
 # Default categorical slots, in fixed order (validated palette), with a line style each so that
 # identity never depends on colour alone (grayscale print, colour-vision deficiency).
 SLOTS = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac"]
 STYLES = ["-", "--", ":", "-.", (0, (5, 1, 1, 1))]
-PRIORITY = [REFERENCE, "voa-cuda-float64", "voa-cuda-float32", "voa-cpu-float64", "voa-cpu-float32",
-            "voa-mps-float32"]
+PRIORITY = [BASELINE, "VOA-GPU-cuda-float64", "VOA-GPU-cuda-float32", "VOA-GPU-cpu-float64",
+            "VOA-GPU-cpu-float32", "VOA-GPU-mps-float32"]
 TEXT, TEXT2, GRID, AXIS = "#191919", "#666666", "#e7e7e7", "#c2c2c2"
 DIM_RAMP = {30: "#84b9f3", 100: "#257de0", 1000: "#0e3d7e"}  # ordinal blue ramp
 CONVERGENCE_FLOOR = 1e-20
 
 
 def label(algo: str) -> str:
-    if algo == REFERENCE:
-        return "Original VOA (NumPy, CPU)"
+    """Legend name of a result set: ``VOA`` or ``VOA-GPU (<device>, <dtype>)``."""
+    if algo == BASELINE:
+        return "VOA (NumPy, CPU)"
     parts = algo.split("-")
-    if len(parts) == 3 and parts[0] == "voa":
-        dev = {"cuda": "GPU (CUDA)", "cpu": "CPU", "mps": "GPU (Apple MPS)"}.get(parts[1], parts[1])
-        return f"Batched VOA, {dev}, {parts[2]}"
+    if len(parts) == 4 and algo.startswith("VOA-GPU-"):
+        dev = {"cuda": "CUDA", "cpu": "on CPU", "mps": "Apple MPS"}.get(parts[2], parts[2])
+        return f"VOA-GPU ({dev}, {parts[3]})"
     return algo
 
 
@@ -180,7 +181,7 @@ def _speedup_figure(plt, rows: List[Dict], figdir: Path) -> List[Path]:
             if i == len(fns) - 1:
                 ax.set_xlabel("concurrent runs per batch")
             if j == 0:
-                ax.set_ylabel("speed-up vs. original VOA")
+                ax.set_ylabel("speed-up vs. VOA")
     handles, labels = axes[0, 0].get_legend_handles_labels()
     fig.legend(handles, labels, loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=len(labels))
     fig.tight_layout()
