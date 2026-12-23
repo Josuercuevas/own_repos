@@ -1,169 +1,207 @@
-# GPU-VOA: design, equivalence with the original VOA, and experimental protocol
+# VOA and VOA-GPU: design, equivalence and experimental protocol
 
-This document describes how the continuous Virus Optimization Algorithm (VOA; Liang & Cuevas 2016,
-Dissertation Chapter 3) is mapped to a GPU, why the GPU version is the same algorithm as the
-original, and how the comparison for the paper is run. The CPU reference is the original VOA,
-class `VOA` in `VOA_SelfAdaptive/src/savoa/voa.py`. **It is not SaVOA**: the file only lives in the
-SaVOA package because the SaVOA study used it as its baseline too. Its interpretation of the published algorithm
-is documented in `VOA_SelfAdaptive/docs/SPECIFICATION.md`. Read that document first.
+This document is for readers who know metaheuristics and GPU programming. It covers what VOA
+does, how the published text was read where it is ambiguous (Sec. 2), how VOA is mapped to tensors
+(Sec. 3–4), why VOA-GPU is the same algorithm (Sec. 5), how the paper's comparison is run (Sec. 6),
+and what is known to be delicate (Sec. 7).
 
-## 1. What is being compared
+Names used everywhere (code, result folders, report, figures):
 
-| Name in the results | What it is |
-|---|---|
-| `voa` (folder `reference/`) | the original continuous VOA, NumPy, one run per CPU process (class `VOA` of `voa.py`, not SaVOA) |
-| `voa-cuda-float64` | this package on an NVIDIA GPU, double precision (same arithmetic as the reference) |
-| `voa-cuda-float32` | the same, single precision (speed mode) |
-| `voa-cpu-float64` | this package on the CPU. It separates the gain of restructuring the algorithm (batching and vectorisation) from the gain of the GPU hardware |
-
-The claim to support is: **same solution quality (no significant difference from the reference),
-in much less time.** Section 5 gives the evidence for the first part, and Section 6 the protocol for both.
-
-## 2. Mapping of the algorithm
-
-Notation: R = concurrent runs, W = padded population width, C = padded offspring width,
-n = dimension. `P[r]` = population size of run r, `s[r] = min(n_strong, P[r])`.
-
-| Step (Sec. of Ch. 3) | Original VOA (`voa.py`, class `VOA`) | GPU (`voa_gpu.voa.BatchedVOA`) |
+| Name | Result folder | What it is |
 |---|---|---|
-| Initial population | `uniform(lo, hi, (n_initial, n))`, evaluated, stable-sorted | same, for R runs at once: tensor (R, n_initial, n) |
-| Classification (3.3.2.1) | first `s` of the sorted population are strong | same; per-run `s[r]` |
-| Replication (Eq. 3-2/3-3) | `parents = vstack(repeat(X[:s], gs), repeat(X[s:], gc))`; `child = v + sign·U(0,1)·scale·v`, scale = 1/intensity for strong, 1 for common | `child_parent_index` gives the same parent order (each parent's children together, strong ones first); `child = v·(1 + scale·U(−1,1))` |
-| Budget | children cut to the remaining FEs | `n_children[r] = min(·, remaining[r])`; slots after that are padding |
-| Infeasible coordinates | redrawn U(lo, hi) | same, elementwise `where` |
-| Evaluation | `Problem.evaluate`, counts FEs, tracks the best point | only the valid children are gathered (no padding is evaluated), in memory-bounded chunks; FEs and the best point are tracked per run on the device |
-| Pool + rank | `vstack` and stable argsort | `cat` and stable `argsort` per row (padding = +inf goes last) |
-| Intensity (3.3.3.1) | +1 if the pooled mean is not lower than the previous pooled mean | same, per run |
-| Antivirus (Eq. 3-1, 3.3.3.2) | `amount ~ U{0..m−s}`; worse-than-mean common viruses die first (worst first), then random better ones | `antivirus_keep`: same rule, all runs in parallel; the random choice uses the smallest of U(0,1) keys |
-| Population cap | > 1000 → keep best `n_initial` | same |
-| Stop | FE budget spent | per run; a finished run stays in the batch with zero children until all are done |
+| **VOA** | `VOA/` | the original continuous VOA (Dissertation Ch. 3), NumPy, one run per CPU process (`voa.cpu.VOA`) |
+| **VOA-GPU** | `VOA-GPU-cuda-float64/` | the batched implementation (`voa.gpu.VOAGPU`) on an NVIDIA GPU, double precision |
+| | `VOA-GPU-cuda-float32/` | the same, single precision |
+| | `VOA-GPU-cpu-float64/` | the same code on the CPU. It separates the gain of restructuring the algorithm from the gain of the GPU |
 
-### 2.1 Where the random numbers are drawn differently (same distribution)
+## 1. The algorithm
 
-The GPU version draws its random numbers differently from the reference. The two cannot give
-run-by-run identical results, but every random quantity has the same distribution:
+One replication of VOA on a population sorted best-first (`voa/cpu.py`, steps 1–7):
 
-* `sign·U(0,1)` with an independent fair sign is exactly `U(−1,1)`.
-* Choosing `k` items uniformly without replacement = taking the `k` smallest of i.i.d. U(0,1) keys.
-* `amount = ⌊U·(m−s+1)⌋` is uniform on {0, …, m−s} (clamped against float round-up).
-* `v + a·v` is computed as `v·(1 + a)`: equal up to one rounding.
-* All runs of a batch share one Philox stream (`torch.Generator`), so a run's random numbers
-  depend on the batch it is in. Batches are fixed by (function, dimension, first run, batch size),
-  and their seeds are derived from the base seed. The same batch on the same hardware and software
-  reproduces bit-for-bit (`voa-gpu doctor` checks this).
+1. **Classify**: the first `s = min(n_strong, P)` viruses are strong, the rest common.
+2. **Replicate**: each strong virus has `gs` children `v ± U(0,1)/intensity · v` (Eq. 3-2), each
+   common virus `gc` children `v ± U(0,1) · v` (Eq. 3-3). The sign and U(0,1) are drawn per coordinate.
+3. **Repair**: coordinates outside the domain are redrawn uniformly.
+4. **Evaluate** the children, pool them with their parents, sort the pool best-first.
+5. **Exploitation**: `intensity += 1` if the pool's mean objective did not improve on the
+   previous replication's.
+6. **Antivirus** (Eq. 3-1): kill `amount ~ U{0, …, m − s}` common viruses. Worse-than-average ones
+   die first, worst first; then random better-than-average ones. Strong viruses are never killed.
+7. **Population cap**: above `max_population` (1000), keep the best `n_initial` (50).
 
-`width_multiple > 1` pads tensors to fewer distinct shapes. It changes which random numbers fall
-in padding slots, and therefore the stream, but not the algorithm.
+The run stops when the budget of function evaluations (FEs) is spent; the last replication is cut
+to the budget. The tuned `n_strong`, `gs` and `gc` per function and dimension come from the
+dissertation's DoE (Tables 5.2/5.5/5.10, `voa.config.DOE_SETTINGS`).
 
-## 3. GPU design
+## 2. Reading of the published text
 
-* **Two levels of parallelism.** Within a run, every virus × coordinate is independent in
-  replication, repair and evaluation. Across runs, the 30 independent runs of the protocol (or
-  any number) are advanced together. VOA populations are small (50–1000 viruses), so a single run
-  at 30D cannot fill a GPU; batching runs is what makes the GPU worthwhile at low dimension.
-* **Padded, sorted layout.** Population: X (R, W, n), F (R, W); padding has F = +inf, so ranking
-  is a plain row-wise sort and every "first k of the sorted population" is a slice/mask.
-* **One device→host synchronisation per replication.** The only values the host needs are the
-  widths of the next tensors (max population, max offspring, total offspring) and a non-finite
-  flag. They are fetched together in one transfer. Indices of the valid children are computed on
-  the device with `searchsorted` (valid children are a prefix of each row), so `nonzero` and its
-  implicit sync are never used.
-* **One gather per compaction.** The sort permutation and the survivor compaction permutation are
-  composed before the pool is gathered, so the (R, W+C, n) pool is read once.
-* **Memory.** Peak ≈ 6 buffers of (R, W+C, n). Worst case per run:
-  `max_population·(1+max(gs,gc))·n·bytes·6`, about 412 MiB at 1000D in float64 with growth rates 8.
-  `voa-gpu run` reduces the batch size automatically to fit 60% of the free GPU memory.
-  Objective evaluation is split into chunks of at most 2²⁶ scalars.
-* **Precision.** float64 is the default and the precision of the reference. float32 is the speed
-  mode, and it changes results in known ways:
-  - error floors: about 1e-7 relative instead of 1e-16, and GPU float32 flushes subnormals, so
-    errors on Sphere-like functions reach exactly 0 sooner;
-  - Weierstrass is always evaluated in float64: its term `cos(2π·3²⁰·(x+0.5))` has an argument
-    near 1e10, which float32 cannot resolve (the value at the optimum would be noise);
-  - `prod |x_i|` in Schwefel 2.22 overflows float32 from about 100D (see Section 7).
-* **Devices.** CUDA (target), CPU (baseline), and MPS (Apple; float32 only, used for local smoke
-  tests; MPS compiles one kernel per tensor shape, so it is not representative of CUDA speed).
+* **Intensity rule.** "Increase intensity if the average performance did not improve" does not say
+  which average. It is taken as the mean of the pooled population (parents and children, before
+  the antivirus), compared with the previous replication's. This follows the order of
+  Sec. 3.3.3: rank, then exploitation, then antivirus.
+* **Infeasible solutions** are "discarded and replacements regenerated" (Liang & Cuevas 2016):
+  each out-of-bounds coordinate is redrawn uniformly in the domain.
+* **Benchmarks.** Appendix I-A gives Sphere, Rosenbrock, Ackley, Schwefel 2.22/2.26, Rastrigin,
+  Griewank and Weierstrass, implemented exactly. The other eight use the standard definitions from
+  the sources the chapter cites. Schwefel 2.21 is max|xᵢ|; Schwefel 1.2 is Σ(Σⱼ≤ᵢ xⱼ)²; Levy is the
+  standard form with wᵢ = 1 + (xᵢ−1)/4; Schaffer is the expanded F6 with wrap-around; Elliptic is
+  CEC 2008; Different powers is CEC 2013 F5; Drop wave is the n-dimensional form; Easom is
+  −(−1)ⁿ Π cos xᵢ · exp(−Σ(xᵢ−π)²). Domains and optima come from Tables 4.4/5.3. These are marked
+  `assumed=True` in `voa.benchmarks`. If the original MATLAB definitions differ, those rows change.
+* **Origin bias.** The operator `x ± r·x` is relative to the current value. The search is
+  therefore pulled toward x = 0, where 13 of the 16 optima lie. It is kept as published. The
+  `--shifted` protocol (`f(x − o)` with a random `o` per run) measures the bias. Schwefel 2.26 is
+  left out of shifted runs, because its declared optimum is not the minimum over ℝⁿ.
 
-## 4. Code map
+## 3. Mapping VOA to tensors
+
+`R` runs advance together. Run `r` lives in row `r` of
+
+* `X` (R, W, n): positions, sorted best-first;
+* `F` (R, W): objective values. Slots beyond the run's population `P[r]` are padding, marked
+  **NaN**. NaN sorts after every number, +inf included, so +inf stays a legal worst value (Sec. 7.1).
+
+| Step | VOA (one run) | VOA-GPU (R runs) |
+|---|---|---|
+| classify | first `s` of the sorted population | per-run `s[r]` |
+| replicate | `parents = vstack(repeat(X[:s], gs), repeat(X[s:], gc))` | `child_parent_index`: the same parent order, computed with integer arithmetic for every child slot |
+| noise | `v + sign·U(0,1)·scale·v` | `v·(1 + scale·(1 − 2U))`, `1 − 2U ∈ (−1, 1]` |
+| budget | children cut to the remaining FEs | `n_children[r] ≤ remaining[r]`; later slots are padding |
+| repair | redraw infeasible coordinates | same, elementwise `where` |
+| evaluate | `Problem.evaluate` | only valid children are gathered and evaluated, in chunks of ≤ 2²⁶ scalars |
+| pool + rank | `vstack`, stable `argsort` | `cat`, row-wise stable `argsort` |
+| exploitation | intensity + 1 if the pool mean did not improve | same, per run |
+| antivirus | `antivirus(F, s, rng)` | `antivirus_keep`: the same rule for all runs in parallel |
+| cap | > 1000 → best 50 | same |
+| stop | budget spent | per run; a finished run stays in the batch with zero children |
+
+### 3.1 Same distributions, different random numbers
+
+VOA-GPU draws its random numbers differently from VOA, so runs cannot match one-to-one. Every
+random quantity still has the same distribution:
+
+* `sign·U(0,1)` with a fair independent sign is U(−1, 1), like `1 − 2U`. The form `1 − 2U` is
+  used rather than `2U − 1` because it can never be exactly 0. A zero child coordinate times
+  an infinite value gives NaN in Schwefel 2.22 (Sec. 7.1).
+* A uniform choice of `k` items without replacement is the `k` smallest of i.i.d. U(0,1) keys.
+* `amount = ⌊U·(m − s + 1)⌋` is uniform on {0, …, m − s} (clamped against rounding up).
+* `v + a·v = v·(1 + a)` up to one rounding.
+
+All runs of a batch share one Philox stream, so a run's numbers depend on its batch. Batches are
+fixed by (function, dimension, first run, batch size), and each batch seed is derived from the base
+seed. The same batch on the same hardware and software reproduces bit-for-bit.
+
+## 4. GPU design
+
+* **Two levels of parallelism**: viruses × coordinates within a run, and runs within a batch. A
+  single VOA run at 30D (≤ 1000 viruses) cannot fill a GPU. Batching the 30 runs of the protocol
+  is what makes the GPU pay off at low dimension.
+* **One device→host synchronisation per replication.** The host needs only the widths of the next
+  tensors (largest population, largest offspring, total offspring) and an error flag, fetched in
+  one transfer. Valid children are a prefix of each row, so their flat indices come from
+  `searchsorted` over a cumulative sum. `nonzero`, which synchronises implicitly, is never used.
+* **One gather per compaction.** The sort permutation and the survivor permutation are composed
+  first, so the (R, W + C, n) pool is read once.
+* **Memory**: about six (R, W + C, n) buffers at the widest replication, which is ≈ 412 MiB per run
+  at 1000D in float64 with growth rate 8. `voa-gpu gpu` shrinks the batch to fit 60 % of the free
+  GPU memory.
+* **Precision**: float64 is the default and VOA's precision. float32 is the speed mode:
+  - error floors are about 1e-7 relative instead of 1e-16;
+  - Weierstrass is always evaluated in float64. Its term `cos(2π·3²⁰·(x + 0.5))` has arguments
+    near 10¹⁰, which float32 cannot resolve. MPS has no float64, so Weierstrass is refused there.
+* **Devices**: CUDA is the target. The CPU gives the restructuring-only result; use
+  `--workers` single-thread processes there. MPS is for local smoke tests only: it compiles a
+  kernel per tensor shape, so its timings say nothing about CUDA.
+
+### 4.1 Code map
 
 | File | Content |
 |---|---|
-| `src/voa_gpu/voa.py` | `BatchedVOA`, `BatchProblem`, operators `child_parent_index`, `antivirus_keep`, memory model |
-| `src/voa_gpu/benchmarks.py` | the 16 functions in PyTorch; `BatchObjective` (per-run shifts, chunking, float64 upcast) |
-| `src/voa_gpu/device.py` | device/precision selection, synchronised timer, environment report |
-| `src/voa_gpu/experiments.py` | dissertation protocol on the GPU, CPU reference runner, scaling study |
-| `src/voa_gpu/report.py` | equivalence tests, speed-ups, `REPORT.md` / `summary.csv` |
-| `src/voa_gpu/cli.py` | `voa-gpu doctor / run / reference / scaling / report` |
+| `config.py` | `VOAConfig`; budgets `MAX_FES`; `DOE_SETTINGS`; dissertation results `DISSERTATION_VOA` |
+| `benchmarks.py` | the 16 functions, written once for NumPy and PyTorch; `Benchmark` (domain, optimum, flags) |
+| `result.py` | `RunResult`, FE checkpoints of the convergence trace |
+| `cpu.py` | VOA: `Problem` (budget, best tracking), `repair_out_of_bounds`, `antivirus`, `VOA` |
+| `gpu.py` | VOA-GPU: `BatchProblem`, `child_parent_index`, `antivirus_keep`, memory model, `VOAGPU`, `optimize` |
+| `experiments.py` | resumable runners `run_voa`, `run_gpu`, `run_scaling`; seeds and shifts |
+| `analysis.py` | Mann–Whitney, Holm, A12; `REPORT.md`, `summary.csv` |
+| `figures.py` | convergence, error distributions, speed-up |
+| `cli.py` | `voa-gpu doctor / voa / gpu / scaling / report / figures` |
 
-## 5. Evidence that it is the same algorithm
+## 5. Evidence that VOA-GPU is VOA
 
-`tests/` (about 200 tests) checks:
+`tests/`:
 
-* every benchmark against the NumPy reference on random points (float64: relative error < 1e-11);
-  domains and optima are identical;
-* `child_parent_index` gives exactly the reference's parent order, including budget truncation;
-* `antivirus_keep` matches a brute-force transcription of `savoa.operators.antivirus` exactly, and
-  agrees with the real operator on the deterministic part (same victims among the worse viruses,
-  same number killed); its random choice is uniform;
-* exact budgets, reproducibility, independence of runs in a batch, that the reported best point
-  really evaluates to the reported value, and shifted instances;
-* **distributional equivalence** (`tests/test_equivalence.py`): on 7 functions (10D, 20,000 FEs,
-  30 runs each), final error, number of replications and final intensity are compared with the
-  reference using Mann–Whitney tests. Replication count and intensity depend on the whole population
-  dynamics (replication, antivirus, cap, exploitation rule), so they would show a wrong operator
-  even when errors look similar.
+* `test_benchmarks.py`: the 16 functions are frozen against reference values (48 cases); the
+  NumPy and PyTorch paths agree to 1e-11 in float64; the optima are correct.
+* `test_cpu.py`: VOA reproduces 33 frozen runs bit-for-bit (all functions at 10D and 30D, plus
+  Schwefel 2.22 at 1000D). Any change to VOA's behaviour fails this test.
+* `test_gpu.py`: `child_parent_index` reproduces VOA's parent layout, budget cuts included.
+  `antivirus_keep` matches a brute-force transcription of the rule exactly, kills the same viruses
+  as VOA's `antivirus` where that is deterministic, and chooses uniformly where it is random. Also
+  checked: exact budgets, reproducibility, independent runs in a batch, the reported best point
+  evaluates to the reported value, the population cap, shifted instances, and every device.
+* `test_equivalence.py` (`pytest -m slow`): for 7 functions (10D, 20,000 FEs, 30 runs per side),
+  the distributions of final error, number of replications and final intensity of VOA-GPU and VOA
+  are compared with Mann–Whitney tests. Replications and intensity summarise the whole population
+  dynamics, so they would expose a wrong operator even where the errors look alike. On a GPU, the
+  test also compares CUDA with the CPU.
 
-Larger checks during development (CPU, float64, 10D, 20,000 FEs): with 300 runs per side
-(Sphere and Levy), p ≥ 0.15 for error, replications and intensity; with 1,000 runs per side, the
-final intensity on Levy was 21.79 ± 0.21 (reference) vs 22.05 ± 0.22 (p = 0.42), and on Rosenbrock
-13.05 ± 0.12 vs 12.93 ± 0.13 (p = 0.67).
+During development, with 300 and 1,000 runs per side, no difference was found (p ≥ 0.15 on
+every quantity).
 
-## 6. Experimental protocol for the paper
+## 6. Protocol for the paper
 
-**Quality** (`voa-gpu run`, `voa-gpu reference`, `voa-gpu report`): the dissertation's protocol, the
-same for every result set: 16 functions, 30/100/1000D, 1e6/2e6/5e6 FEs, 30 runs, the DoE settings
-of Tables 5.2/5.5/5.10, error |F(x) − F(x*)| of the best evaluated point. Optional `--shifted`
-instances are identical across implementations: each run's shift is derived exactly as in the
-reference harness. Per function: Mann–Whitney U (two-sided, α = 0.05) and Vargha–Delaney A12
-against the reference. The expected result is "no significant difference" everywhere; with 16×3
-tests a few rejections at α = 0.05 are expected by chance. Use a Holm correction or report them
-as such.
+**Quality.** The dissertation's protocol for every result set: 16 functions; 30/100/1000D with
+10⁶ / 2×10⁶ / 5×10⁶ FEs; 30 runs; DoE settings. The error is |f(x_best) − f*| of the best
+evaluated point. Per function and dimension (`analysis.py`):
 
-**Speed** (`voa-gpu scaling` and the `seconds` of every run):
+* errors are floored at 1e-8 (the CEC convention) before testing, so differences below solver
+  precision (1e-15 vs 1e-30) don't count as significant;
+* two-sided Mann–Whitney U against VOA, Holm-corrected over the functions of a result set,
+  α = 0.05;
+* Vargha–Delaney A12 with its magnitude (negligible/small/medium/large);
+* the ratio of replication counts, which checks the population dynamics as well as the errors.
 
-* time per run = batch wall-clock time / runs in the batch (runs execute concurrently). The timer
-  synchronises the device at both ends, and a warm-up run comes first (CUDA context, kernel loading);
-* reference time per run = wall-clock time of one original-VOA run (`voa.py`) in one process (NumPy, single
-  thread: BLAS threads are set to 1);
-* the scaling study varies the dimension (30, 100, 1000) and the number of concurrent runs
-  (1 … 128), in float64 and float32, on the GPU and on the CPU (`voa-cpu-*`), and reports seconds per
-  run, FEs per second and speed-up over the reference.
+The expected verdict is "=" (no significant difference) everywhere. The `shifted` stage repeats
+30D on random shifts, identical for both algorithms (Sec. 2).
 
-Report the GPU model, the driver, the CUDA and PyTorch versions and the CPU model. They are in
-every `metadata.json`. Consumer GPUs run float64 at 1/32–1/64 of their float32 rate, while
-data-centre GPUs (A100/H100) run it at 1/2. The float64/float32 gap therefore depends on the GPU
-and should be discussed together with the precision effects of Section 3.
+**Speed** (`seconds` of every run, and `voa-gpu scaling`):
 
-## 7. Known issues and limitations
+* VOA time per run = wall time of one run in one single-threaded process;
+* VOA-GPU time per run = batch wall time / runs in the batch. The timer synchronises the device,
+  and a warm-up run comes first;
+* the scaling study varies dimension (30/100/1000), batch size (1 … 128), precision and device,
+  and reports seconds per run and the speed-up over VOA.
 
-* **Schwefel 2.22 at high dimension.** `Σ|x_i| + Π|x_i|`: at random points in [−10, 10]¹⁰⁰⁰ the
-  product is about 10¹³⁰⁰, which overflows float64 (and float32 already at about 100D). The reference
-  `savoa` raises `FloatingPointError` on it, and its harness aborts. The GPU version raises the same
-  error, and its harness records the failing batch in `failures.jsonl` and goes on.
-  `scripts/run_paper_experiments.sh` leaves Schwefel 2.22 out at 1000D. The dissertation reports
-  1000D values for it, so the original (MATLAB) code must have handled it differently (e.g. log-sum or
-  saturating to inf). This needs a decision before the 1000D table is final.
-* **Origin bias** of the operator `x ± r·x` (SPECIFICATION.md §3.8) is the same in both
-  implementations. It is a property of VOA, not of the port.
-* Per-shape kernel compilation makes MPS slow; it does not affect CUDA.
+Every `metadata.json` records the GPU, driver, CUDA, PyTorch and CPU, so report them. Consumer
+GPUs run float64 at 1/32–1/64 of float32 speed, while A100/H100 run it at 1/2. The float64/float32
+gap therefore depends on the card.
+
+## 7. Known issues and their handling
+
+### 7.1 Schwefel 2.22 overflows at high dimension
+
+`Σ|xᵢ| + Π|xᵢ|` at a random point of [−10, 10]¹⁰⁰⁰ has a product near 10¹³⁰⁰, beyond float64
+(float32 overflows from about 100D). Both implementations treat **+inf as a legitimate worst
+value**: such viruses sort last and die first, and the search continues as soon as finite points
+appear (within the first replications). Only NaN and −inf are errors. Two details make this
+safe: the product is defined as 0 when any |xᵢ| = 0 (otherwise 0·inf = NaN), and the noise
+`1 − 2U` never yields an exact 0 (Sec. 3.1). With this, Schwefel 2.22 runs in every dimension,
+in both algorithms and both precisions.
+
+### 7.2 Others
+
+* The dissertation's 1000D Ackley standard deviation reads 8.0825e+10, almost certainly a
+  transcription error for 8.0825e-10. It is kept as printed in `config.DISSERTATION_VOA`.
+* On shifted instances neither VOA nor VOA-GPU finds the moved optimum of several functions.
+  This is the origin bias of Sec. 2, a property of VOA rather than of the port, and the same for
+  both.
 
 ## 8. Next steps
 
-1. Run `scripts/setup_env.sh` and `QUICK=1 scripts/run_paper_experiments.sh` on the GPU machine,
-   then the full study.
-2. Profile on CUDA (`torch.profiler` or Nsight Systems). Then fuse replication, repair and
-   evaluation into one kernel (Triton or a CUDA `RawKernel`) to cut memory traffic. Together with
-   `width_multiple > 1`, this also allows `torch.compile` and CUDA graphs, which matter at 30D,
-   where kernel-launch latency dominates.
+1. On the GPU machine: `scripts/setup_env.sh`, `pytest`, `pytest -m slow`,
+   `QUICK=1 scripts/run_paper_experiments.sh`, then the full study.
+2. Profile on CUDA (`torch.profiler`, Nsight Systems). At 30D the cost is kernel-launch latency.
+   `width_multiple > 1` reduces the number of distinct shapes, which enables CUDA graphs and
+   `torch.compile`.
 3. Batch across functions as well as runs, and spread batches over several GPUs.
-4. Apply the same design to SaVOA (per-virus δ vectors fit the same layout) and to the discrete VOA.

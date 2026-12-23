@@ -39,8 +39,8 @@ import numpy as np
 import torch
 
 from . import __version__
-from .benchmarks import FUNCTION_ORDER, get_benchmark, random_shift
-from .config import MAX_FES, RUNS, VOAConfig
+from .benchmarks import get_benchmark, random_shift
+from .config import MAX_FES, VOAConfig
 from .cpu import VOA, Problem
 from .device import environment_info, resolve_device, resolve_dtype
 from .gpu import VOAGPU, BatchProblem, suggest_batch_runs

@@ -16,7 +16,7 @@ from typing import Dict, List
 
 import numpy as np
 
-from .benchmarks import FUNCTION_ORDER
+from .benchmarks import FUNCTION_ORDER, get_benchmark
 from .experiments import load_runs
 from .analysis import BASELINE, SOLVED, load_all
 
@@ -108,7 +108,7 @@ def write_figures(out: Path) -> List[Path]:
                 ax.plot(x, med, color=SLOTS[i], linestyle=STYLES[i], linewidth=1.5, label=label(algo))
             ax.set_xscale("log")
             ax.set_yscale("log")
-            ax.set_title(fn.replace("_", " "))
+            ax.set_title(get_benchmark(fn).title)
         for ax in list(axes.flat)[len(fns):]:
             ax.set_visible(False)
         fig.supxlabel("function evaluations", fontsize=8, color=TEXT2)
@@ -116,7 +116,7 @@ def write_figures(out: Path) -> List[Path]:
                       fontsize=8, color=TEXT2)
         handles, labels = axes.flat[0].get_legend_handles_labels()
         fig.legend(handles, labels, loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=len(labels))
-        fig.suptitle(f"Convergence — {title}", y=1.04, fontsize=9, color=TEXT)
+        fig.suptitle(f"Convergence — {title}", y=1.05, va="bottom", fontsize=9, color=TEXT)
         fig.tight_layout()
         written += _save(fig, figdir, f"convergence_{tag}")
         plt.close(fig)
@@ -139,7 +139,7 @@ def write_figures(out: Path) -> List[Path]:
                 fl.set_markeredgecolor(SLOTS[slot[a]])
             ax.set_yscale("log")
             ax.set_xticks([])
-            ax.set_title(fn.replace("_", " "))
+            ax.set_title(get_benchmark(fn).title)
         for ax in list(axes.flat)[len(fns):]:
             ax.set_visible(False)
         from matplotlib.patches import Patch
@@ -148,7 +148,7 @@ def write_figures(out: Path) -> List[Path]:
                    loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=len(all_algos))
         fig.supylabel(f"final error (30 runs; below {SOLVED:g} = solved, drawn at {SOLVED:g})",
                       fontsize=8, color=TEXT2)
-        fig.suptitle(f"Final error — {title}", y=1.04, fontsize=9, color=TEXT)
+        fig.suptitle(f"Final error — {title}", y=1.05, va="bottom", fontsize=9, color=TEXT)
         fig.tight_layout()
         written += _save(fig, figdir, f"errors_{tag}")
         plt.close(fig)
@@ -177,7 +177,7 @@ def _speedup_figure(plt, rows: List[Dict], figdir: Path) -> List[Path]:
             ax.axhline(1.0, color=AXIS, linewidth=0.8)
             ax.set_xscale("log", base=2)
             ax.set_yscale("log")
-            ax.set_title(f"{fn} — {dev}, {dtype}")
+            ax.set_title(f"{get_benchmark(fn).title} — {dev}, {dtype}")
             if i == len(fns) - 1:
                 ax.set_xlabel("concurrent runs per batch")
             if j == 0:
