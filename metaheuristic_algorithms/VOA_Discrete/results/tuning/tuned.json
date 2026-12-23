@@ -1,22 +1,38 @@
 {
   "dvoa": {
     "cvrp": {
-      "avg_rank": 2.8333333333333335,
+      "avg_rank": 3.0,
       "instances": [
-        "A-n60-k9",
-        "B-n63-k10",
-        "P-n70-k10"
+        "X-n167-k10",
+        "X-n237-k14",
+        "X-n308-k13"
       ],
       "params": {
-        "kick_common": 16,
-        "kick_strong": 2,
+        "kick_common": 8,
+        "kick_strong": 4,
         "n_strong": 4
       },
       "scores": [
         {
-          "avg_rank": 9.666666666666666,
+          "avg_rank": 6.333333333333333,
           "params": {
             "kick_common": 4,
+            "kick_strong": 2,
+            "n_strong": 2
+          }
+        },
+        {
+          "avg_rank": 5.0,
+          "params": {
+            "kick_common": 8,
+            "kick_strong": 2,
+            "n_strong": 2
+          }
+        },
+        {
+          "avg_rank": 8.333333333333334,
+          "params": {
+            "kick_common": 16,
             "kick_strong": 2,
             "n_strong": 2
           }
@@ -24,29 +40,13 @@
         {
           "avg_rank": 7.0,
           "params": {
-            "kick_common": 8,
-            "kick_strong": 2,
-            "n_strong": 2
-          }
-        },
-        {
-          "avg_rank": 6.5,
-          "params": {
-            "kick_common": 16,
-            "kick_strong": 2,
-            "n_strong": 2
-          }
-        },
-        {
-          "avg_rank": 3.8333333333333335,
-          "params": {
             "kick_common": 4,
             "kick_strong": 4,
             "n_strong": 2
           }
         },
         {
-          "avg_rank": 7.5,
+          "avg_rank": 7.0,
           "params": {
             "kick_common": 8,
             "kick_strong": 4,
@@ -54,7 +54,7 @@
           }
         },
         {
-          "avg_rank": 9.0,
+          "avg_rank": 10.666666666666666,
           "params": {
             "kick_common": 16,
             "kick_strong": 4,
@@ -62,7 +62,7 @@
           }
         },
         {
-          "avg_rank": 6.5,
+          "avg_rank": 5.333333333333333,
           "params": {
             "kick_common": 4,
             "kick_strong": 2,
@@ -70,7 +70,7 @@
           }
         },
         {
-          "avg_rank": 6.166666666666667,
+          "avg_rank": 7.333333333333333,
           "params": {
             "kick_common": 8,
             "kick_strong": 2,
@@ -78,7 +78,7 @@
           }
         },
         {
-          "avg_rank": 2.8333333333333335,
+          "avg_rank": 9.666666666666666,
           "params": {
             "kick_common": 16,
             "kick_strong": 2,
@@ -86,7 +86,7 @@
           }
         },
         {
-          "avg_rank": 6.333333333333333,
+          "avg_rank": 4.333333333333333,
           "params": {
             "kick_common": 4,
             "kick_strong": 4,
@@ -94,7 +94,7 @@
           }
         },
         {
-          "avg_rank": 5.833333333333333,
+          "avg_rank": 3.0,
           "params": {
             "kick_common": 8,
             "kick_strong": 4,
@@ -102,7 +102,7 @@
           }
         },
         {
-          "avg_rank": 6.833333333333333,
+          "avg_rank": 4.0,
           "params": {
             "kick_common": 16,
             "kick_strong": 4,
@@ -561,82 +561,82 @@
   },
   "ils": {
     "cvrp": {
-      "avg_rank": 2.1666666666666665,
+      "avg_rank": 2.3333333333333335,
       "instances": [
-        "A-n60-k9",
-        "B-n63-k10",
-        "P-n70-k10"
+        "X-n167-k10",
+        "X-n237-k14",
+        "X-n308-k13"
       ],
       "params": {
-        "kick": 4,
+        "kick": 1,
         "restart_after": 500
       },
       "scores": [
         {
-          "avg_rank": 8.166666666666666,
+          "avg_rank": 6.666666666666667,
           "params": {
             "kick": 1,
             "restart_after": 0
           }
         },
         {
-          "avg_rank": 5.666666666666667,
+          "avg_rank": 2.3333333333333335,
           "params": {
             "kick": 1,
             "restart_after": 500
-          }
-        },
-        {
-          "avg_rank": 4.5,
-          "params": {
-            "kick": 2,
-            "restart_after": 0
-          }
-        },
-        {
-          "avg_rank": 4.0,
-          "params": {
-            "kick": 2,
-            "restart_after": 500
-          }
-        },
-        {
-          "avg_rank": 8.0,
-          "params": {
-            "kick": 3,
-            "restart_after": 0
           }
         },
         {
           "avg_rank": 5.333333333333333,
           "params": {
-            "kick": 3,
+            "kick": 2,
+            "restart_after": 0
+          }
+        },
+        {
+          "avg_rank": 4.333333333333333,
+          "params": {
+            "kick": 2,
             "restart_after": 500
+          }
+        },
+        {
+          "avg_rank": 5.0,
+          "params": {
+            "kick": 3,
+            "restart_after": 0
           }
         },
         {
           "avg_rank": 3.3333333333333335,
           "params": {
+            "kick": 3,
+            "restart_after": 500
+          }
+        },
+        {
+          "avg_rank": 5.0,
+          "params": {
             "kick": 4,
             "restart_after": 0
           }
         },
         {
-          "avg_rank": 2.1666666666666665,
+          "avg_rank": 5.0,
           "params": {
             "kick": 4,
             "restart_after": 500
           }
         },
         {
-          "avg_rank": 5.333333333333333,
+          "avg_rank": 8.666666666666666,
           "params": {
             "kick": 8,
             "restart_after": 0
           }
         },
         {
-          "avg_rank": 8.833333333333334,
+          "avg_rank": 9.333333333333334,
           "params": {
             "kick": 8,
             "restart_after": 500
@@ -650,7 +650,7 @@
           }
         },
         {
-          "avg_rank": 11.666666666666666,
+          "avg_rank": 12.0,
           "params": {
             "kick": 16,
             "restart_after": 500
@@ -1056,11 +1056,11 @@
   },
   "ma": {
     "cvrp": {
-      "avg_rank": 4.166666666666667,
+      "avg_rank": 2.3333333333333335,
       "instances": [
-        "A-n60-k9",
-        "B-n63-k10",
-        "P-n70-k10"
+        "X-n167-k10",
+        "X-n237-k14",
+        "X-n308-k13"
       ],
       "params": {
         "kick": 8,
@@ -1069,7 +1069,7 @@
       },
       "scores": [
         {
-          "avg_rank": 7.333333333333333,
+          "avg_rank": 7.666666666666667,
           "params": {
             "kick": 2,
             "p_mutation": 0.2,
@@ -1077,7 +1077,7 @@
           }
         },
         {
-          "avg_rank": 11.833333333333334,
+          "avg_rank": 11.166666666666666,
           "params": {
             "kick": 8,
             "p_mutation": 0.2,
@@ -1085,7 +1085,7 @@
           }
         },
         {
-          "avg_rank": 5.166666666666667,
+          "avg_rank": 4.0,
           "params": {
             "kick": 2,
             "p_mutation": 0.5,
@@ -1093,39 +1093,39 @@
           }
         },
         {
-          "avg_rank": 6.666666666666667,
+          "avg_rank": 9.0,
           "params": {
             "kick": 8,
             "p_mutation": 0.5,
             "population": 10
+          }
+        },
+        {
+          "avg_rank": 5.666666666666667,
+          "params": {
+            "kick": 2,
+            "p_mutation": 0.2,
+            "population": 20
+          }
+        },
+        {
+          "avg_rank": 11.0,
+          "params": {
+            "kick": 8,
+            "p_mutation": 0.2,
+            "population": 20
           }
         },
         {
           "avg_rank": 5.0,
           "params": {
             "kick": 2,
-            "p_mutation": 0.2,
-            "population": 20
-          }
-        },
-        {
-          "avg_rank": 8.5,
-          "params": {
-            "kick": 8,
-            "p_mutation": 0.2,
-            "population": 20
-          }
-        },
-        {
-          "avg_rank": 5.166666666666667,
-          "params": {
-            "kick": 2,
             "p_mutation": 0.5,
             "population": 20
           }
         },
         {
-          "avg_rank": 7.666666666666667,
+          "avg_rank": 7.833333333333333,
           "params": {
             "kick": 8,
             "p_mutation": 0.5,
@@ -1133,7 +1133,7 @@
           }
         },
         {
-          "avg_rank": 7.166666666666667,
+          "avg_rank": 4.333333333333333,
           "params": {
             "kick": 2,
             "p_mutation": 0.2,
@@ -1141,7 +1141,7 @@
           }
         },
         {
-          "avg_rank": 4.166666666666667,
+          "avg_rank": 2.3333333333333335,
           "params": {
             "kick": 8,
             "p_mutation": 0.2,
@@ -1149,7 +1149,7 @@
           }
         },
         {
-          "avg_rank": 4.666666666666667,
+          "avg_rank": 2.6666666666666665,
           "params": {
             "kick": 2,
             "p_mutation": 0.5,
@@ -1157,7 +1157,7 @@
           }
         },
         {
-          "avg_rank": 4.666666666666667,
+          "avg_rank": 7.333333333333333,
           "params": {
             "kick": 8,
             "p_mutation": 0.5,
