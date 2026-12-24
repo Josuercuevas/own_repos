@@ -1,0 +1,27 @@
+tsp: mean population 16.7
+   init     evals   0.2%  best-improvements    51  (255.0/1000 evals)  share of improvement after init  44.9%
+   strong   evals  54.5%  best-improvements   261  (4.7/1000 evals)  share of improvement after init  47.0%
+   common   evals  43.4%  best-improvements    48  (1.1/1000 evals)  share of improvement after init   8.1%
+   restart  evals   1.9%  best-improvements     1  (0.5/1000 evals)  share of improvement after init   0.0%
+cvrp: mean population 17.1
+   init     evals   0.0%  best-improvements    40  (266.7/1000 evals)  share of improvement after init  24.8%
+   strong   evals  54.1%  best-improvements   675  (3.5/1000 evals)  share of improvement after init  67.3%
+   common   evals  44.2%  best-improvements    30  (0.2/1000 evals)  share of improvement after init   7.9%
+   restart  evals   1.6%  best-improvements     0  (0.0/1000 evals)  share of improvement after init   0.0%
+qap: mean population 7.9
+   init     evals   0.3%  best-improvements    54  (270.0/1000 evals)  share of improvement after init  37.7%
+   strong   evals  54.6%  best-improvements    51  (1.2/1000 evals)  share of improvement after init  16.3%
+   common   evals  39.2%  best-improvements   121  (4.0/1000 evals)  share of improvement after init  29.8%
+   restart  evals   6.0%  best-improvements    49  (10.8/1000 evals)  share of improvement after init  16.2%
+gap: mean population 10.0
+   init     evals   0.1%  best-improvements    45  (225.0/1000 evals)  share of improvement after init  13.0%
+   strong   evals  67.5%  best-improvements   798  (7.4/1000 evals)  share of improvement after init  85.7%
+   common   evals  28.1%  best-improvements    83  (1.8/1000 evals)  share of improvement after init   1.1%
+   restart  evals   4.3%  best-improvements    53  (7.7/1000 evals)  share of improvement after init   0.2%
+top: mean population 6.9
+   init     evals   0.1%  best-improvements    40  (266.7/1000 evals)  share of improvement after init  51.0%
+   strong   evals  55.9%  best-improvements    45  (0.6/1000 evals)  share of improvement after init  14.5%
+   common   evals  33.6%  best-improvements    65  (1.5/1000 evals)  share of improvement after init  26.8%
+   restart  evals  10.3%  best-improvements    32  (2.4/1000 evals)  share of improvement after init   7.6%
+
+[exited with code 0]

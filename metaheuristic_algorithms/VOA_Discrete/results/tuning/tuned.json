@@ -1,0 +1,1617 @@
+{
+  "dvoa": {
+    "cvrp": {
+      "avg_rank": 4.333333333333333,
+      "instances": [
+        "X-n167-k10",
+        "X-n237-k14",
+        "X-n308-k13"
+      ],
+      "params": {
+        "antivirus_mode": "voa",
+        "kick_common": 4,
+        "kick_strong": 2
+      },
+      "scores": [
+        {
+          "avg_rank": 11.0,
+          "params": {
+            "antivirus_mode": "voa",
+            "kick_common": 2,
+            "kick_strong": 1
+          }
+        },
+        {
+          "avg_rank": 5.333333333333333,
+          "params": {
+            "antivirus_mode": "worse",
+            "kick_common": 2,
+            "kick_strong": 1
+          }
+        },
+        {
+          "avg_rank": 4.333333333333333,
+          "params": {
+            "antivirus_mode": "voa",
+            "kick_common": 4,
+            "kick_strong": 2
+          }
+        },
+        {
+          "avg_rank": 5.333333333333333,
+          "params": {
+            "antivirus_mode": "worse",
+            "kick_common": 4,
+            "kick_strong": 2
+          }
+        },
+        {
+          "avg_rank": 4.666666666666667,
+          "params": {
+            "antivirus_mode": "voa",
+            "kick_common": 6,
+            "kick_strong": 3
+          }
+        },
+        {
+          "avg_rank": 4.333333333333333,
+          "params": {
+            "antivirus_mode": "worse",
+            "kick_common": 6,
+            "kick_strong": 3
+          }
+        },
+        {
+          "avg_rank": 5.333333333333333,
+          "params": {
+            "antivirus_mode": "voa",
+            "kick_common": 8,
+            "kick_strong": 4
+          }
+        },
+        {
+          "avg_rank": 8.666666666666666,
+          "params": {
+            "antivirus_mode": "worse",
+            "kick_common": 8,
+            "kick_strong": 4
+          }
+        },
+        {
+          "avg_rank": 10.333333333333334,
+          "params": {
+            "antivirus_mode": "voa",
+            "kick_common": 16,
+            "kick_strong": 8
+          }
+        },
+        {
+          "avg_rank": 6.666666666666667,
+          "params": {
+            "antivirus_mode": "worse",
+            "kick_common": 16,
+            "kick_strong": 8
+          }
+        },
+        {
+          "avg_rank": 4.666666666666667,
+          "params": {
+            "antivirus_mode": "voa",
+            "kick_common": 32,
+            "kick_strong": 16
+          }
+        },
+        {
+          "avg_rank": 7.333333333333333,
+          "params": {
+            "antivirus_mode": "worse",
+            "kick_common": 32,
+            "kick_strong": 16
+          }
+        }
+      ]
+    },
+    "gap": {
+      "avg_rank": 3.125,
+      "instances": [
+        "b10200",
+        "c520-1",
+        "d10200",
+        "e10200"
+      ],
+      "params": {
+        "antivirus_mode": "worse",
+        "kick_common": 4,
+        "kick_strong": 2
+      },
+      "scores": [
+        {
+          "avg_rank": 7.125,
+          "params": {
+            "antivirus_mode": "voa",
+            "kick_common": 2,
+            "kick_strong": 1
+          }
+        },
+        {
+          "avg_rank": 9.125,
+          "params": {
+            "antivirus_mode": "worse",
+            "kick_common": 2,
+            "kick_strong": 1
+          }
+        },
+        {
+          "avg_rank": 3.75,
+          "params": {
+            "antivirus_mode": "voa",
+            "kick_common": 4,
+            "kick_strong": 2
+          }
+        },
+        {
+          "avg_rank": 3.125,
+          "params": {
+            "antivirus_mode": "worse",
+            "kick_common": 4,
+            "kick_strong": 2
+          }
+        },
+        {
+          "avg_rank": 4.125,
+          "params": {
+            "antivirus_mode": "voa",
+            "kick_common": 6,
+            "kick_strong": 3
+          }
+        },
+        {
+          "avg_rank": 4.375,
+          "params": {
+            "antivirus_mode": "worse",
+            "kick_common": 6,
+            "kick_strong": 3
+          }
+        },
+        {
+          "avg_rank": 4.75,
+          "params": {
+            "antivirus_mode": "voa",
+            "kick_common": 8,
+            "kick_strong": 4
+          }
+        },
+        {
+          "avg_rank": 7.375,
+          "params": {
+            "antivirus_mode": "worse",
+            "kick_common": 8,
+            "kick_strong": 4
+          }
+        },
+        {
+          "avg_rank": 7.875,
+          "params": {
+            "antivirus_mode": "voa",
+            "kick_common": 16,
+            "kick_strong": 8
+          }
+        },
+        {
+          "avg_rank": 8.625,
+          "params": {
+            "antivirus_mode": "worse",
+            "kick_common": 16,
+            "kick_strong": 8
+          }
+        },
+        {
+          "avg_rank": 8.625,
+          "params": {
+            "antivirus_mode": "voa",
+            "kick_common": 32,
+            "kick_strong": 16
+          }
+        },
+        {
+          "avg_rank": 9.125,
+          "params": {
+            "antivirus_mode": "worse",
+            "kick_common": 32,
+            "kick_strong": 16
+          }
+        }
+      ]
+    },
+    "qap": {
+      "avg_rank": 2.0,
+      "instances": [
+        "nug28",
+        "sko49",
+        "ste36b",
+        "tai40a"
+      ],
+      "params": {
+        "antivirus_mode": "worse",
+        "kick_common": 16,
+        "kick_strong": 8
+      },
+      "scores": [
+        {
+          "avg_rank": 11.25,
+          "params": {
+            "antivirus_mode": "voa",
+            "kick_common": 2,
+            "kick_strong": 1
+          }
+        },
+        {
+          "avg_rank": 11.75,
+          "params": {
+            "antivirus_mode": "worse",
+            "kick_common": 2,
+            "kick_strong": 1
+          }
+        },
+        {
+          "avg_rank": 9.25,
+          "params": {
+            "antivirus_mode": "voa",
+            "kick_common": 4,
+            "kick_strong": 2
+          }
+        },
+        {
+          "avg_rank": 9.0,
+          "params": {
+            "antivirus_mode": "worse",
+            "kick_common": 4,
+            "kick_strong": 2
+          }
+        },
+        {
+          "avg_rank": 7.75,
+          "params": {
+            "antivirus_mode": "voa",
+            "kick_common": 6,
+            "kick_strong": 3
+          }
+        },
+        {
+          "avg_rank": 6.875,
+          "params": {
+            "antivirus_mode": "worse",
+            "kick_common": 6,
+            "kick_strong": 3
+          }
+        },
+        {
+          "avg_rank": 5.25,
+          "params": {
+            "antivirus_mode": "voa",
+            "kick_common": 8,
+            "kick_strong": 4
+          }
+        },
+        {
+          "avg_rank": 3.75,
+          "params": {
+            "antivirus_mode": "worse",
+            "kick_common": 8,
+            "kick_strong": 4
+          }
+        },
+        {
+          "avg_rank": 4.875,
+          "params": {
+            "antivirus_mode": "voa",
+            "kick_common": 16,
+            "kick_strong": 8
+          }
+        },
+        {
+          "avg_rank": 2.0,
+          "params": {
+            "antivirus_mode": "worse",
+            "kick_common": 16,
+            "kick_strong": 8
+          }
+        },
+        {
+          "avg_rank": 2.75,
+          "params": {
+            "antivirus_mode": "voa",
+            "kick_common": 32,
+            "kick_strong": 16
+          }
+        },
+        {
+          "avg_rank": 3.5,
+          "params": {
+            "antivirus_mode": "worse",
+            "kick_common": 32,
+            "kick_strong": 16
+          }
+        }
+      ]
+    },
+    "top": {
+      "avg_rank": 3.1666666666666665,
+      "instances": [
+        "p4.3.k",
+        "p5.3.r",
+        "p7.2.p"
+      ],
+      "params": {
+        "antivirus_mode": "worse",
+        "kick_common": 16,
+        "kick_strong": 8
+      },
+      "scores": [
+        {
+          "avg_rank": 11.333333333333334,
+          "params": {
+            "antivirus_mode": "voa",
+            "kick_common": 2,
+            "kick_strong": 1
+          }
+        },
+        {
+          "avg_rank": 11.333333333333334,
+          "params": {
+            "antivirus_mode": "worse",
+            "kick_common": 2,
+            "kick_strong": 1
+          }
+        },
+        {
+          "avg_rank": 7.833333333333333,
+          "params": {
+            "antivirus_mode": "voa",
+            "kick_common": 4,
+            "kick_strong": 2
+          }
+        },
+        {
+          "avg_rank": 7.166666666666667,
+          "params": {
+            "antivirus_mode": "worse",
+            "kick_common": 4,
+            "kick_strong": 2
+          }
+        },
+        {
+          "avg_rank": 6.0,
+          "params": {
+            "antivirus_mode": "voa",
+            "kick_common": 6,
+            "kick_strong": 3
+          }
+        },
+        {
+          "avg_rank": 6.833333333333333,
+          "params": {
+            "antivirus_mode": "worse",
+            "kick_common": 6,
+            "kick_strong": 3
+          }
+        },
+        {
+          "avg_rank": 7.166666666666667,
+          "params": {
+            "antivirus_mode": "voa",
+            "kick_common": 8,
+            "kick_strong": 4
+          }
+        },
+        {
+          "avg_rank": 5.833333333333333,
+          "params": {
+            "antivirus_mode": "worse",
+            "kick_common": 8,
+            "kick_strong": 4
+          }
+        },
+        {
+          "avg_rank": 3.3333333333333335,
+          "params": {
+            "antivirus_mode": "voa",
+            "kick_common": 16,
+            "kick_strong": 8
+          }
+        },
+        {
+          "avg_rank": 3.1666666666666665,
+          "params": {
+            "antivirus_mode": "worse",
+            "kick_common": 16,
+            "kick_strong": 8
+          }
+        },
+        {
+          "avg_rank": 3.6666666666666665,
+          "params": {
+            "antivirus_mode": "voa",
+            "kick_common": 32,
+            "kick_strong": 16
+          }
+        },
+        {
+          "avg_rank": 4.333333333333333,
+          "params": {
+            "antivirus_mode": "worse",
+            "kick_common": 32,
+            "kick_strong": 16
+          }
+        }
+      ]
+    },
+    "tsp": {
+      "avg_rank": 4.625,
+      "instances": [
+        "kroB150",
+        "kroB200",
+        "pr264",
+        "rd400"
+      ],
+      "params": {
+        "antivirus_mode": "worse",
+        "kick_common": 4,
+        "kick_strong": 2
+      },
+      "scores": [
+        {
+          "avg_rank": 8.75,
+          "params": {
+            "antivirus_mode": "voa",
+            "kick_common": 2,
+            "kick_strong": 1
+          }
+        },
+        {
+          "avg_rank": 6.5,
+          "params": {
+            "antivirus_mode": "worse",
+            "kick_common": 2,
+            "kick_strong": 1
+          }
+        },
+        {
+          "avg_rank": 6.125,
+          "params": {
+            "antivirus_mode": "voa",
+            "kick_common": 4,
+            "kick_strong": 2
+          }
+        },
+        {
+          "avg_rank": 4.625,
+          "params": {
+            "antivirus_mode": "worse",
+            "kick_common": 4,
+            "kick_strong": 2
+          }
+        },
+        {
+          "avg_rank": 5.875,
+          "params": {
+            "antivirus_mode": "voa",
+            "kick_common": 6,
+            "kick_strong": 3
+          }
+        },
+        {
+          "avg_rank": 6.375,
+          "params": {
+            "antivirus_mode": "worse",
+            "kick_common": 6,
+            "kick_strong": 3
+          }
+        },
+        {
+          "avg_rank": 6.125,
+          "params": {
+            "antivirus_mode": "voa",
+            "kick_common": 8,
+            "kick_strong": 4
+          }
+        },
+        {
+          "avg_rank": 5.375,
+          "params": {
+            "antivirus_mode": "worse",
+            "kick_common": 8,
+            "kick_strong": 4
+          }
+        },
+        {
+          "avg_rank": 6.5,
+          "params": {
+            "antivirus_mode": "voa",
+            "kick_common": 16,
+            "kick_strong": 8
+          }
+        },
+        {
+          "avg_rank": 6.625,
+          "params": {
+            "antivirus_mode": "worse",
+            "kick_common": 16,
+            "kick_strong": 8
+          }
+        },
+        {
+          "avg_rank": 7.875,
+          "params": {
+            "antivirus_mode": "voa",
+            "kick_common": 32,
+            "kick_strong": 16
+          }
+        },
+        {
+          "avg_rank": 7.25,
+          "params": {
+            "antivirus_mode": "worse",
+            "kick_common": 32,
+            "kick_strong": 16
+          }
+        }
+      ]
+    }
+  },
+  "ils": {
+    "cvrp": {
+      "avg_rank": 2.3333333333333335,
+      "instances": [
+        "X-n167-k10",
+        "X-n237-k14",
+        "X-n308-k13"
+      ],
+      "params": {
+        "kick": 1,
+        "restart_after": 500
+      },
+      "scores": [
+        {
+          "avg_rank": 6.666666666666667,
+          "params": {
+            "kick": 1,
+            "restart_after": 0
+          }
+        },
+        {
+          "avg_rank": 2.3333333333333335,
+          "params": {
+            "kick": 1,
+            "restart_after": 500
+          }
+        },
+        {
+          "avg_rank": 5.333333333333333,
+          "params": {
+            "kick": 2,
+            "restart_after": 0
+          }
+        },
+        {
+          "avg_rank": 4.333333333333333,
+          "params": {
+            "kick": 2,
+            "restart_after": 500
+          }
+        },
+        {
+          "avg_rank": 5.0,
+          "params": {
+            "kick": 3,
+            "restart_after": 0
+          }
+        },
+        {
+          "avg_rank": 3.3333333333333335,
+          "params": {
+            "kick": 3,
+            "restart_after": 500
+          }
+        },
+        {
+          "avg_rank": 5.0,
+          "params": {
+            "kick": 4,
+            "restart_after": 0
+          }
+        },
+        {
+          "avg_rank": 5.0,
+          "params": {
+            "kick": 4,
+            "restart_after": 500
+          }
+        },
+        {
+          "avg_rank": 8.666666666666666,
+          "params": {
+            "kick": 8,
+            "restart_after": 0
+          }
+        },
+        {
+          "avg_rank": 9.333333333333334,
+          "params": {
+            "kick": 8,
+            "restart_after": 500
+          }
+        },
+        {
+          "avg_rank": 11.0,
+          "params": {
+            "kick": 16,
+            "restart_after": 0
+          }
+        },
+        {
+          "avg_rank": 12.0,
+          "params": {
+            "kick": 16,
+            "restart_after": 500
+          }
+        }
+      ]
+    },
+    "gap": {
+      "avg_rank": 2.5,
+      "instances": [
+        "b10200",
+        "c520-1",
+        "d10200",
+        "e10200"
+      ],
+      "params": {
+        "kick": 4,
+        "restart_after": 0
+      },
+      "scores": [
+        {
+          "avg_rank": 12.0,
+          "params": {
+            "kick": 1,
+            "restart_after": 0
+          }
+        },
+        {
+          "avg_rank": 11.0,
+          "params": {
+            "kick": 1,
+            "restart_after": 500
+          }
+        },
+        {
+          "avg_rank": 5.375,
+          "params": {
+            "kick": 2,
+            "restart_after": 0
+          }
+        },
+        {
+          "avg_rank": 7.5,
+          "params": {
+            "kick": 2,
+            "restart_after": 500
+          }
+        },
+        {
+          "avg_rank": 5.125,
+          "params": {
+            "kick": 3,
+            "restart_after": 0
+          }
+        },
+        {
+          "avg_rank": 5.125,
+          "params": {
+            "kick": 3,
+            "restart_after": 500
+          }
+        },
+        {
+          "avg_rank": 2.5,
+          "params": {
+            "kick": 4,
+            "restart_after": 0
+          }
+        },
+        {
+          "avg_rank": 5.125,
+          "params": {
+            "kick": 4,
+            "restart_after": 500
+          }
+        },
+        {
+          "avg_rank": 4.75,
+          "params": {
+            "kick": 8,
+            "restart_after": 0
+          }
+        },
+        {
+          "avg_rank": 5.5,
+          "params": {
+            "kick": 8,
+            "restart_after": 500
+          }
+        },
+        {
+          "avg_rank": 6.875,
+          "params": {
+            "kick": 16,
+            "restart_after": 0
+          }
+        },
+        {
+          "avg_rank": 7.125,
+          "params": {
+            "kick": 16,
+            "restart_after": 500
+          }
+        }
+      ]
+    },
+    "qap": {
+      "avg_rank": 1.375,
+      "instances": [
+        "nug28",
+        "sko49",
+        "ste36b",
+        "tai40a"
+      ],
+      "params": {
+        "kick": 16,
+        "restart_after": 500
+      },
+      "scores": [
+        {
+          "avg_rank": 12.0,
+          "params": {
+            "kick": 1,
+            "restart_after": 0
+          }
+        },
+        {
+          "avg_rank": 10.75,
+          "params": {
+            "kick": 1,
+            "restart_after": 500
+          }
+        },
+        {
+          "avg_rank": 10.0,
+          "params": {
+            "kick": 2,
+            "restart_after": 0
+          }
+        },
+        {
+          "avg_rank": 8.25,
+          "params": {
+            "kick": 2,
+            "restart_after": 500
+          }
+        },
+        {
+          "avg_rank": 8.5,
+          "params": {
+            "kick": 3,
+            "restart_after": 0
+          }
+        },
+        {
+          "avg_rank": 6.0,
+          "params": {
+            "kick": 3,
+            "restart_after": 500
+          }
+        },
+        {
+          "avg_rank": 7.0,
+          "params": {
+            "kick": 4,
+            "restart_after": 0
+          }
+        },
+        {
+          "avg_rank": 5.5,
+          "params": {
+            "kick": 4,
+            "restart_after": 500
+          }
+        },
+        {
+          "avg_rank": 3.625,
+          "params": {
+            "kick": 8,
+            "restart_after": 0
+          }
+        },
+        {
+          "avg_rank": 2.75,
+          "params": {
+            "kick": 8,
+            "restart_after": 500
+          }
+        },
+        {
+          "avg_rank": 2.25,
+          "params": {
+            "kick": 16,
+            "restart_after": 0
+          }
+        },
+        {
+          "avg_rank": 1.375,
+          "params": {
+            "kick": 16,
+            "restart_after": 500
+          }
+        }
+      ]
+    },
+    "top": {
+      "avg_rank": 2.3333333333333335,
+      "instances": [
+        "p4.3.k",
+        "p5.3.r",
+        "p7.2.p"
+      ],
+      "params": {
+        "kick": 16,
+        "restart_after": 500
+      },
+      "scores": [
+        {
+          "avg_rank": 10.166666666666666,
+          "params": {
+            "kick": 1,
+            "restart_after": 0
+          }
+        },
+        {
+          "avg_rank": 8.333333333333334,
+          "params": {
+            "kick": 1,
+            "restart_after": 500
+          }
+        },
+        {
+          "avg_rank": 11.666666666666666,
+          "params": {
+            "kick": 2,
+            "restart_after": 0
+          }
+        },
+        {
+          "avg_rank": 8.0,
+          "params": {
+            "kick": 2,
+            "restart_after": 500
+          }
+        },
+        {
+          "avg_rank": 9.166666666666666,
+          "params": {
+            "kick": 3,
+            "restart_after": 0
+          }
+        },
+        {
+          "avg_rank": 6.0,
+          "params": {
+            "kick": 3,
+            "restart_after": 500
+          }
+        },
+        {
+          "avg_rank": 7.5,
+          "params": {
+            "kick": 4,
+            "restart_after": 0
+          }
+        },
+        {
+          "avg_rank": 4.5,
+          "params": {
+            "kick": 4,
+            "restart_after": 500
+          }
+        },
+        {
+          "avg_rank": 3.1666666666666665,
+          "params": {
+            "kick": 8,
+            "restart_after": 0
+          }
+        },
+        {
+          "avg_rank": 3.0,
+          "params": {
+            "kick": 8,
+            "restart_after": 500
+          }
+        },
+        {
+          "avg_rank": 4.166666666666667,
+          "params": {
+            "kick": 16,
+            "restart_after": 0
+          }
+        },
+        {
+          "avg_rank": 2.3333333333333335,
+          "params": {
+            "kick": 16,
+            "restart_after": 500
+          }
+        }
+      ]
+    },
+    "tsp": {
+      "avg_rank": 3.375,
+      "instances": [
+        "kroB150",
+        "kroB200",
+        "pr264",
+        "rd400"
+      ],
+      "params": {
+        "kick": 3,
+        "restart_after": 500
+      },
+      "scores": [
+        {
+          "avg_rank": 8.375,
+          "params": {
+            "kick": 1,
+            "restart_after": 0
+          }
+        },
+        {
+          "avg_rank": 4.125,
+          "params": {
+            "kick": 1,
+            "restart_after": 500
+          }
+        },
+        {
+          "avg_rank": 6.875,
+          "params": {
+            "kick": 2,
+            "restart_after": 0
+          }
+        },
+        {
+          "avg_rank": 5.625,
+          "params": {
+            "kick": 2,
+            "restart_after": 500
+          }
+        },
+        {
+          "avg_rank": 6.125,
+          "params": {
+            "kick": 3,
+            "restart_after": 0
+          }
+        },
+        {
+          "avg_rank": 3.375,
+          "params": {
+            "kick": 3,
+            "restart_after": 500
+          }
+        },
+        {
+          "avg_rank": 6.0,
+          "params": {
+            "kick": 4,
+            "restart_after": 0
+          }
+        },
+        {
+          "avg_rank": 4.5,
+          "params": {
+            "kick": 4,
+            "restart_after": 500
+          }
+        },
+        {
+          "avg_rank": 8.0,
+          "params": {
+            "kick": 8,
+            "restart_after": 0
+          }
+        },
+        {
+          "avg_rank": 4.75,
+          "params": {
+            "kick": 8,
+            "restart_after": 500
+          }
+        },
+        {
+          "avg_rank": 10.0,
+          "params": {
+            "kick": 16,
+            "restart_after": 0
+          }
+        },
+        {
+          "avg_rank": 10.25,
+          "params": {
+            "kick": 16,
+            "restart_after": 500
+          }
+        }
+      ]
+    }
+  },
+  "ma": {
+    "cvrp": {
+      "avg_rank": 2.3333333333333335,
+      "instances": [
+        "X-n167-k10",
+        "X-n237-k14",
+        "X-n308-k13"
+      ],
+      "params": {
+        "kick": 8,
+        "p_mutation": 0.2,
+        "population": 40
+      },
+      "scores": [
+        {
+          "avg_rank": 7.666666666666667,
+          "params": {
+            "kick": 2,
+            "p_mutation": 0.2,
+            "population": 10
+          }
+        },
+        {
+          "avg_rank": 11.166666666666666,
+          "params": {
+            "kick": 8,
+            "p_mutation": 0.2,
+            "population": 10
+          }
+        },
+        {
+          "avg_rank": 4.0,
+          "params": {
+            "kick": 2,
+            "p_mutation": 0.5,
+            "population": 10
+          }
+        },
+        {
+          "avg_rank": 9.0,
+          "params": {
+            "kick": 8,
+            "p_mutation": 0.5,
+            "population": 10
+          }
+        },
+        {
+          "avg_rank": 5.666666666666667,
+          "params": {
+            "kick": 2,
+            "p_mutation": 0.2,
+            "population": 20
+          }
+        },
+        {
+          "avg_rank": 11.0,
+          "params": {
+            "kick": 8,
+            "p_mutation": 0.2,
+            "population": 20
+          }
+        },
+        {
+          "avg_rank": 5.0,
+          "params": {
+            "kick": 2,
+            "p_mutation": 0.5,
+            "population": 20
+          }
+        },
+        {
+          "avg_rank": 7.833333333333333,
+          "params": {
+            "kick": 8,
+            "p_mutation": 0.5,
+            "population": 20
+          }
+        },
+        {
+          "avg_rank": 4.333333333333333,
+          "params": {
+            "kick": 2,
+            "p_mutation": 0.2,
+            "population": 40
+          }
+        },
+        {
+          "avg_rank": 2.3333333333333335,
+          "params": {
+            "kick": 8,
+            "p_mutation": 0.2,
+            "population": 40
+          }
+        },
+        {
+          "avg_rank": 2.6666666666666665,
+          "params": {
+            "kick": 2,
+            "p_mutation": 0.5,
+            "population": 40
+          }
+        },
+        {
+          "avg_rank": 7.333333333333333,
+          "params": {
+            "kick": 8,
+            "p_mutation": 0.5,
+            "population": 40
+          }
+        }
+      ]
+    },
+    "gap": {
+      "avg_rank": 3.875,
+      "instances": [
+        "b10200",
+        "c520-1",
+        "d10200",
+        "e10200"
+      ],
+      "params": {
+        "kick": 8,
+        "p_mutation": 0.2,
+        "population": 20
+      },
+      "scores": [
+        {
+          "avg_rank": 8.375,
+          "params": {
+            "kick": 2,
+            "p_mutation": 0.2,
+            "population": 10
+          }
+        },
+        {
+          "avg_rank": 8.125,
+          "params": {
+            "kick": 8,
+            "p_mutation": 0.2,
+            "population": 10
+          }
+        },
+        {
+          "avg_rank": 6.0,
+          "params": {
+            "kick": 2,
+            "p_mutation": 0.5,
+            "population": 10
+          }
+        },
+        {
+          "avg_rank": 7.375,
+          "params": {
+            "kick": 8,
+            "p_mutation": 0.5,
+            "population": 10
+          }
+        },
+        {
+          "avg_rank": 4.0,
+          "params": {
+            "kick": 2,
+            "p_mutation": 0.2,
+            "population": 20
+          }
+        },
+        {
+          "avg_rank": 3.875,
+          "params": {
+            "kick": 8,
+            "p_mutation": 0.2,
+            "population": 20
+          }
+        },
+        {
+          "avg_rank": 5.875,
+          "params": {
+            "kick": 2,
+            "p_mutation": 0.5,
+            "population": 20
+          }
+        },
+        {
+          "avg_rank": 5.375,
+          "params": {
+            "kick": 8,
+            "p_mutation": 0.5,
+            "population": 20
+          }
+        },
+        {
+          "avg_rank": 5.125,
+          "params": {
+            "kick": 2,
+            "p_mutation": 0.2,
+            "population": 40
+          }
+        },
+        {
+          "avg_rank": 7.375,
+          "params": {
+            "kick": 8,
+            "p_mutation": 0.2,
+            "population": 40
+          }
+        },
+        {
+          "avg_rank": 7.625,
+          "params": {
+            "kick": 2,
+            "p_mutation": 0.5,
+            "population": 40
+          }
+        },
+        {
+          "avg_rank": 8.875,
+          "params": {
+            "kick": 8,
+            "p_mutation": 0.5,
+            "population": 40
+          }
+        }
+      ]
+    },
+    "qap": {
+      "avg_rank": 3.375,
+      "instances": [
+        "nug28",
+        "sko49",
+        "ste36b",
+        "tai40a"
+      ],
+      "params": {
+        "kick": 8,
+        "p_mutation": 0.5,
+        "population": 40
+      },
+      "scores": [
+        {
+          "avg_rank": 9.625,
+          "params": {
+            "kick": 2,
+            "p_mutation": 0.2,
+            "population": 10
+          }
+        },
+        {
+          "avg_rank": 7.125,
+          "params": {
+            "kick": 8,
+            "p_mutation": 0.2,
+            "population": 10
+          }
+        },
+        {
+          "avg_rank": 8.375,
+          "params": {
+            "kick": 2,
+            "p_mutation": 0.5,
+            "population": 10
+          }
+        },
+        {
+          "avg_rank": 6.75,
+          "params": {
+            "kick": 8,
+            "p_mutation": 0.5,
+            "population": 10
+          }
+        },
+        {
+          "avg_rank": 7.375,
+          "params": {
+            "kick": 2,
+            "p_mutation": 0.2,
+            "population": 20
+          }
+        },
+        {
+          "avg_rank": 4.125,
+          "params": {
+            "kick": 8,
+            "p_mutation": 0.2,
+            "population": 20
+          }
+        },
+        {
+          "avg_rank": 6.375,
+          "params": {
+            "kick": 2,
+            "p_mutation": 0.5,
+            "population": 20
+          }
+        },
+        {
+          "avg_rank": 5.25,
+          "params": {
+            "kick": 8,
+            "p_mutation": 0.5,
+            "population": 20
+          }
+        },
+        {
+          "avg_rank": 5.5,
+          "params": {
+            "kick": 2,
+            "p_mutation": 0.2,
+            "population": 40
+          }
+        },
+        {
+          "avg_rank": 6.25,
+          "params": {
+            "kick": 8,
+            "p_mutation": 0.2,
+            "population": 40
+          }
+        },
+        {
+          "avg_rank": 7.875,
+          "params": {
+            "kick": 2,
+            "p_mutation": 0.5,
+            "population": 40
+          }
+        },
+        {
+          "avg_rank": 3.375,
+          "params": {
+            "kick": 8,
+            "p_mutation": 0.5,
+            "population": 40
+          }
+        }
+      ]
+    },
+    "top": {
+      "avg_rank": 3.0,
+      "instances": [
+        "p4.3.k",
+        "p5.3.r",
+        "p7.2.p"
+      ],
+      "params": {
+        "kick": 8,
+        "p_mutation": 0.5,
+        "population": 20
+      },
+      "scores": [
+        {
+          "avg_rank": 10.0,
+          "params": {
+            "kick": 2,
+            "p_mutation": 0.2,
+            "population": 10
+          }
+        },
+        {
+          "avg_rank": 8.5,
+          "params": {
+            "kick": 8,
+            "p_mutation": 0.2,
+            "population": 10
+          }
+        },
+        {
+          "avg_rank": 8.666666666666666,
+          "params": {
+            "kick": 2,
+            "p_mutation": 0.5,
+            "population": 10
+          }
+        },
+        {
+          "avg_rank": 6.0,
+          "params": {
+            "kick": 8,
+            "p_mutation": 0.5,
+            "population": 10
+          }
+        },
+        {
+          "avg_rank": 7.5,
+          "params": {
+            "kick": 2,
+            "p_mutation": 0.2,
+            "population": 20
+          }
+        },
+        {
+          "avg_rank": 7.0,
+          "params": {
+            "kick": 8,
+            "p_mutation": 0.2,
+            "population": 20
+          }
+        },
+        {
+          "avg_rank": 6.333333333333333,
+          "params": {
+            "kick": 2,
+            "p_mutation": 0.5,
+            "population": 20
+          }
+        },
+        {
+          "avg_rank": 3.0,
+          "params": {
+            "kick": 8,
+            "p_mutation": 0.5,
+            "population": 20
+          }
+        },
+        {
+          "avg_rank": 6.833333333333333,
+          "params": {
+            "kick": 2,
+            "p_mutation": 0.2,
+            "population": 40
+          }
+        },
+        {
+          "avg_rank": 3.0,
+          "params": {
+            "kick": 8,
+            "p_mutation": 0.2,
+            "population": 40
+          }
+        },
+        {
+          "avg_rank": 3.8333333333333335,
+          "params": {
+            "kick": 2,
+            "p_mutation": 0.5,
+            "population": 40
+          }
+        },
+        {
+          "avg_rank": 7.333333333333333,
+          "params": {
+            "kick": 8,
+            "p_mutation": 0.5,
+            "population": 40
+          }
+        }
+      ]
+    },
+    "tsp": {
+      "avg_rank": 3.875,
+      "instances": [
+        "kroB150",
+        "kroB200",
+        "pr264",
+        "rd400"
+      ],
+      "params": {
+        "kick": 2,
+        "p_mutation": 0.5,
+        "population": 20
+      },
+      "scores": [
+        {
+          "avg_rank": 8.375,
+          "params": {
+            "kick": 2,
+            "p_mutation": 0.2,
+            "population": 10
+          }
+        },
+        {
+          "avg_rank": 7.25,
+          "params": {
+            "kick": 8,
+            "p_mutation": 0.2,
+            "population": 10
+          }
+        },
+        {
+          "avg_rank": 6.375,
+          "params": {
+            "kick": 2,
+            "p_mutation": 0.5,
+            "population": 10
+          }
+        },
+        {
+          "avg_rank": 7.625,
+          "params": {
+            "kick": 8,
+            "p_mutation": 0.5,
+            "population": 10
+          }
+        },
+        {
+          "avg_rank": 7.625,
+          "params": {
+            "kick": 2,
+            "p_mutation": 0.2,
+            "population": 20
+          }
+        },
+        {
+          "avg_rank": 8.375,
+          "params": {
+            "kick": 8,
+            "p_mutation": 0.2,
+            "population": 20
+          }
+        },
+        {
+          "avg_rank": 3.875,
+          "params": {
+            "kick": 2,
+            "p_mutation": 0.5,
+            "population": 20
+          }
+        },
+        {
+          "avg_rank": 7.5,
+          "params": {
+            "kick": 8,
+            "p_mutation": 0.5,
+            "population": 20
+          }
+        },
+        {
+          "avg_rank": 5.125,
+          "params": {
+            "kick": 2,
+            "p_mutation": 0.2,
+            "population": 40
+          }
+        },
+        {
+          "avg_rank": 5.375,
+          "params": {
+            "kick": 8,
+            "p_mutation": 0.2,
+            "population": 40
+          }
+        },
+        {
+          "avg_rank": 5.625,
+          "params": {
+            "kick": 2,
+            "p_mutation": 0.5,
+            "population": 40
+          }
+        },
+        {
+          "avg_rank": 4.875,
+          "params": {
+            "kick": 8,
+            "p_mutation": 0.5,
+            "population": 40
+          }
+        }
+      ]
+    }
+  }
+}

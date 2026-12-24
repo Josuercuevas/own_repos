@@ -1,0 +1,10 @@
+qap tai40a orig=3.21719e+06 strong=3.20806e+06 strong+reset=3.20911e+06 strong+restart=3.17645e+06 ils4=3.21375e+06 ils12=3.18996e+06 ma=3.19636e+06 mls=3.20663e+06
+qap sko49 orig=23512.8 strong=23544.5 strong+reset=23562.5 strong+restart=23421 ils4=23555.5 ils12=23457.8 ma=23425.5 mls=23545
+qap nug28 orig=5184.75 strong=5205.25 strong+reset=5203.75 strong+restart=5170 ils4=5200 ils12=5177 ma=5175 mls=5178.25
+tsp rd400 orig=15298.1 strong=15292.2 strong+reset=15297.9 strong+restart=15290.5 ils4=15315.8 ils12=15319.4 ma=15303 mls=15531.6
+tsp pr264 orig=49135 strong=49135 strong+reset=49135 strong+restart=49135 ils4=49135 ils12=49135 ma=49135 mls=49190.4
+gap d10200 orig=12744 strong=12718.8 strong+reset=12697.5 strong+restart=12647.2 ils4=12590.1 ils12=12645.4 ma=12545.4 mls=12919.9
+cvrp A-n60-k9 orig=1354 strong=1354.75 strong+reset=1355 strong+restart=1354.5 ils4=1354 ils12=1358 ma=1354.5 mls=1358.25
+top p1.4.p orig=175 strong=175 strong+reset=175 strong+restart=175 ils4=175 ils12=175 ma=175 mls=175
+
+[exited with code 0]
