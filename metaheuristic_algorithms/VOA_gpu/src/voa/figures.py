@@ -95,6 +95,7 @@ def write_figures(out: Path) -> List[Path]:
         # ---- convergence ----------------------------------------------------------------------
         fig, axes = plt.subplots(rows, cols, figsize=(7.2, 1.75 * rows), squeeze=False)
         for ax, fn in zip(axes.flat, fns):
+            top = 0.0
             for algo, rs in sorted(by_fn[fn].items(), key=lambda kv: slot[kv[0]]):
                 k = min(len(r["trace"]) for r in rs)
                 if k == 0:
@@ -102,12 +103,21 @@ def write_figures(out: Path) -> List[Path]:
                 t = np.array([[p for p in r["trace"][:k]] for r in rs], dtype=float)  # (runs, k, 2)
                 x = np.median(t[:, :, 0], axis=0)
                 e = np.clip(t[:, :, 1], CONVERGENCE_FLOOR, None)
-                q1, med, q3 = np.percentile(e, [25, 50, 75], axis=0)
+                with np.errstate(invalid="ignore"):  # +inf errors (Schwefel 2.22 overflow, DESIGN.md 7.1)
+                    q1, med, q3 = np.percentile(e, [25, 50, 75], axis=0)
+                if not np.isfinite(med).all():  # leave the infinite stretch out: lines start once finite
+                    q1, med, q3 = (np.where(np.isfinite(v), v, np.nan) for v in (q1, med, q3))
+                    if algo == min(by_fn[fn], key=slot.get):  # once per panel
+                        ax.annotate("starts at +inf\n(overflow)", (0.97, 0.95), xycoords="axes fraction",
+                                    ha="right", va="top", fontsize=6, color=TEXT2)
                 i = slot[algo]
                 ax.fill_between(x, q1, q3, color=SLOTS[i], alpha=0.15, linewidth=0)
                 ax.plot(x, med, color=SLOTS[i], linestyle=STYLES[i], linewidth=1.5, label=label(algo))
+                top = max(top, np.nanmax(q3))
             ax.set_xscale("log")
             ax.set_yscale("log")
+            if top > 1e100:  # near the float64 limit the log autoscale (and its tick locator above ~1e200) overflows
+                ax.set_ylim(CONVERGENCE_FLOOR / 10, 10.0 ** min(200, np.ceil(np.log10(top)) + 10))
             ax.set_title(get_benchmark(fn).title)
         for ax in list(axes.flat)[len(fns):]:
             ax.set_visible(False)
