@@ -97,7 +97,7 @@ src/voa/
 tests/           benchmarks, VOA (bit-for-bit regression), VOA-GPU operators and runs,
                  statistical equivalence, experiment pipeline
 scripts/         setup_env.sh, run_paper_experiments.sh
-docs/DESIGN.md
+docs/            DESIGN.md; diagrams/ (TikZ sources, PDF, PNG; build.sh)
 ```
 
 ## License

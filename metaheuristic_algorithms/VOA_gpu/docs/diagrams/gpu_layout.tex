@@ -1,0 +1,78 @@
+% Figure: the batched, padded layout of VOA-GPU (voa/gpu.py) and the child -> parent map.
+% Example: R = 3 runs, n_strong = 3, g_s = 2, g_c = 1; run 2 has only 5 FEs left.
+\documentclass[border=4pt]{standalone}
+\input{style}
+% \slot{x}{y}{type}{label}: one cell; type S = strong, C = common, P = padding
+\newcommand{\slot}[4]{%
+  \ifx S#3\node[cell, fill=cBlue, text=white] at (#1*0.55, -#2*0.62) {#4};\fi
+  \ifx C#3\node[cell, fill=cBlueLight] at (#1*0.55, -#2*0.62) {#4};\fi
+  \ifx P#3\node[cell, fill=cFill, pattern color=cRule, text=cInk2, draw=white] at (#1*0.55, -#2*0.62) {};
+          \fill[pattern=north east lines, pattern color=cRule] ($(#1*0.55, -#2*0.62)+(-2.5mm,-2.5mm)$) rectangle ++(5mm,5mm);\fi}
+\begin{document}
+\begin{tikzpicture}
+  % ---------------- population: F (R x W), X (R x W x n) ----------------
+  \begin{scope}
+    \node[anchor=south west, font=\small\bfseries] at (-0.5, 0.55) {Population (sorted best-first in every row)};
+    % run 0: P = 7
+    \foreach \k in {0,1,2} {\slot{\k}{0}{S}{\k}}
+    \foreach \k in {3,...,6} {\slot{\k}{0}{C}{\k}}
+    \foreach \k in {7,8,9} {\slot{\k}{0}{P}{}}
+    % run 1: P = 10
+    \foreach \k in {0,1,2} {\slot{\k}{1}{S}{\k}}
+    \foreach \k in {3,...,9} {\slot{\k}{1}{C}{\k}}
+    % run 2: P = 4
+    \foreach \k in {0,1,2} {\slot{\k}{2}{S}{\k}}
+    \slot{3}{2}{C}{3}
+    \foreach \k in {4,...,9} {\slot{\k}{2}{P}{}}
+    \foreach \r/\p in {0/7, 1/10, 2/4} {
+      \node[lab, anchor=east] at (-0.45, -\r*0.62) {run \r};
+      \node[lab, anchor=west] at (9*0.55+0.4, -\r*0.62) {$P=\p$};
+    }
+    \draw[decorate, decoration={brace, amplitude=4pt, mirror}, draw=cInk2]
+      (-0.27, -2*0.62-0.38) -- (9*0.55+0.27, -2*0.62-0.38)
+      node[midway, below=4pt, lab] {width $W = \max_r P_r$};
+    \node[note, anchor=north west, text width=72mm] at (9*0.55+1.7, 0.35)
+      {$F \in \mathbb{R}^{R\times W}$: objective values;\\
+       $X \in \mathbb{R}^{R\times W\times n}$: positions.\\
+       Padding is marked $F=\mathrm{NaN}$, which sorts after\\
+       every number: $+\infty$ stays a legal worst value,\\
+       and a row-wise sort never mixes runs.};
+  \end{scope}
+
+  % ---------------- offspring: child -> parent index ----------------
+  \begin{scope}[yshift=-37mm]
+    \node[anchor=south west, font=\small\bfseries] at (-0.5, 0.55) {Offspring slots: parent of each child};
+    % run 0: s=3, 4 common -> 3*2 + 4*1 = 10 children
+    \foreach \k/\p in {0/0,1/0,2/1,3/1,4/2,5/2} {\slot{\k}{0}{S}{\p}}
+    \foreach \k/\p in {6/3,7/4,8/5,9/6} {\slot{\k}{0}{C}{\p}}
+    \foreach \k in {10,11,12} {\slot{\k}{0}{P}{}}
+    % run 1: s=3, 7 common -> 13 children
+    \foreach \k/\p in {0/0,1/0,2/1,3/1,4/2,5/2} {\slot{\k}{1}{S}{\p}}
+    \foreach \k/\p in {6/3,7/4,8/5,9/6,10/7,11/8,12/9} {\slot{\k}{1}{C}{\p}}
+    % run 2: 7 children wanted, budget leaves 5
+    \foreach \k/\p in {0/0,1/0,2/1,3/1,4/2} {\slot{\k}{2}{S}{\p}}
+    \foreach \k in {5,...,12} {\slot{\k}{2}{P}{}}
+    \foreach \r/\c in {0/10, 1/13, 2/{5\ \text{(budget)}}} {
+      \node[lab, anchor=west] at (12*0.55+0.4, -\r*0.62) {$c_r=\c$};
+      \node[lab, anchor=east] at (-0.45, -\r*0.62) {run \r};
+    }
+    \draw[decorate, decoration={brace, amplitude=4pt, mirror}, draw=cInk2]
+      (-0.27, -2*0.62-0.38) -- (12*0.55+0.27, -2*0.62-0.38)
+      node[midway, below=4pt, lab] {width $C = \max_r c_r$};
+    \node[note, anchor=north west, text width=95mm] at (12*0.55+2.6, 0.35)
+      {Slot $k$ of run $r$ is valid iff $k < c_r$; its parent is\\
+       \quad$p(k) = \lfloor k/g_s \rfloor$ if $k < s_r g_s$, \ else $s_r + \lfloor (k - s_r g_s)/g_c \rfloor$.\\
+       This is the parent order of VOA's \texttt{vstack(repeat(...))},\\
+       computed for all slots at once, without loops over runs or viruses.};
+  \end{scope}
+
+  % ---------------- legend ----------------
+  \begin{scope}[yshift=-67mm, xshift=0mm]
+    \slot{0}{0}{S}{}\node[lab, anchor=west] at (0.35, 0) {strong virus};
+    \slot{5}{0}{C}{}\node[lab, anchor=west] at (5*0.55+0.35, 0) {common virus};
+    \slot{10.5}{0}{P}{}\node[lab, anchor=west] at (10.5*0.55+0.35, 0) {padding (NaN)};
+    \node[lab, anchor=west, align=left] at (16*0.55, 0) {numbers: virus index (top), parent index (bottom);\\
+      example with $n_s=3$, $g_s=2$, $g_c=1$};
+  \end{scope}
+\end{tikzpicture}
+\end{document}

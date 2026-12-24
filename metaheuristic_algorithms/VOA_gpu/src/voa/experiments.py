@@ -336,7 +336,8 @@ def run_scaling(out: Path, functions: Sequence[str], dims: Sequence[int], batch_
                             per_run = res.seconds / R
                             row = {"function": f, "dim": d, "max_fes": max_fes, "device": str(dev),
                                    "device_name": environment_info(dev).get("cuda_device", str(dev)),
-                                   "dtype": dtype, "concurrent_runs": R, "batch_seconds": res.seconds,
+                                   "dtype": dtype, "width_multiple": width_multiple, "concurrent_runs": R,
+                                   "batch_seconds": res.seconds,
                                    "seconds_per_run": per_run, "fes_per_second": R * max_fes / res.seconds,
                                    "voa_seconds_per_run": voa_s, "speedup": voa_s / per_run,
                                    "median_error": float(np.median(res.best_errors))}

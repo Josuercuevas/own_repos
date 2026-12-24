@@ -1,0 +1,52 @@
+% Figure: modules of the voa package and the data flow of a study (docs/DESIGN.md, Sec. 4.1).
+\documentclass[border=4pt]{standalone}
+\input{style}
+\begin{document}
+\begin{tikzpicture}[node distance=5mm and 7mm]
+  \tikzset{mod/.style={step=36mm, minimum height=13mm},
+           shared/.style={term=42mm, minimum height=13mm, rounded corners=2pt},
+           file/.style={host=34mm, minimum height=9mm},}
+
+  % shared definitions
+  \node[shared] (config) {\texttt{config.py}\\\footnotesize VOAConfig, budgets,\\DoE settings};
+  \node[shared, right=of config] (bench) {\texttt{benchmarks.py}\\\footnotesize 16 functions, NumPy + torch};
+  \node[shared, right=of bench] (result) {\texttt{result.py}\\\footnotesize RunResult, trace checkpoints};
+
+  % algorithms
+  \node[mod, below=12mm of config, xshift=20mm] (cpu) {\texttt{cpu.py}: \textbf{VOA}\\\footnotesize NumPy, one run};
+  \node[mod, right=16mm of cpu] (gpu) {\texttt{gpu.py}: \textbf{VOA-GPU}\\\footnotesize torch, $R$ runs batched};
+  \node[shared, right=of gpu, text width=26mm] (device) {\texttt{device.py}\\\footnotesize device, dtype,\\timer};
+
+  % runners
+  \node[mod, below=9mm of cpu, xshift=18mm, text width=74mm] (exp) {\texttt{experiments.py}: \texttt{run\_voa} (one run per process),
+        \texttt{run\_gpu} (batches), \texttt{run\_scaling}; seeds and shifts; resumable};
+  \node[file, below=6mm of exp, xshift=-30mm] (runs) {\texttt{<set>/runs.jsonl}\\\footnotesize one record per run};
+  \node[file, right=of runs] (scal) {\texttt{scaling/scaling.jsonl}};
+
+  % analysis
+  \node[mod, below=6mm of runs] (ana) {\texttt{analysis.py}\\\footnotesize Mann--Whitney, Holm, $A_{12}$};
+  \node[mod, below=6mm of scal] (fig) {\texttt{figures.py}\\\footnotesize convergence,\\errors, speed-up};
+  \node[file, below=6mm of ana] (rep) {\texttt{REPORT.md}, \texttt{summary.csv}};
+  \node[file, below=6mm of fig] (pdf) {\texttt{figures/*.pdf|png}};
+
+  \node[term=30mm, left=12mm of exp] (cli) {\texttt{cli.py}: \texttt{voa-gpu}\\\footnotesize doctor, voa, gpu,\\scaling, report, figures};
+
+  % the shared modules are used by both algorithms: one bus
+  \coordinate (bus) at ($(config.south)!0.5!(cpu.north)$);
+  \foreach \m in {config, bench, result} \draw[draw=cInk2, line width=0.7pt] (\m.south) -- (\m.south |- bus);
+  \draw[draw=cInk2, line width=0.7pt] (config.south |- bus) -- (result.south |- bus);
+  \draw[arrow] (cpu.north |- bus) -- (cpu); \draw[arrow] (gpu.north |- bus) -- (gpu);
+  \draw[arrow] (device) -- (gpu);
+  \draw[arrow] (cpu) -- (exp.north -| cpu); \draw[arrow] (gpu) -- (exp.north -| gpu);
+  \draw[arrow] (exp.south -| runs) -- (runs); \draw[arrow] (exp.south -| scal) -- (scal);
+  \draw[arrow] (runs) -- (ana); \draw[arrow] (scal) -- (fig); \draw[arrow] (runs.south east) -- (fig.north west);
+  \draw[arrow] (ana) -- (rep); \draw[arrow] (fig) -- (pdf);
+  \draw[arrow] (cli) -- (exp); \draw[arrow] (cli) |- (ana);
+
+  % legend
+  \node[anchor=north west, inner sep=0pt] (lg) at ($(rep.south west)+(-38mm,-6mm)$) {};
+  \node[step=4mm, minimum height=4mm, anchor=west] (a) at (lg) {}; \node[lab, anchor=west] at (a.east) {algorithm / processing module};
+  \node[term=4mm, minimum height=4mm, rounded corners=2pt, anchor=west] (b) at ($(lg)+(55mm,0)$) {}; \node[lab, anchor=west] at (b.east) {shared definitions};
+  \node[host=4mm, minimum height=4mm, anchor=west] (c) at ($(lg)+(100mm,0)$) {}; \node[lab, anchor=west] at (c.east) {files};
+\end{tikzpicture}
+\end{document}
