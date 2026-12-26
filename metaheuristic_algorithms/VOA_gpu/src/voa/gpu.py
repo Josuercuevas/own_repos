@@ -90,6 +90,7 @@ class BatchResult:
     seed: int
     seconds: float  # wall-clock time of the whole batch, device work included
     runs: List[RunResult]
+    peak_memory_bytes: Optional[int] = None  # CUDA only: peak memory held by tensors during the batch
 
     @property
     def best_errors(self) -> np.ndarray:
@@ -224,10 +225,14 @@ class VOAGPU:
 
     def run(self, problem: BatchProblem, seed: int) -> BatchResult:
         """Run ``problem.n_runs`` independent runs; the batch shares one random stream seeded by ``seed``."""
+        cuda = self.device.type == "cuda"
+        if cuda:
+            torch.cuda.reset_peak_memory_stats(self.device)
         with torch.no_grad(), Timer(self.device) as timer:
             runs = _Batch(self, problem, seed).run()
         return BatchResult(device=str(self.device), dtype=str(self.dtype).replace("torch.", ""),
-                           seed=int(seed), seconds=timer.seconds, runs=runs)
+                           seed=int(seed), seconds=timer.seconds, runs=runs,
+                           peak_memory_bytes=torch.cuda.max_memory_allocated(self.device) if cuda else None)
 
 
 class _Batch:
@@ -322,10 +327,13 @@ class _Batch:
         scale = torch.where(is_strong, 1.0 / self.intensity.unsqueeze(1).to(self.dt),
                             torch.ones((), device=self.dev, dtype=self.dt)).unsqueeze(-1)
         kids.mul_(self._rand(R, C, n).mul_(-2.0).add_(1.0).mul_(scale).add_(1.0))
-        # Repair: infeasible coordinates are redrawn uniformly in the domain.
+        # Repair: infeasible coordinates are redrawn uniformly in the domain. Written in place
+        # (mask and result), so the step needs one (R, C, n) buffer besides the children, not three.
         fresh = self._rand(R, C, n).mul_(self.hi - self.lo).add_(self.lo)
-        kids = torch.where((kids < self.lo) | (kids > self.hi), fresh, kids)
-        del fresh
+        outside = kids < self.lo
+        outside.logical_or_(kids > self.hi)
+        torch.where(outside, fresh, kids, out=kids)
+        del fresh, outside
 
         # Evaluation of the valid children only. They form a prefix of every row, so their
         # (run, slot) indices come from a prefix sum: no nonzero(), no extra synchronisation.

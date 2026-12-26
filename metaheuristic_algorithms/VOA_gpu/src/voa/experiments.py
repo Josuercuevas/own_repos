@@ -31,7 +31,7 @@ import os
 import sys
 import time
 import zlib
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Dict, Iterable, List, Optional, Sequence
 
@@ -205,8 +205,24 @@ def execute_batch(batch: Batch, device: torch.device, dtype: torch.dtype, width_
         # time per run = batch wall time shared by its runs (they run concurrently)
         "seconds": res.seconds / len(batch.runs), "batch_seconds": res.seconds,
         "batch_size": len(batch.runs), "batch_seed": batch.seed(), "device": res.device,
-        "dtype": res.dtype, "trace": rr.trace, "diagnostics": _diagnostics(rr),
+        "dtype": res.dtype, "peak_memory_gb": _gb(res.peak_memory_bytes),
+        "trace": rr.trace, "diagnostics": _diagnostics(rr),
     } for r, rr in zip(batch.runs, res.runs)]
+
+
+OUT_OF_MEMORY = "out of device memory"
+
+
+def _gb(n: Optional[int]) -> Optional[float]:
+    return None if n is None else round(n / 2**30, 3)
+
+
+def _free_device_memory(dev: torch.device) -> None:
+    import gc
+
+    gc.collect()
+    if dev.type == "cuda":
+        torch.cuda.empty_cache()
 
 
 def _worker_init(threads: int) -> None:
@@ -220,6 +236,9 @@ def _execute_safe(batch: Batch, device: str, dtype: str, width_multiple: int):
         return batch, execute_batch(batch, dev, resolve_dtype(dtype, dev), width_multiple), None
     except FloatingPointError as exc:  # NaN / -inf from the objective: record it, go on
         return batch, [], str(exc)
+    except torch.cuda.OutOfMemoryError:
+        _free_device_memory(dev)
+        return batch, [], OUT_OF_MEMORY
 
 
 def run_gpu(out: Path, functions: Sequence[str], dims: Sequence[int], runs: int, max_fes: Optional[int],
@@ -256,8 +275,19 @@ def run_gpu(out: Path, functions: Sequence[str], dims: Sequence[int], runs: int,
     def results():
         if workers <= 1:
             warm_up(dev, dt, min(dims))
-            for b in pending:
-                yield _execute_safe(b, str(dev), dtype, width_multiple)
+            queue = list(pending)
+            while queue:
+                b = queue.pop(0)
+                b, recs, error = _execute_safe(b, str(dev), dtype, width_multiple)
+                if error == OUT_OF_MEMORY and len(b.runs) > 1:
+                    # Split the batch and retry: the halves are new batches (own seeds), which
+                    # changes nothing statistically; each run still has its own index and record.
+                    half = len(b.runs) // 2
+                    print(f"  {b.function} {b.dim}D runs {b.runs[0]}-{b.runs[-1]}: out of device memory, "
+                          f"retrying as two batches of {half} and {len(b.runs) - half}", flush=True)
+                    queue[:0] = [replace(b, runs=b.runs[:half]), replace(b, runs=b.runs[half:])]
+                    continue
+                yield b, recs, error
             return
         import multiprocessing as mp
         from concurrent.futures import ProcessPoolExecutor, as_completed
@@ -327,12 +357,20 @@ def run_scaling(out: Path, functions: Sequence[str], dims: Sequence[int], batch_
                             print(f"  skip {dev}/{dtype}: {exc}")
                             continue
                         warm_up(dev, dt, d)
-                        for R in batch_sizes:
-                            if suggest_batch_runs(cfg, d, dt, dev, R) < R:
-                                print(f"  skip {dev}/{dtype} R={R} at {d}D: does not fit in device memory")
-                                continue
-                            res = VOAGPU(cfg, dev, dt, width_multiple).run(
-                                BatchProblem(get_benchmark(f), d, max_fes, R), base_seed)
+                        for R in sorted(batch_sizes):
+                            # Measured, not estimated: try the batch; the first R that runs out of
+                            # memory ends this (function, dim, device, dtype) series.
+                            try:
+                                res = VOAGPU(cfg, dev, dt, width_multiple).run(
+                                    BatchProblem(get_benchmark(f), d, max_fes, R), base_seed)
+                            except torch.cuda.OutOfMemoryError:
+                                _free_device_memory(dev)
+                                print(f"  skip {dev}/{dtype} R>={R} at {d}D: out of device memory", flush=True)
+                                fh.write(json.dumps({"function": f, "dim": d, "max_fes": max_fes, "device": str(dev),
+                                                     "dtype": dtype, "concurrent_runs": R,
+                                                     "out_of_memory": True}) + "\n")
+                                fh.flush()
+                                break
                             per_run = res.seconds / R
                             row = {"function": f, "dim": d, "max_fes": max_fes, "device": str(dev),
                                    "device_name": environment_info(dev).get("cuda_device", str(dev)),
@@ -340,11 +378,13 @@ def run_scaling(out: Path, functions: Sequence[str], dims: Sequence[int], batch_
                                    "batch_seconds": res.seconds,
                                    "seconds_per_run": per_run, "fes_per_second": R * max_fes / res.seconds,
                                    "voa_seconds_per_run": voa_s, "speedup": voa_s / per_run,
-                                   "median_error": float(np.median(res.best_errors))}
+                                   "median_error": float(np.median(res.best_errors)),
+                                   "peak_memory_gb": _gb(res.peak_memory_bytes)}
                             fh.write(json.dumps(row) + "\n")
                             fh.flush()
+                            mem = f", peak {row['peak_memory_gb']:.2f} GB" if row["peak_memory_gb"] else ""
                             print(f"  {f:17s} {d:5d}D {str(dev):6s} {dtype} R={R:4d}: {per_run:8.4f} s/run, "
-                                  f"{row['fes_per_second']:.3e} FE/s, speed-up x{row['speedup']:.1f}", flush=True)
+                                  f"{row['fes_per_second']:.3e} FE/s, speed-up x{row['speedup']:.1f}{mem}", flush=True)
     _write_csv(folder / "scaling.csv", load_runs(jsonl))
     return jsonl
 

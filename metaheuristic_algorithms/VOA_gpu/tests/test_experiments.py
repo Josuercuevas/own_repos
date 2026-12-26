@@ -93,3 +93,36 @@ def test_cli_end_to_end(tmp_path, capsys):
     assert sorted(p.name for p in tmp_path.iterdir() if (p / "runs.jsonl").exists()) == [
         "VOA", "VOA-GPU-cpu-float32", "VOA-GPU-cpu-float64"]
     assert main(["doctor", "--device", "cpu"]) == 0
+
+
+def _oom_above(limit, original):
+    """A VOAGPU.run that raises CUDA's out-of-memory error for batches larger than ``limit``."""
+    import torch
+
+    def run(self, problem, seed):
+        if problem.n_runs > limit:
+            raise torch.cuda.OutOfMemoryError("simulated")
+        return original(self, problem, seed)
+    return run
+
+
+def test_a_batch_that_runs_out_of_memory_is_split_and_completed(tmp_path, monkeypatch):
+    from voa.gpu import VOAGPU
+
+    monkeypatch.setattr(VOAGPU, "run", _oom_above(2, VOAGPU.run))
+    path = run_gpu(tmp_path, ["sphere"], [5], runs=5, max_fes=2_000, shifted=False, base_seed=3,
+                   device="cpu", dtype="float64", batch_runs=5)
+    recs = load_runs(path)
+    assert sorted(r["run"] for r in recs) == [0, 1, 2, 3, 4]
+    assert max(r["batch_size"] for r in recs) <= 2
+    assert not (path.parent / "failures.jsonl").exists()
+
+
+def test_scaling_stops_a_series_at_the_first_out_of_memory(tmp_path, monkeypatch):
+    from voa.gpu import VOAGPU
+
+    monkeypatch.setattr(VOAGPU, "run", _oom_above(2, VOAGPU.run))
+    path = run_scaling(tmp_path, ["sphere"], [5], [1, 2, 4, 8], 2_000, ["cpu"], ["float64"], voa_runs=0, base_seed=1)
+    rows = [json.loads(line) for line in path.read_text().splitlines()]
+    assert [r["concurrent_runs"] for r in rows if not r.get("out_of_memory")] == [1, 2]
+    assert [r["concurrent_runs"] for r in rows if r.get("out_of_memory")] == [4]

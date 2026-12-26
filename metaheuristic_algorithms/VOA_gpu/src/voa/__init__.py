@@ -5,6 +5,19 @@
 
 Both share :class:`VOAConfig`, the benchmark definitions and :class:`RunResult`.
 """
+import os
+
+# The width of a batch changes at every replication, so tensors of many sizes come and go. With
+# the default CUDA caching allocator this fragments memory until a large request fails although
+# little memory is in use (seen on a 16 GB T4 at 1000D). Expandable segments avoid that. Set before
+# the first CUDA allocation; a setting of the user is left untouched (the
+# variable is PYTORCH_ALLOC_CONF from PyTorch 2.9, PYTORCH_CUDA_ALLOC_CONF before).
+import torch as _torch
+
+if not (os.environ.get("PYTORCH_ALLOC_CONF") or os.environ.get("PYTORCH_CUDA_ALLOC_CONF")):
+    _new_name = tuple(int(v) for v in _torch.__version__.split("+")[0].split(".")[:2]) >= (2, 9)
+    os.environ["PYTORCH_ALLOC_CONF" if _new_name else "PYTORCH_CUDA_ALLOC_CONF"] = "expandable_segments:True"
+
 from .benchmarks import BENCHMARKS, FUNCTION_ORDER, Benchmark, get_benchmark, random_shift
 from .config import VOAConfig
 from .cpu import VOA, Problem

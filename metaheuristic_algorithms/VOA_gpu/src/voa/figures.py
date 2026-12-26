@@ -163,7 +163,8 @@ def write_figures(out: Path) -> List[Path]:
         written += _save(fig, figdir, f"errors_{tag}")
         plt.close(fig)
 
-    scaling = load_runs(out / "scaling" / "scaling.jsonl")
+    # rows marked out_of_memory record where a series stopped; they carry no timing
+    scaling = [r for r in load_runs(out / "scaling" / "scaling.jsonl") if not r.get("out_of_memory")]
     if scaling:
         written += _speedup_figure(plt, scaling, figdir)
     return written
