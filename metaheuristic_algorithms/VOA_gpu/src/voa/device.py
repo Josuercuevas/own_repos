@@ -73,7 +73,12 @@ class Timer:
 
 
 def free_memory_bytes(device: torch.device) -> Optional[int]:
+    """Free device memory, counting what PyTorch's caching allocator holds but no tensor uses.
+
+    Without ``empty_cache()`` the blocks cached by an earlier, larger run count as used: on a 16 GB
+    T4 this cut the float32 1000D batches from 30 runs to 5 after the float64 ones."""
     if device.type == "cuda":
+        torch.cuda.empty_cache()
         free, _total = torch.cuda.mem_get_info(device)
         return int(free)
     return None

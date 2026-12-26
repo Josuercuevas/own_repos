@@ -77,6 +77,23 @@ def test_schwefel_2_22_overflows_to_inf_not_nan():
     assert float(b(torch.tensor(x))[0]) == pytest.approx(9.0 * 999)
 
 
+@pytest.mark.parametrize("dtype", [torch.float32, torch.float64])
+def test_schwefel_2_22_never_returns_nan(dtype):
+    """float32 at 1000D on a T4: partial products that underflow to 0 and others that overflow to
+    inf gave 0 * inf = NaN in 10 of 30 runs. Rows that mix tiny and large coordinates, in any order."""
+    b = get_benchmark("schwefel_2_22")
+    g = torch.Generator().manual_seed(0)
+    big = torch.rand(256, 1000, generator=g) < 0.5
+    x = torch.where(big, torch.full((256, 1000), 9.0), torch.full((256, 1000), 1e-30)).to(dtype)
+    x[::7, 3] = 0.0
+    f = b(x)
+    assert not torch.isnan(f).any()
+    # where the product is NaN-prone, the value equals Σ|x| + exp(Σ log|x|) computed in float64
+    want = x.double().abs().sum(-1) + torch.exp(torch.log(x.double().abs()).sum(-1))
+    finite = torch.isfinite(want) & torch.isfinite(f)
+    torch.testing.assert_close(f[finite].double(), want[finite], rtol=1e-4, atol=0)
+
+
 def test_random_shift_keeps_the_optimum_inside_the_domain():
     rng = np.random.default_rng(0)
     for key in KEYS:

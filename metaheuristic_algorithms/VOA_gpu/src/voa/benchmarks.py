@@ -63,13 +63,21 @@ def schwefel_1_2(x: Array) -> Array:
 
 def schwefel_2_22(x: Array) -> Array:
     """Σ|x_i| + Π|x_i|. At high dimension the product exceeds the float range (about 1e1300 at
-    random points of [-10, 10]^1000) and becomes +inf: a valid, worst value. If the running
-    product overflows before it meets a zero coordinate, inf * 0 would give NaN; the exact
-    product is 0 then."""
+    random points of [-10, 10]^1000) and becomes +inf: a valid, worst value.
+
+    The product can also come out as NaN = 0 * inf: when the running product overflows before it
+    meets a zero coordinate, or (in float32, whose range ends near 1e38, and with the parallel
+    reductions of a GPU) when one partial product underflows to 0 and another overflows to inf.
+    Only those entries are recomputed as exp(Σ log|x_i|), which is exact in both cases
+    (log 0 = -inf gives 0); every other value is the plain product, as VOA computes it."""
     xp = _xp(x)
     ax = xp.abs(x)
     prod = ax.prod(-1)
-    prod = xp.where((ax == 0).any(-1), xp.zeros_like(prod), prod)
+    if xp is np:
+        with np.errstate(divide="ignore", over="ignore", invalid="ignore"):
+            prod = np.where(np.isnan(prod), np.exp(np.log(ax).sum(-1)), prod)
+    else:  # no host sync: the fallback is computed for every row and selected where needed
+        prod = torch.where(torch.isnan(prod), torch.exp(torch.log(ax).sum(-1)), prod)
     return ax.sum(-1) + prod
 
 
