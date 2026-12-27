@@ -39,6 +39,17 @@ scripts/run_paper_experiments.sh          # the full study -> results/paper/REPO
   function at 1000D. To save GPU-machine time, you can run it on any multi-core machine and copy
   `results/paper/VOA/` next to the GPU results. The seeds don't depend on the machine.
 
+### On a cloud GPU VM (no VOA rerun)
+
+`scripts/run_gpu_vm.sh` runs the tests, the GPU study, the speed study, the report and the figures
+in one go. It copies the VOA runs from `results/mac_m5pro/VOA`, so the VM does not repeat the
+52 core-hours of VOA. Start it with `nohup` so it keeps running after you disconnect:
+
+```bash
+OUT=results/gcp_a100 nohup scripts/run_gpu_vm.sh > a100.log 2>&1 &
+tail -f a100.log      # ends with "=== ALL DONE"
+```
+
 ## Command line
 
 ```bash

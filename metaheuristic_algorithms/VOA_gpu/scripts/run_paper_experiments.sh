@@ -17,7 +17,8 @@
 #   figures  $OUT/figures/*.pdf|png
 #
 # Environment: OUT (results/paper), DIMS (30,100,1000), SHIFTED_DIMS (30), CPU_DIMS (30,100),
-#              WORKERS (CPU count - 1), DEVICE (cuda), BATCH_RUNS (30), SEED (20261221).
+#              WORKERS (CPU count - 1), DEVICE (cuda), BATCH_RUNS (30), SEED (20261221),
+#              SCALING_DEVICES ($DEVICE; e.g. cuda,cpu adds the batched code on the CPU).
 #
 # Cost of the voa stage (one CPU core per run): about 0.13 / 0.72 / 19 core-hours per function at
 # 30 / 100 / 1000D for 30 runs. With WORKERS=31 the full 1000D set takes about 10 hours.
@@ -69,7 +70,7 @@ for stage in "${STAGES[@]}"; do
                voa-gpu scaling --out "$OUT" --devices "$DEVICE" --dims 30,100 --batch-sizes 1,8,32 \
                  --max-fes 20000 --voa-runs 1
              else
-               voa-gpu scaling --out "$OUT" --devices "$DEVICE",cpu
+               voa-gpu scaling --out "$OUT" --devices "${SCALING_DEVICES:-$DEVICE}"
              fi ;;
     report)  voa-gpu report --out "$OUT" ;;
     figures) voa-gpu figures --out "$OUT" ;;

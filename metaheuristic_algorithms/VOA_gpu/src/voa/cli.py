@@ -171,7 +171,7 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--out", required=True)
     s.add_argument("--functions", type=_strs, default=["sphere", "rastrigin", "griewank", "weierstrass"])
     s.add_argument("--dims", type=_ints, default=[30, 100, 1000])
-    s.add_argument("--batch-sizes", type=_ints, default=[1, 4, 16, 30, 64, 128])
+    s.add_argument("--batch-sizes", type=_ints, default=[1, 4, 16, 30, 64, 128, 256])
     s.add_argument("--max-fes", type=int, default=200_000)
     s.add_argument("--devices", type=_strs, default=["auto"])
     s.add_argument("--dtypes", type=_strs, default=["float64", "float32"])

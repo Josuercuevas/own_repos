@@ -1,5 +1,6 @@
 """One definition per benchmark serves NumPy (VOA) and PyTorch (VOA-GPU)."""
 import json
+import platform
 from pathlib import Path
 
 import numpy as np
@@ -11,6 +12,9 @@ from voa.benchmarks import BENCHMARKS, FUNCTION_ORDER, get_benchmark, random_shi
 
 KEYS = list(BENCHMARKS)
 FROZEN = json.loads((Path(__file__).parent / "data" / "benchmark_values.json").read_text())
+# Recorded on an Apple Silicon Mac: bit-identical there. Elsewhere NumPy's vectorised sin/cos/exp may
+# differ in the last bit (e.g. AVX-512 on x86), so other platforms check agreement to 1e-12.
+SAME_PLATFORM_AS_FROZEN = platform.system() == "Darwin" and platform.machine() == "arm64"
 
 
 def test_suite_and_order():
@@ -24,7 +28,10 @@ def test_numpy_values_are_bit_identical_to_the_frozen_definitions(case):
     """Values computed with the definitions VOA used before the code was restructured."""
     key, _ = case.split("|")
     x, want = np.array(FROZEN[case]["x"]), np.array(FROZEN[case]["f"])
-    np.testing.assert_array_equal(BENCHMARKS[key](x), want)
+    if SAME_PLATFORM_AS_FROZEN:
+        np.testing.assert_array_equal(BENCHMARKS[key](x), want)
+    else:
+        np.testing.assert_allclose(BENCHMARKS[key](x), want, rtol=1e-12, atol=1e-12)
 
 
 @pytest.mark.parametrize("key", KEYS)
