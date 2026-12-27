@@ -16,7 +16,7 @@ distance until each path fits; then repeat until nothing changes: (2) 2-opt on e
 (3) greedy insertion of unvisited customers (largest score / added distance first),
 (4) replacement of a visited customer by an unvisited one with a higher score when the path
 stays feasible. This follows the ILS components of Vansteenwegen et al. (2009) in a simplified
-form. Kick: random insert moves on the token permutation. Crossover: OX.
+form. Kick: random insert moves on the token permutation. Recombination: path-based crossover.
 """
 from __future__ import annotations
 
@@ -281,8 +281,41 @@ class TOP(Problem):
     def perturb(self, sol, strength, rng):
         return insert_moves(sol, max(1, int(strength)), rng)
 
+    def _token_paths(self, sol):
+        out, cur = [], []
+        for t in sol:
+            if t >= self.nc:
+                out.append(cur)
+                cur = []
+                if len(out) == self.m:
+                    break
+            else:
+                cur.append(int(t))
+        return out
+
     def crossover(self, a, b, rng):
-        return order_crossover(a, b, rng)
+        """Path-based crossover: each path of ``a`` is inherited with probability 1/2, the other
+        slots take the paths of ``b`` (in random order) without the customers already used; the
+        remaining customers are unvisited, in random order (local search inserts them)."""
+        pa, pb = self._token_paths(a), self._token_paths(b)
+        take = rng.random(self.m) < 0.5
+        child = [p for p, t in zip(pa, take) if t]
+        used = {c for p in child for c in p}
+        for i in rng.permutation(len(pb)):
+            if len(child) == self.m:
+                break
+            q = [c for c in pb[i] if c not in used]
+            used.update(q)
+            child.append(q)
+        while len(child) < self.m:
+            child.append([])
+        tokens = []
+        for k, p in enumerate(child):
+            tokens += p
+            tokens.append(self.nc + k)
+        rest = np.array([c for c in range(self.nc) if c not in used], dtype=np.int64)
+        tokens += list(rng.permutation(rest))
+        return np.asarray(tokens, dtype=np.int64)
 
     def validate(self, sol):
         check_permutation(sol, self.nc + self.m)

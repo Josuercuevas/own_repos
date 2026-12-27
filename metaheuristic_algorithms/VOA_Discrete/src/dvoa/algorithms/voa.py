@@ -18,7 +18,14 @@ problem moves; every new virus is improved by the problem's local search (memeti
 * Ties (``ties="newer"``): among viruses of equal quality the newest ranks first, so an equally
   good new virus takes the place of its parent (the search drifts across plateaus, as iterated
   local search does when it accepts equal moves).
-* Antivirus (``antivirus``): a random number of common viruses is removed, the worst first.
+* Co-infection (``p_recomb``): when a strong virus replicates, with probability ``p_recomb`` the
+  new virus combines it with another virus of the population (chosen at random) by the
+  problem's recombination operator, instead of a small random change; then local search.
+* Antivirus (``antivirus``): a random number of common viruses is removed. With
+  ``antivirus_mode="immune"`` the immune system recognises viruses that are both poor and alike
+  others: each common virus is scored by its quality rank plus its similarity rank (distance to
+  its nearest other virus, ``Problem.distance``) and the highest scores are removed first.
+  Otherwise (``"voa"``, ``"worse"``) the worst are removed first.
 * Restart: after ``patience`` consecutive iterations without improvement of the strong viruses,
   only the strong viruses survive, the population is refilled to ``n_initial`` with large changes
   of the best virus, and the intensity returns to 1.
@@ -65,6 +72,32 @@ def antivirus(keys_sorted: np.ndarray, n_strong: int, rng: np.random.Generator,
     return keep, amount
 
 
+def immune_antivirus(pop, n_strong: int, rng: np.random.Generator, problem: Problem) -> Tuple[np.ndarray, int]:
+    """Antivirus with immune recognition. Amount ~ U{0, ..., population - strong} as in VOA; the
+    common viruses removed are those with the highest quality rank + similarity rank, where the
+    similarity rank orders viruses by the distance to their nearest other virus (closest first).
+    Strong viruses are never removed. ``pop`` must be sorted (best first)."""
+    m = len(pop)
+    s = min(n_strong, m)
+    keep = np.ones(m, dtype=bool)
+    amount = int(rng.integers(0, m - s, endpoint=True)) if m > s else 0
+    if amount == 0:
+        return keep, 0
+    near = np.full(m, np.inf)
+    for i in range(m):
+        for j in range(i + 1, m):
+            d = problem.distance(pop.sols[i], pop.sols[j])
+            near[i] = min(near[i], d)
+            near[j] = min(near[j], d)
+    sim_rank = np.empty(m)
+    sim_rank[np.argsort(-near, kind="stable")] = np.arange(m)  # 0 = most distinct
+    score = np.arange(m) + sim_rank                             # quality rank: 0 = best
+    common = np.arange(s, m)
+    kill = common[np.argsort(-score[common], kind="stable")[:amount]]
+    keep[kill] = False
+    return keep, amount
+
+
 @dataclass(frozen=True)
 class DVOAConfig:
     n_initial: int = 10
@@ -75,7 +108,9 @@ class DVOAConfig:
     kick_common: int = 8
     max_population: int = 40
     patience: int = 8
-    antivirus_mode: str = "voa"    # "voa": amount ~ U{0..|common|}; "worse": U{0..|common worse than mean|}
+    antivirus_mode: str = "immune" # "immune": quality + similarity; "voa": U{0..|common|} worst first;
+                                   # "worse": U{0..|common worse than mean|} worst first
+    p_recomb: float = 0.5          # probability that a strong replication is a co-infection
     kick_floor: str = "basin"      # "basin": basin floor of the strong change; "none": first version
     ties: str = "newer"            # "newer": newest first among equal keys; "older": first version
     use_intensity: bool = True     # ablation switch
@@ -90,8 +125,10 @@ class DVOAConfig:
             raise ValueError("growth_common must be >= 0")
         if self.max_population < self.n_initial:
             raise ValueError("max_population must be >= n_initial")
-        if self.antivirus_mode not in ("voa", "worse"):
-            raise ValueError("antivirus_mode must be 'voa' or 'worse'")
+        if self.antivirus_mode not in ("voa", "worse", "immune"):
+            raise ValueError("antivirus_mode must be 'voa', 'worse' or 'immune'")
+        if not 0.0 <= self.p_recomb <= 1.0:
+            raise ValueError("p_recomb must be in [0, 1]")
         if self.kick_floor not in ("none", "basin"):
             raise ValueError("kick_floor must be 'none' or 'basin'")
         if self.ties not in ("older", "newer"):
@@ -114,6 +151,7 @@ class DVOA:
         intensity, stall, prev, iterations, restarts, resets = 1, 0, np.inf, 0, 0, 0
         floor: Dict[bytes, int] = {}  # minimum strong change of a virus (basin floor)
         fallbacks = 0                 # offspring that the local search returned to their parent
+        coinfections = 0
         dynamics: List[Tuple[int, int, int, float]] = []  # (evals, population, intensity, mean strong kick)
         try:
             for _ in range(c.n_initial):
@@ -134,6 +172,12 @@ class DVOA:
                     else:
                         n, k = c.growth_common, c.kick_common
                     for _ in range(n):
+                        if i < s and len(pop) > 1 and c.p_recomb > 0 and rng.random() < c.p_recomb:
+                            j = int(rng.integers(len(pop) - 1))
+                            j += j >= i
+                            new.append(budget.submit(problem.crossover(parent, pop.sols[j], rng)))
+                            coinfections += 1
+                            continue
                         sol, key = budget.submit(problem.perturb(parent, k, rng))
                         if i < s and c.kick_floor == "basin" and np.array_equal(sol, parent):
                             fallbacks += 1
@@ -154,7 +198,10 @@ class DVOA:
                         intensity += 1
                 prev = strong_mean
                 if c.use_antivirus:
-                    keep, _ = antivirus(np.asarray(pop.keys), s, rng, c.antivirus_mode)
+                    if c.antivirus_mode == "immune":
+                        keep, _ = immune_antivirus(pop, s, rng, problem)
+                    else:
+                        keep, _ = antivirus(np.asarray(pop.keys), s, rng, c.antivirus_mode)
                     pop.keep(keep)
                 if c.use_restart and stall >= c.patience:
                     pop.truncate(s)
@@ -174,5 +221,5 @@ class DVOA:
         return finish(self.name, budget, {"config": asdict(c), "local_search": self.local_search,
                                           "iterations": iterations, "final_intensity": intensity,
                                           "restarts": restarts, "population_resets": resets,
-                                          "basin_fallbacks": fallbacks,
+                                          "basin_fallbacks": fallbacks, "coinfections": coinfections,
                                           "dynamics": [list(d) for d in dynamics[::step]]})

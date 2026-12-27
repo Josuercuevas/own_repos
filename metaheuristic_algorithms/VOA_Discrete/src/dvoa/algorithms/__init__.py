@@ -4,7 +4,8 @@
 Names ending in ``-nols`` run without local search. The ablation variants of DVOA are
 ``dvoa-noint`` (no intensity: fixed strong change), ``dvoa-noav`` (no antivirus), ``dvoa-nors``
 (no stagnation restart), ``dvoa-nobasin`` (no basin floor), ``dvoa-nodrift`` (ties keep the older
-virus) and ``dvoa-v1`` (the first version: neither basin floor nor drift).
+virus), ``dvoa-norecomb`` (no co-infection), ``dvoa-noimmune`` (antivirus without immune
+recognition: worst first) and ``dvoa-v1`` (the first version: none of these additions).
 """
 from __future__ import annotations
 
@@ -20,7 +21,9 @@ ABLATIONS = {
     "dvoa-nors": {"use_restart": False},
     "dvoa-nobasin": {"kick_floor": "none"},
     "dvoa-nodrift": {"ties": "older"},
-    "dvoa-v1": {"kick_floor": "none", "ties": "older"},
+    "dvoa-v1": {"kick_floor": "none", "ties": "older", "p_recomb": 0.0, "antivirus_mode": "voa"},
+    "dvoa-norecomb": {"p_recomb": 0.0},
+    "dvoa-noimmune": {"antivirus_mode": "voa"},
 }
 ALGORITHMS = ("dvoa", *ABLATIONS, "ils", "ma", "mls", "dvoa-nols", "ils-nols", "ma-nols", "mls-nols")
 
