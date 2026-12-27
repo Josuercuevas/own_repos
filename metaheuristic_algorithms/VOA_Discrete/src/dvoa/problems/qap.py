@@ -13,7 +13,7 @@ import numpy as np
 from numba import njit
 
 from ..instances import read_qaplib
-from .base import Problem, Reference, check_permutation
+from .base import hamming, Problem, Reference, check_permutation
 
 
 @njit(cache=True)
@@ -111,6 +111,9 @@ class QAP(Problem):
             used[child[child >= 0]] = True
             child[free] = rng.permutation(np.flatnonzero(~used))
         return child.astype(np.int64)
+
+    def distance(self, a, b):
+        return hamming(a, b)
 
     def validate(self, sol):
         check_permutation(sol, self.size)

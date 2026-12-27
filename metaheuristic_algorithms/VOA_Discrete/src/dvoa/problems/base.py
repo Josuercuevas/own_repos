@@ -22,6 +22,7 @@ from dataclasses import dataclass
 from typing import Optional, Tuple
 
 import numpy as np
+from numba import njit
 
 
 @dataclass(frozen=True)
@@ -76,6 +77,13 @@ class Problem:
         """Raise ValueError if ``sol`` is not a well-formed solution (used by tests)."""
         raise NotImplementedError
 
+    def distance(self, a: np.ndarray, b: np.ndarray) -> float:
+        """Dissimilarity of two solutions in [0, 1] (0 = same structure). Default, for
+        sequence representations: the broken-pairs distance, the share of adjacencies of ``a``
+        that are not adjacencies of ``b`` (cyclic, either orientation; Vidal et al. 2012).
+        Assignment problems override it with the Hamming distance."""
+        return broken_pairs(a, b)
+
     # --- helpers ------------------------------------------------------------------------
     def gap_percent(self, value: Optional[float]) -> Optional[float]:
         """Relative distance to the reference value in %, positive = worse than the reference."""
@@ -114,6 +122,31 @@ def insert_moves(perm: np.ndarray, k: int, rng: np.random.Generator) -> np.ndarr
         i, j = rng.choice(n, size=2, replace=False)
         p.insert(j, p.pop(i))
     return np.asarray(p, dtype=np.int64)
+
+
+@njit(cache=True)
+def broken_pairs(a, b):
+    """Share of the cyclic, undirected adjacencies of permutation ``a`` absent from ``b``."""
+    n = a.shape[0]
+    if n < 3:
+        return 0.0 if (a == b).all() else 1.0
+    prev = np.empty(n, dtype=np.int64)
+    nxt = np.empty(n, dtype=np.int64)
+    for i in range(n):
+        nxt[b[i]] = b[(i + 1) % n]
+        prev[b[i]] = b[i - 1]
+    broken = 0
+    for i in range(n):
+        u = a[i]
+        v = a[(i + 1) % n]
+        if nxt[u] != v and prev[u] != v:
+            broken += 1
+    return broken / n
+
+
+def hamming(a: np.ndarray, b: np.ndarray) -> float:
+    """Share of positions where two vectors differ."""
+    return float(np.count_nonzero(a != b)) / max(1, a.shape[0])
 
 
 def check_permutation(sol: np.ndarray, n: int) -> None:

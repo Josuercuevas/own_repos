@@ -23,7 +23,7 @@ from __future__ import annotations
 import numpy as np
 from numba import njit
 
-from .base import Problem, Reference
+from .base import hamming, Problem, Reference
 
 
 @njit(cache=True)
@@ -169,6 +169,9 @@ class GAP(Problem):
 
     def crossover(self, a, b, rng):
         return np.where(rng.random(self.size) < 0.5, a, b).astype(np.int64)
+
+    def distance(self, a, b):
+        return hamming(a, b)
 
     def validate(self, sol):
         if sol.shape != (self.size,) or sol.min() < 0 or sol.max() >= self.m:

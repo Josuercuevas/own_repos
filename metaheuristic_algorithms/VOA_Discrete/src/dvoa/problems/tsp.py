@@ -9,7 +9,7 @@ is 2-opt optimal with respect to the candidate lists (the gain criterion used to
 list is exact for 2-opt). For Or-opt the same pruning is a heuristic: some improving relocations
 whose new edges are both long are not examined.
 Kick: segment-swap ("double bridge") with segments of bounded length.
-Crossover (for the memetic GA baseline): order crossover (OX).
+Recombination: distance-preserving crossover (DPX; Freisleben & Merz 1996).
 """
 from __future__ import annotations
 
@@ -205,6 +205,84 @@ def _neighbour_lists(D, K):
     return out
 
 
+@njit(cache=True)
+def dpx(a, b, D, start):
+    """Distance-preserving crossover (Freisleben & Merz 1996): keep the edges common to both
+    parent tours (they form fragments), then join the fragments greedily, each time to the
+    nearest free fragment end, avoiding edges of either parent when an alternative exists.
+    ``start`` picks the first fragment (the only random choice)."""
+    n = a.shape[0]
+    an = np.empty(n, dtype=np.int64)
+    ap = np.empty(n, dtype=np.int64)
+    bn = np.empty(n, dtype=np.int64)
+    bp = np.empty(n, dtype=np.int64)
+    for i in range(n):
+        an[a[i]] = a[(i + 1) % n]
+        ap[a[i]] = a[i - 1]
+        bn[b[i]] = b[(i + 1) % n]
+        bp[b[i]] = b[i - 1]
+    # rotate a so that it starts right after an edge absent from b
+    first = -1
+    for i in range(n):
+        u = a[i - 1]
+        v = a[i]
+        if bn[u] != v and bp[u] != v:
+            first = i
+            break
+    if first < 0:
+        return a.copy()
+    # fragments: maximal runs of a joined by common edges
+    fs = np.empty(n, dtype=np.int64)   # fragment start position in r
+    fe = np.empty(n, dtype=np.int64)   # fragment end position (inclusive)
+    r = np.empty(n, dtype=np.int64)
+    for i in range(n):
+        r[i] = a[(first + i) % n]
+    nf = 0
+    fs[0] = 0
+    for i in range(1, n):
+        u = r[i - 1]
+        v = r[i]
+        if bn[u] != v and bp[u] != v:
+            fe[nf] = i - 1
+            nf += 1
+            fs[nf] = i
+    fe[nf] = n - 1
+    nf += 1
+    used = np.zeros(nf, dtype=np.bool_)
+    child = np.empty(n, dtype=np.int64)
+    k = 0
+    f = start % nf
+    used[f] = True
+    for i in range(fs[f], fe[f] + 1):
+        child[k] = r[i]
+        k += 1
+    for _ in range(nf - 1):
+        cur = child[k - 1]
+        best = -1
+        best_rev = False
+        best_d = np.inf
+        best_ok = False
+        for g in range(nf):
+            if used[g]:
+                continue
+            for side in range(2):
+                e = r[fs[g]] if side == 0 else r[fe[g]]
+                ok = not (an[cur] == e or ap[cur] == e or bn[cur] == e or bp[cur] == e)
+                d = D[cur, e]
+                if (ok and not best_ok) or (ok == best_ok and d < best_d):
+                    best, best_rev, best_d, best_ok = g, side == 1, d, ok
+        used[best] = True
+        if best_rev:
+            for i in range(fe[best], fs[best] - 1, -1):
+                child[k] = r[i]
+                k += 1
+        else:
+            for i in range(fs[best], fe[best] + 1):
+                child[k] = r[i]
+                k += 1
+    return child
+
+
 def segment_swap(tour: np.ndarray, rng: np.random.Generator, max_seg: int) -> np.ndarray:
     """Exchange two adjacent segments of random length in [1, max_seg] (a double-bridge kick
     localised to a random part of the tour)."""
@@ -254,7 +332,8 @@ class TSP(Problem):
         return t
 
     def crossover(self, a, b, rng):
-        return order_crossover(a, b, rng)
+        return dpx(np.asarray(a, dtype=np.int64), np.asarray(b, dtype=np.int64), self.D,
+                   int(rng.integers(self.size)))
 
     def validate(self, sol):
         check_permutation(sol, self.size)
