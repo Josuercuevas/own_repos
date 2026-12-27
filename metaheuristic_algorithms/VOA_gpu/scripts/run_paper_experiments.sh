@@ -23,7 +23,7 @@
 # Environment: OUT (results/paper), DIMS (30,100,1000), SHIFTED_DIMS (30), CPU_DIMS (30,100),
 #              WORKERS (CPU count - 1), DEVICE (cuda), BATCH_RUNS (30), SEED (20261221),
 #              SCALING_DEVICES ($DEVICE; e.g. cuda,cpu adds the batched code on the CPU),
-#              IPOP_DIMS (30).
+#              IPOP_DIMS (30), IPOP_REFERENCE (1; 0 skips the NumPy IPOP-CMA-ES runs of the ipop stage).
 #
 # Cost of the voa stage (one CPU core per run): about 0.13 / 0.72 / 19 core-hours per function at
 # 30 / 100 / 1000D for 30 runs. With WORKERS=31 the full 1000D set takes about 10 hours.
@@ -76,14 +76,21 @@ for stage in "${STAGES[@]}"; do
                for sh in "" --shifted; do
                  voa-gpu gpu --algorithm ipop --out "$OUT" --dims "$d" --device "$DEVICE" --dtypes float64 \
                    --batch-runs "$BATCH_RUNS" --seed "$SEED" $sh ${EXTRA[@]+"${EXTRA[@]}"}
-                 voa-gpu voa --algorithm ipop --out "$OUT" --dims "$d" --workers "$WORKERS" --seed "$SEED" \
-                   $sh ${EXTRA[@]+"${EXTRA[@]}"}
+                 if [ "${IPOP_REFERENCE:-1}" = "1" ]; then
+                   voa-gpu voa --algorithm ipop --out "$OUT" --dims "$d" --workers "$WORKERS" --seed "$SEED" \
+                     $sh ${EXTRA[@]+"${EXTRA[@]}"}
+                 fi
                done
              done ;;
     ipop-scaling)
-             voa-gpu scaling --algorithm ipop --out "$OUT" --devices "$DEVICE" --dtypes float64 \
-               --functions sphere,rastrigin --dims 30,100 --batch-sizes 1,4,16,30,64,128 \
-               --max-fes "${IPOP_SCALING_FES:-100000}" --voa-runs 1 ;;
+             if [ "${QUICK:-0}" = "1" ]; then
+               voa-gpu scaling --algorithm ipop --out "$OUT" --devices "$DEVICE" --dtypes float64 \
+                 --functions sphere --dims 30,100 --batch-sizes 1,30 --max-fes 20000 --voa-runs 1
+             else
+               voa-gpu scaling --algorithm ipop --out "$OUT" --devices "$DEVICE" --dtypes float64 \
+                 --functions sphere,rastrigin --dims 30,100 --batch-sizes 1,4,16,30,64,128 \
+                 --max-fes "${IPOP_SCALING_FES:-100000}" --voa-runs 1
+             fi ;;
     profile) python scripts/profile_eigh.py --out "$OUT/profile" --device "$DEVICE" ;;
     scaling) if [ "${QUICK:-0}" = "1" ]; then
                voa-gpu scaling --out "$OUT" --devices "$DEVICE" --dims 30,100 --batch-sizes 1,8,32 \

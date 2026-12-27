@@ -50,6 +50,14 @@ OUT=results/gcp_a100 nohup scripts/run_gpu_vm.sh > a100.log 2>&1 &
 tail -f a100.log      # ends with "=== ALL DONE"
 ```
 
+The second algorithm of the study, IPOP-CMA-ES (reference `voa.ipop`, batched `voa.ipop_gpu`), has
+its own script, which also copies the CPU reference runs from `results/mac_m5pro`:
+
+```bash
+OUT=results/gcp_a100 nohup scripts/run_ipop_vm.sh > ipop.log 2>&1 &
+tail -f ipop.log      # ends with "=== ALL DONE"
+```
+
 ## Command line
 
 ```bash
@@ -61,6 +69,9 @@ voa-gpu scaling --out results/paper                                 # time vs. d
 voa-gpu report  --out results/paper                                 # REPORT.md + summary.csv
 voa-gpu figures --out results/paper                                 # figures/*.pdf|png
 ```
+
+Add `--algorithm ipop` to `voa`, `gpu` and `scaling` for IPOP-CMA-ES (NumPy, result set `IPOP-CMA-ES`)
+and IPOP-CMA-ES-GPU (result sets `IPOP-CMA-ES-GPU-<device>-<dtype>`; speed study in `scaling-ipop/`).
 
 Common options: `--functions sphere,rastrigin`, `--runs`, `--max-fes` (overrides the
 dissertation's budget), `--shifted` (randomly shifted instances, the same for both algorithms),
@@ -100,6 +111,8 @@ src/voa/
   result.py      RunResult and the convergence checkpoints, shared by both implementations
   cpu.py         VOA: Problem, the operators, the algorithm
   gpu.py         VOA-GPU: BatchProblem, the batched operators, the algorithm
+  ipop.py        IPOP-CMA-ES, the reference implementation (NumPy, one run)
+  ipop_gpu.py    IPOP-CMA-ES-GPU: ragged population sizes, batched on a PyTorch device
   device.py      device/precision selection, synchronised timer, environment report
   experiments.py runners for VOA, VOA-GPU and the scaling study (resumable, JSONL)
   analysis.py    statistics (Mann-Whitney, Holm, A12) and REPORT.md
