@@ -1,0 +1,149 @@
+"""IPOP-CMA-ES: CMA-ES with restarts and increasing population size, the reference implementation.
+
+NumPy, one run per call, the counterpart of ``voa.cpu.VOA`` for the second algorithm of the study.
+Its batched version is ``voa.ipop_gpu.IPOPGPU``. Both follow the same specification, given here
+once:
+
+* CMA-ES with the default strategy parameters of Hansen's tutorial (arXiv:1604.00772, Table 1):
+  ``λ = 4 + ⌊3 ln n⌋``, ``μ = ⌊λ/2⌋``, log-linear positive weights, cumulative step-size adaptation,
+  rank-one and rank-μ covariance updates, ``c_m = 1``. The eigendecomposition of C is recomputed at
+  every iteration.
+* IPOP (Auger & Hansen, CEC 2005): when a restart criterion fires, the run starts again from a
+  uniformly random mean with ``λ ← 2λ``. The run continues until the FE budget is spent.
+* Restart criteria, checked after every iteration: the population's ranking values span less than
+  ``tol_fun``; ``σ·max sqrt(diag C) < tol_x·σ0``; ``cond(C) > max_condition``; no improvement of the
+  best ranking value of the current restart for ``10 + ⌈30 n / λ⌉`` iterations; or
+  ``σ·sqrt(max eig C) > max_sigma_ratio·σ0`` (divergence).
+* Box constraints (repair by projection): a sample ``x`` is replaced by its projection
+  ``x_c = clip(x, ℓ, u)``, which is evaluated and ranked; the update uses the repaired step
+  ``y = (x_c − m)/σ``, its Mahalanobis length capped at ``√n + 2n/(n+2)`` as for injected solutions
+  (Hansen 2011, arXiv:1110.4181). The new mean is then a convex combination of points of the box,
+  so it never leaves the box.
+* The last iteration of a run evaluates only the first ``B − FEs`` samples and ends the run.
+
+Because CMA-ES and VOA population sizes both change during a run (VOA at every replication,
+IPOP-CMA-ES at every restart, which independent runs reach at different times), a batch of either is
+ragged. The batched version uses the same padded layout and prefix-sum indexing as VOA-GPU.
+"""
+from __future__ import annotations
+
+import math
+from dataclasses import asdict, dataclass
+from typing import Dict
+
+import numpy as np
+
+from .cpu import Problem
+from .result import RunResult
+
+
+@dataclass(frozen=True)
+class IPOPConfig:
+    sigma0_fraction: float = 0.3      # σ0 = fraction · (u − ℓ)
+    tol_fun: float = 1e-12
+    tol_x: float = 1e-12              # relative to σ0
+    max_condition: float = 1e14
+    max_sigma_ratio: float = 1e8      # relative to σ0
+    stall_base: int = 10              # stagnation window: stall_base + ⌈stall_factor · n / λ⌉
+    stall_factor: float = 30.0
+    pop_factor: int = 2               # λ ← pop_factor · λ at every restart
+
+
+def default_lambda(n: int) -> int:
+    return 4 + int(math.floor(3.0 * math.log(n)))
+
+
+def strategy_parameters(lam: int, n: int) -> Dict[str, object]:
+    """Default CMA-ES parameters for population size ``lam`` in dimension ``n``."""
+    mu = lam // 2
+    w = math.log((lam + 1) / 2.0) - np.log(np.arange(1, mu + 1))
+    w = w / w.sum()
+    mueff = 1.0 / float((w ** 2).sum())
+    cc = (4.0 + mueff / n) / (n + 4.0 + 2.0 * mueff / n)
+    cs = (mueff + 2.0) / (n + mueff + 5.0)
+    c1 = 2.0 / ((n + 1.3) ** 2 + mueff)
+    cmu = min(1.0 - c1, 2.0 * (mueff - 2.0 + 1.0 / mueff) / ((n + 2.0) ** 2 + mueff))
+    damps = 1.0 + 2.0 * max(0.0, math.sqrt((mueff - 1.0) / (n + 1.0)) - 1.0) + cs
+    chi = math.sqrt(n) * (1.0 - 1.0 / (4.0 * n) + 1.0 / (21.0 * n * n))
+    return dict(mu=mu, w=w, mueff=mueff, cc=cc, cs=cs, c1=c1, cmu=cmu, damps=damps, chi=chi)
+
+
+class IPOPCMAES:
+    """IPOP-CMA-ES, one run (NumPy)."""
+
+    def __init__(self, config: IPOPConfig = IPOPConfig()):
+        self.config = config
+
+    def run(self, problem: Problem, rng: np.random.Generator) -> RunResult:
+        c, n = self.config, problem.dim
+        lo, hi = problem.lower, problem.upper
+        sigma0 = c.sigma0_fraction * float(hi[0] - lo[0])
+        with np.errstate(all="ignore"):
+            return self._run(problem, rng, n, lo, hi, sigma0)
+
+    def _run(self, problem, rng, n, lo, hi, sigma0) -> RunResult:
+        c = self.config
+        lam, restarts, iterations = default_lambda(n), 0, 0
+        y_cap = math.sqrt(n) + 2.0 * n / (n + 2.0)
+        history = []  # (FEs, λ, restarts) at every restart and at the end
+        while problem.remaining > 0:
+            p = strategy_parameters(lam, n)
+            mu, w = p["mu"], p["w"]
+            m = rng.uniform(lo, hi)
+            sigma, C, B, D = sigma0, np.eye(n), np.eye(n), np.ones(n)
+            pc, ps = np.zeros(n), np.zeros(n)
+            g, stall, best_run = 0, 0, np.inf
+            history.append((problem.fes, lam, restarts))
+            while problem.remaining > 0:
+                v = min(lam, problem.remaining)
+                Y = (rng.standard_normal((lam, n)) * D) @ B.T        # rows ~ N(0, C)
+                Xc = np.clip(m + sigma * Y, lo, hi)
+                F = problem.evaluate(Xc[:v])
+                iterations += 1
+                if v < lam:                                          # budget spent mid-iteration
+                    break
+                Y = (Xc - m) / sigma                                 # repaired steps
+                maha = np.linalg.norm((Y @ B) / D, axis=1)
+                Y = Y * np.minimum(1.0, y_cap / np.maximum(maha, 1e-300))[:, None]
+                Fr = F
+                order = np.argsort(Fr, kind="stable")
+                Ys = Y[order[:mu]]
+                yw = w @ Ys
+                m = m + sigma * yw
+                g += 1
+                ps = (1 - p["cs"]) * ps + math.sqrt(p["cs"] * (2 - p["cs"]) * p["mueff"]) * (B @ ((B.T @ yw) / D))
+                norm_ps = float(np.linalg.norm(ps))
+                hs = norm_ps / math.sqrt(1 - (1 - p["cs"]) ** (2 * g)) < (1.4 + 2.0 / (n + 1)) * p["chi"]
+                pc = (1 - p["cc"]) * pc + hs * math.sqrt(p["cc"] * (2 - p["cc"]) * p["mueff"]) * yw
+                C = ((1 - p["c1"] - p["cmu"] + (1 - hs) * p["c1"] * p["cc"] * (2 - p["cc"])) * C
+                     + p["c1"] * np.outer(pc, pc) + p["cmu"] * (Ys.T * w) @ Ys)
+                sigma = sigma * math.exp((p["cs"] / p["damps"]) * (norm_ps / p["chi"] - 1))
+                C = (C + C.T) / 2
+                finite = bool(np.all(np.isfinite(C))) and math.isfinite(sigma)
+                if finite:
+                    D2, B = np.linalg.eigh(C)
+                else:
+                    D2 = np.full(n, np.nan)
+                # restart criteria
+                best_it = float(Fr[order[0]])
+                if best_it < best_run:
+                    best_run, stall = best_it, 0
+                else:
+                    stall += 1
+                tolfun = float(Fr.max() - Fr.min()) < c.tol_fun
+                ok = finite and D2.min() > 0
+                restart = (not ok or tolfun
+                           or sigma * math.sqrt(float(np.diag(C).max())) < c.tol_x * sigma0
+                           or D2.max() > c.max_condition * D2.min()
+                           or stall > c.stall_base + math.ceil(c.stall_factor * n / lam)
+                           or sigma * math.sqrt(float(D2.max())) > c.max_sigma_ratio * sigma0)
+                if restart:
+                    if problem.remaining > 0:
+                        lam *= c.pop_factor
+                        restarts += 1
+                    break
+                D = np.sqrt(D2)
+        history.append((problem.fes, lam, restarts))
+        return RunResult(best_x=problem.best_x, best_f=problem.best_f, best_error=problem.best_error,
+                         fes=problem.fes, iterations=iterations, trace=problem.trace, history=history,
+                         config=asdict(self.config))

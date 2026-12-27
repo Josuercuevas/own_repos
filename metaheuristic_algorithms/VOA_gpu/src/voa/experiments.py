@@ -1,11 +1,14 @@
 """Experiments of the VOA-GPU study: VOA vs. VOA-GPU on the dissertation protocol, and the speed study.
 
-Two algorithms, two names:
+Two algorithms, each with a reference and a batched implementation:
 
 * **VOA**: the original continuous Virus Optimization Algorithm, NumPy, CPU, one run per process
   (``voa.cpu.VOA``). The baseline.
 * **VOA-GPU**: the same algorithm, batched (many runs at once) on a PyTorch device
   (``voa.gpu.VOAGPU``). Result sets are named ``VOA-GPU-<device>-<dtype>``.
+* **IPOP-CMA-ES** (``voa.ipop``) and **IPOP-CMA-ES-GPU** (``voa.ipop_gpu``): the second algorithm,
+  whose population also changes size during a run (at its restarts). It is run with the same
+  protocol, budgets and instances; select it with ``algorithm="ipop"``.
 
 Output layout (one folder per study, e.g. ``results/paper``)::
 
@@ -48,10 +51,15 @@ from .result import RunResult
 
 VOA_NAME = "VOA"
 GPU_NAME = "VOA-GPU"
+IPOP_NAME = "IPOP-CMA-ES"
+IPOP_GPU_NAME = "IPOP-CMA-ES-GPU"
 DEFAULT_SEED = 20261221
 # Seed tags: fixed strings, so that renaming a result set never changes its random numbers.
 _VOA_SEED_TAG = "voa"
 _GPU_SEED_TAG = "VOA-GPU"
+_SEED_TAGS = {VOA_NAME: _VOA_SEED_TAG, GPU_NAME: _GPU_SEED_TAG, IPOP_NAME: "ipop", IPOP_GPU_NAME: "IPOP-CMA-ES-GPU"}
+#: algorithm option -> (reference name, batched name)
+ALGORITHMS = {"voa": (VOA_NAME, GPU_NAME), "ipop": (IPOP_NAME, IPOP_GPU_NAME)}
 
 
 def default_max_fes(dim: int) -> int:
@@ -81,7 +89,11 @@ def _write_metadata(folder: Path, extra: Dict) -> None:
     (folder / "metadata.json").write_text(json.dumps(meta, indent=2, default=str))
 
 
-def _diagnostics(res: RunResult) -> Dict:
+def _diagnostics(res: RunResult, algorithm: str = VOA_NAME) -> Dict:
+    if algorithm in (IPOP_NAME, IPOP_GPU_NAME):
+        return {"config": res.config, "final_population": res.final_population,
+                "restarts": res.history[-1][2] if res.history else 0,
+                "history(fes,lambda,restarts)": [list(h) for h in res.history]}
     return {"config": res.config, "final_population": res.final_population,
             "history(fes,pop,intensity)": [list(h) for h in res.history]}
 
@@ -103,46 +115,56 @@ class VoaTask:
     max_fes: int
     shifted: bool
     base_seed: int
+    algorithm: str = VOA_NAME  # VOA_NAME or IPOP_NAME
 
     @property
     def key(self) -> str:
-        return f"{VOA_NAME}|{self.function}|{self.dim}|{self.run}|{self.max_fes}|{int(self.shifted)}"
+        return f"{self.algorithm}|{self.function}|{self.dim}|{self.run}|{self.max_fes}|{int(self.shifted)}"
 
     def seed_sequence(self) -> np.random.SeedSequence:
         return np.random.SeedSequence(entropy=self.base_seed, spawn_key=(
-            _crc(_VOA_SEED_TAG), _crc(self.function), self.dim, self.run, int(self.shifted)))
+            _crc(_SEED_TAGS[self.algorithm]), _crc(self.function), self.dim, self.run, int(self.shifted)))
+
+
+def _reference_algorithm(algorithm: str, function: str, dim: int):
+    if algorithm == IPOP_NAME:
+        from .ipop import IPOPCMAES
+        return IPOPCMAES()
+    return VOA(VOAConfig.for_problem(function, dim))
 
 
 def execute_voa(task: VoaTask) -> Dict:
     shift = shift_vector(task.function, task.dim, task.run, task.base_seed) if task.shifted else None
     problem = Problem(get_benchmark(task.function), task.dim, task.max_fes, shift=shift)
-    algo = VOA(VOAConfig.for_problem(task.function, task.dim))
+    algo = _reference_algorithm(task.algorithm, task.function, task.dim)
     t0 = time.perf_counter()
     res = algo.run(problem, np.random.default_rng(task.seed_sequence()))
     elapsed = time.perf_counter() - t0
     return {
-        "key": task.key, "algorithm": VOA_NAME, "function": task.function, "dim": task.dim, "run": task.run,
+        "key": task.key, "algorithm": task.algorithm, "function": task.function, "dim": task.dim, "run": task.run,
         "max_fes": task.max_fes, "shifted": task.shifted, "base_seed": task.base_seed,
         "best_error": res.best_error, "best_f": res.best_f, "f_opt": problem.f_opt, "fes": res.fes,
         "iterations": res.iterations, "seconds": elapsed, "device": "cpu (numpy)", "dtype": "float64",
-        "trace": res.trace, "diagnostics": _diagnostics(res),
+        "trace": res.trace, "diagnostics": _diagnostics(res, task.algorithm),
     }
 
 
 def run_voa(out: Path, functions: Sequence[str], dims: Sequence[int], runs: int, max_fes: Optional[int],
-            shifted: bool, base_seed: int, workers: int) -> Path:
-    """VOA, one run per process, ``workers`` processes (single-threaded NumPy)."""
+            shifted: bool, base_seed: int, workers: int, algorithm: str = "voa") -> Path:
+    """The reference implementation (VOA, or IPOP-CMA-ES with ``algorithm="ipop"``), one run per
+    process, ``workers`` processes (single-threaded NumPy)."""
     from concurrent.futures import ProcessPoolExecutor, as_completed
 
-    folder = out / VOA_NAME
+    name = ALGORITHMS[algorithm][0]
+    folder = out / name
     folder.mkdir(parents=True, exist_ok=True)
     runs_file = folder / "runs.jsonl"
     done = {r["key"] for r in load_runs(runs_file)}
-    tasks = [VoaTask(f, d, r, max_fes or default_max_fes(d), shifted, base_seed)
+    tasks = [VoaTask(f, d, r, max_fes or default_max_fes(d), shifted, base_seed, name)
              for d in dims for f in _functions(functions, shifted) for r in range(runs)]
     tasks = [t for t in tasks if t.key not in done]
-    _write_metadata(folder, {"algorithm": VOA_NAME, "environment": environment_info(), "workers": workers})
-    print(f"[{VOA_NAME}] {len(tasks)} runs to execute ({len(done)} already done) -> {runs_file}", flush=True)
+    _write_metadata(folder, {"algorithm": name, "environment": environment_info(), "workers": workers})
+    print(f"[{name}] {len(tasks)} runs to execute ({len(done)} already done) -> {runs_file}", flush=True)
     if not tasks:
         return runs_file
     t0 = time.time()
@@ -169,34 +191,44 @@ class Batch:
     max_fes: int
     shifted: bool
     base_seed: int
+    algorithm: str = GPU_NAME  # GPU_NAME or IPOP_GPU_NAME
 
     def key(self, run: int) -> str:
         return f"{self.label}|{self.function}|{self.dim}|{run}|{self.max_fes}|{int(self.shifted)}"
 
     def seed(self) -> int:
         ss = np.random.SeedSequence(entropy=self.base_seed, spawn_key=(
-            _crc(_GPU_SEED_TAG), _crc(self.function), self.dim, self.runs[0], len(self.runs), int(self.shifted)))
+            _crc(_SEED_TAGS[self.algorithm]), _crc(self.function), self.dim, self.runs[0], len(self.runs), int(self.shifted)))
         return int(ss.generate_state(1, np.uint64)[0] >> np.uint64(1))  # fits a signed 64-bit seed
 
 
 def build_batches(label: str, functions: Iterable[str], dims: Iterable[int], runs: int, batch_runs: int,
-                  max_fes: Optional[int], shifted: bool, base_seed: int) -> List[Batch]:
+                  max_fes: Optional[int], shifted: bool, base_seed: int,
+                  algorithm: str = GPU_NAME) -> List[Batch]:
     return [Batch(label, f, d, tuple(range(a, min(runs, a + batch_runs))), max_fes or default_max_fes(d),
-                  shifted, base_seed)
+                  shifted, base_seed, algorithm)
             for d in dims for f in _functions(functions, shifted) for a in range(0, runs, batch_runs)]
 
 
-def warm_up(device: torch.device, dtype: torch.dtype, dim: int) -> None:
+def _batched_algorithm(algorithm: str, function: str, dim: int, device, dtype, width_multiple: int = 1):
+    if algorithm == IPOP_GPU_NAME:
+        from .ipop_gpu import IPOPGPU
+        return IPOPGPU(device=device, dtype=dtype)
+    return VOAGPU(VOAConfig.for_problem(function, dim), device, dtype, width_multiple)
+
+
+def warm_up(device: torch.device, dtype: torch.dtype, dim: int, algorithm: str = GPU_NAME) -> None:
     """First CUDA calls pay for context creation and kernel loading: keep that out of the timings."""
-    VOAGPU(device=device, dtype=dtype).run(BatchProblem(get_benchmark("sphere"), dim, 5_000, 2), 0)
+    _batched_algorithm(algorithm, "sphere", dim, device, dtype).run(BatchProblem(get_benchmark("sphere"), dim, 5_000, 2), 0)
 
 
 def execute_batch(batch: Batch, device: torch.device, dtype: torch.dtype, width_multiple: int = 1) -> List[Dict]:
     shifts = (np.stack([shift_vector(batch.function, batch.dim, r, batch.base_seed) for r in batch.runs])
               if batch.shifted else None)
     problem = BatchProblem(get_benchmark(batch.function), batch.dim, batch.max_fes, len(batch.runs), shifts=shifts)
-    algo = VOAGPU(VOAConfig.for_problem(batch.function, batch.dim), device, dtype, width_multiple)
+    algo = _batched_algorithm(batch.algorithm, batch.function, batch.dim, device, dtype, width_multiple)
     res = algo.run(problem, batch.seed())
+    fill = getattr(algo, "last_fill", None)
     return [{
         "key": batch.key(r), "algorithm": batch.label, "function": batch.function, "dim": batch.dim,
         "run": r, "max_fes": batch.max_fes, "shifted": batch.shifted, "base_seed": batch.base_seed,
@@ -206,7 +238,8 @@ def execute_batch(batch: Batch, device: torch.device, dtype: torch.dtype, width_
         "seconds": res.seconds / len(batch.runs), "batch_seconds": res.seconds,
         "batch_size": len(batch.runs), "batch_seed": batch.seed(), "device": res.device,
         "dtype": res.dtype, "peak_memory_gb": _gb(res.peak_memory_bytes),
-        "trace": rr.trace, "diagnostics": _diagnostics(rr),
+        **({} if fill is None else {"batch_fill": fill}),
+        "trace": rr.trace, "diagnostics": _diagnostics(rr, batch.algorithm),
     } for r, rr in zip(batch.runs, res.runs)]
 
 
@@ -243,28 +276,31 @@ def _execute_safe(batch: Batch, device: str, dtype: str, width_multiple: int):
 
 def run_gpu(out: Path, functions: Sequence[str], dims: Sequence[int], runs: int, max_fes: Optional[int],
             shifted: bool, base_seed: int, device: str, dtype: str, batch_runs: int,
-            width_multiple: int = 1, label: Optional[str] = None, workers: int = 1) -> Path:
-    """VOA-GPU on ``device``. ``workers > 1`` (CPU only) executes batches in that many processes with
+            width_multiple: int = 1, label: Optional[str] = None, workers: int = 1,
+            algorithm: str = "voa") -> Path:
+    """VOA-GPU (or IPOP-CMA-ES-GPU with ``algorithm="ipop"``) on ``device``. ``workers > 1`` (CPU only) executes batches in that many processes with
     one thread each: the way to use a multi-core CPU without a GPU. On a GPU keep ``workers = 1``."""
     dev = resolve_device(device)
     dt = resolve_dtype(dtype, dev)
     if workers > 1 and dev.type != "cpu":
         raise ValueError("--workers > 1 is only for --device cpu")
-    label = label or f"{GPU_NAME}-{dev.type}-{dtype}"
+    name = ALGORITHMS[algorithm][1]
+    label = label or f"{name}-{dev.type}-{dtype}"
     folder = out / label
     folder.mkdir(parents=True, exist_ok=True)
     runs_file = folder / "runs.jsonl"
     done = {r["key"] for r in load_runs(runs_file)}
-    _write_metadata(folder, {"algorithm": GPU_NAME, "environment": environment_info(dev), "label": label,
+    _write_metadata(folder, {"algorithm": name, "environment": environment_info(dev), "label": label,
                              "dtype": dtype, "batch_runs": batch_runs, "width_multiple": width_multiple,
                              "workers": workers})
     pending = []
     for d in dims:
-        br = suggest_batch_runs(VOAConfig(max_population=1000, growth_rate_strong=8, growth_rate_common=8),
-                                d, dt, dev, batch_runs)
+        br = (batch_runs if name != GPU_NAME else
+              suggest_batch_runs(VOAConfig(max_population=1000, growth_rate_strong=8, growth_rate_common=8),
+                                 d, dt, dev, batch_runs))
         if br < batch_runs:
             print(f"  {d}D: batch reduced from {batch_runs} to {br} concurrent runs to fit device memory")
-        pending += [b for b in build_batches(label, functions, [d], runs, br, max_fes, shifted, base_seed)
+        pending += [b for b in build_batches(label, functions, [d], runs, br, max_fes, shifted, base_seed, name)
                     if any(b.key(r) not in done for r in b.runs)]
     n_runs = sum(len(b.runs) for b in pending)
     print(f"[{label}] {len(pending)} batches / {n_runs} runs to execute -> {runs_file}", flush=True)
@@ -274,7 +310,7 @@ def run_gpu(out: Path, functions: Sequence[str], dims: Sequence[int], runs: int,
 
     def results():
         if workers <= 1:
-            warm_up(dev, dt, min(dims))
+            warm_up(dev, dt, min(dims), name)
             queue = list(pending)
             while queue:
                 b = queue.pop(0)
@@ -323,21 +359,22 @@ def run_gpu(out: Path, functions: Sequence[str], dims: Sequence[int], runs: int,
 
 def run_scaling(out: Path, functions: Sequence[str], dims: Sequence[int], batch_sizes: Sequence[int],
                 max_fes: int, devices: Sequence[str], dtypes: Sequence[str], voa_runs: int,
-                base_seed: int, width_multiple: int = 1) -> Path:
+                base_seed: int, width_multiple: int = 1, algorithm: str = "voa") -> Path:
     """Wall-clock time per run vs. dimension and number of concurrent runs. Speed-up = VOA seconds
     per run (NumPy, one run, one process) / VOA-GPU seconds per run (batch time / runs in batch).
-    ``voa_runs = 0`` skips VOA."""
-    folder = out / "scaling"
+    ``voa_runs = 0`` skips VOA. With ``algorithm="ipop"`` the same for IPOP-CMA-ES (reference) and
+    IPOP-CMA-ES-GPU, written to ``scaling-ipop/``."""
+    ref_name, gpu_name = ALGORITHMS[algorithm]
+    folder = out / ("scaling" if algorithm == "voa" else f"scaling-{algorithm}")
     folder.mkdir(parents=True, exist_ok=True)
     jsonl = folder / "scaling.jsonl"
     _write_metadata(folder, {"environment": environment_info(resolve_device(devices[0]))})
     with jsonl.open("a") as fh:
         for f in functions:
             for d in dims:
-                cfg = VOAConfig.for_problem(f, d)
                 voa_s = float("nan")
                 if voa_runs > 0:
-                    algo = VOA(cfg)
+                    algo = _reference_algorithm(ref_name, f, d)
                     times = []
                     for r in range(voa_runs):
                         p = Problem(get_benchmark(f), d, max_fes)
@@ -345,7 +382,7 @@ def run_scaling(out: Path, functions: Sequence[str], dims: Sequence[int], batch_
                         algo.run(p, np.random.default_rng(base_seed + r))
                         times.append(time.perf_counter() - t)
                     voa_s = float(np.mean(times))
-                    print(f"  {f:17s} {d:5d}D VOA (numpy, 1 run)     {voa_s:8.3f} s/run", flush=True)
+                    print(f"  {f:17s} {d:5d}D {ref_name} (numpy, 1 run) {voa_s:8.3f} s/run", flush=True)
                 for dev_name in devices:
                     dev = resolve_device(dev_name)
                     for dtype in dtypes:
@@ -356,13 +393,13 @@ def run_scaling(out: Path, functions: Sequence[str], dims: Sequence[int], batch_
                         except ValueError as exc:
                             print(f"  skip {dev}/{dtype}: {exc}")
                             continue
-                        warm_up(dev, dt, d)
+                        warm_up(dev, dt, d, gpu_name)
                         for R in sorted(batch_sizes):
                             # Measured, not estimated: try the batch; the first R that runs out of
                             # memory ends this (function, dim, device, dtype) series.
                             try:
-                                res = VOAGPU(cfg, dev, dt, width_multiple).run(
-                                    BatchProblem(get_benchmark(f), d, max_fes, R), base_seed)
+                                algo_b = _batched_algorithm(gpu_name, f, d, dev, dt, width_multiple)
+                                res = algo_b.run(BatchProblem(get_benchmark(f), d, max_fes, R), base_seed)
                             except torch.cuda.OutOfMemoryError:
                                 _free_device_memory(dev)
                                 print(f"  skip {dev}/{dtype} R>={R} at {d}D: out of device memory", flush=True)
@@ -372,14 +409,15 @@ def run_scaling(out: Path, functions: Sequence[str], dims: Sequence[int], batch_
                                 fh.flush()
                                 break
                             per_run = res.seconds / R
-                            row = {"function": f, "dim": d, "max_fes": max_fes, "device": str(dev),
+                            row = {"algorithm": gpu_name, "function": f, "dim": d, "max_fes": max_fes, "device": str(dev),
                                    "device_name": environment_info(dev).get("cuda_device", str(dev)),
                                    "dtype": dtype, "width_multiple": width_multiple, "concurrent_runs": R,
                                    "batch_seconds": res.seconds,
                                    "seconds_per_run": per_run, "fes_per_second": R * max_fes / res.seconds,
                                    "voa_seconds_per_run": voa_s, "speedup": voa_s / per_run,
                                    "median_error": float(np.median(res.best_errors)),
-                                   "peak_memory_gb": _gb(res.peak_memory_bytes)}
+                                   "peak_memory_gb": _gb(res.peak_memory_bytes),
+                                   **({"batch_fill": algo_b.last_fill} if hasattr(algo_b, "last_fill") else {})}
                             fh.write(json.dumps(row) + "\n")
                             fh.flush()
                             mem = f", peak {row['peak_memory_gb']:.2f} GB" if row["peak_memory_gb"] else ""

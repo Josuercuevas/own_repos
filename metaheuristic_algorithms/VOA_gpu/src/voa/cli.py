@@ -5,6 +5,7 @@
     voa-gpu gpu      --out results/paper          # VOA-GPU on the GPU (or --device cpu)
     voa-gpu scaling  --out results/paper          # time vs. dimension and concurrent runs
     voa-gpu report   --out results/paper          # REPORT.md + summary.csv
+    (add --algorithm ipop to voa / gpu / scaling for IPOP-CMA-ES and IPOP-CMA-ES-GPU)
     voa-gpu figures  --out results/paper          # figures/*.pdf, *.png
 
 ``voa`` and ``gpu`` follow the dissertation's protocol (16 functions, 30/100/1000D, 1e6/2e6/5e6 FEs,
@@ -102,20 +103,21 @@ def cmd_doctor(args: argparse.Namespace) -> int:
 
 def cmd_voa(args: argparse.Namespace) -> int:
     run_voa(Path(args.out), args.functions, args.dims, args.runs, args.max_fes, args.shifted, args.seed,
-            args.workers)
+            args.workers, args.algorithm)
     return 0
 
 
 def cmd_gpu(args: argparse.Namespace) -> int:
     for dtype in args.dtypes:
         run_gpu(Path(args.out), args.functions, args.dims, args.runs, args.max_fes, args.shifted, args.seed,
-                args.device, dtype, args.batch_runs, args.width_multiple, args.label, args.workers)
+                args.device, dtype, args.batch_runs, args.width_multiple, args.label, args.workers,
+                args.algorithm)
     return 0
 
 
 def cmd_scaling(args: argparse.Namespace) -> int:
     run_scaling(Path(args.out), args.functions, args.dims, args.batch_sizes, args.max_fes, args.devices,
-                args.dtypes, args.voa_runs, args.seed, args.width_multiple)
+                args.dtypes, args.voa_runs, args.seed, args.width_multiple, args.algorithm)
     return 0
 
 
@@ -142,6 +144,12 @@ def _protocol(p: argparse.ArgumentParser) -> None:
     p.add_argument("--max-fes", type=int, default=None, help="override the dissertation's budget")
     p.add_argument("--shifted", action="store_true", help="randomly location-shifted instances f(x - o)")
     p.add_argument("--seed", type=int, default=DEFAULT_SEED)
+    _algorithm(p)
+
+
+def _algorithm(p: argparse.ArgumentParser) -> None:
+    p.add_argument("--algorithm", choices=["voa", "ipop"], default="voa",
+                   help="voa: VOA / VOA-GPU (default); ipop: IPOP-CMA-ES / IPOP-CMA-ES-GPU")
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -178,6 +186,7 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--voa-runs", type=int, default=3, help="VOA runs timed per (function, dim); 0 skips VOA")
     s.add_argument("--seed", type=int, default=DEFAULT_SEED)
     s.add_argument("--width-multiple", type=int, default=1)
+    _algorithm(s)
     s.set_defaults(func=cmd_scaling)
 
     for name, func, text in (("report", cmd_report, "REPORT.md + summary.csv"),

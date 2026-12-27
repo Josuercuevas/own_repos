@@ -26,9 +26,15 @@ import numpy as np
 from scipy import stats
 
 from .config import DISSERTATION_VOA, MAX_FES
-from .experiments import VOA_NAME, load_runs
+from .experiments import IPOP_GPU_NAME, IPOP_NAME, VOA_NAME, load_runs
 
 BASELINE = VOA_NAME  # the baseline result set
+
+
+def reference_of(algo: str) -> str:
+    """The result set a set is compared with: a batched IPOP-CMA-ES set with IPOP-CMA-ES (its
+    reference implementation); every other set, IPOP-CMA-ES included, with VOA."""
+    return IPOP_NAME if algo.startswith(IPOP_GPU_NAME) else BASELINE
 ALPHA = 0.05
 SOLVED = 1e-8
 
@@ -103,16 +109,14 @@ def compare(summary) -> List[Dict]:
     """One row per (result set, group, function) with tests; Holm within each result set."""
     rows: List[Dict] = []
     for (dim, shifted, max_fes, fn), g in summary.items():
-        ref = g.get(BASELINE)
-        if ref is None:
-            continue
         for algo, s in g.items():
-            if algo == BASELINE:
+            ref = g.get(reference_of(algo))
+            if algo == BASELINE or ref is None:
                 continue
             x, y = floored(s["errors"]), floored(ref["errors"])
             A = a12(x, y)
             rows.append({
-                "algorithm": algo, "dim": dim, "shifted": shifted, "max_fes": max_fes, "function": fn,
+                "algorithm": algo, "reference": reference_of(algo), "dim": dim, "shifted": shifted, "max_fes": max_fes, "function": fn,
                 "n": s["n"], "mean": s["mean"], "sd": s["sd"], "median": s["median"], "min": s["min"],
                 "max": s["max"], "solved_rate": s["solved_rate"], "iterations": s["iterations"],
                 "seconds_per_run": s["seconds"],
