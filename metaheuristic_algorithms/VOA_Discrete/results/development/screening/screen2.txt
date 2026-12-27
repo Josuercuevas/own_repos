@@ -1,0 +1,28 @@
+== tsp
+  kroB150      noint=0.002 basin=0.002 basin-ks2x=0.001 noint-ksILS=0.001
+  kroB200      noint=0.000 basin=0.000 basin-ks2x=0.000 noint-ksILS=0.000
+  pr264        noint=0.000 basin=0.000 basin-ks2x=0.000 noint-ksILS=0.000
+  rd400        noint=0.105 basin=0.111 basin-ks2x=0.096 noint-ksILS=0.138
+  avg rank: noint=2.62 basin=2.88 basin-ks2x=1.88 noint-ksILS=2.62
+== cvrp
+  X-n167-k10   noint=1.291 basin=1.421 basin-ks2x=1.316 noint-ksILS=1.523
+  X-n237-k14   noint=1.144 basin=1.325 basin-ks2x=1.105 noint-ksILS=1.008
+  X-n308-k13   noint=2.176 basin=2.156 basin-ks2x=1.968 noint-ksILS=2.224
+  avg rank: noint=2.33 basin=3.00 basin-ks2x=1.67 noint-ksILS=3.00
+== qap
+  nug28        noint=0.031 basin=0.070 basin-ks2x=0.062 noint-ksILS=0.031
+  tai40a       noint=1.723 basin=1.453 basin-ks2x=1.458 noint-ksILS=1.347
+  sko49        noint=0.109 basin=0.096 basin-ks2x=0.059 noint-ksILS=0.076
+  ste36b       noint=0.000 basin=0.000 basin-ks2x=0.000 noint-ksILS=0.000
+  avg rank: noint=3.00 basin=2.88 basin-ks2x=2.38 noint-ksILS=1.75
+== gap
+  c520-1       noint=0.000 basin=0.000 basin-ks2x=0.000 noint-ksILS=0.000
+  b10200       noint=0.195 basin=0.159 basin-ks2x=0.170 noint-ksILS=0.195
+  d10200       noint=1.143 basin=1.224 basin-ks2x=1.159 noint-ksILS=1.143
+  e10200       noint=0.645 basin=0.690 basin-ks2x=0.648 noint-ksILS=0.645
+  avg rank: noint=2.25 basin=2.88 basin-ks2x=2.62 noint-ksILS=2.25
+== top
+  p4.3.k       noint=0.522 basin=0.185 basin-ks2x=0.435 noint-ksILS=0.229
+  p5.3.r       noint=0.000 basin=0.000 basin-ks2x=0.000 noint-ksILS=0.000
+  p7.2.p       noint=0.968 basin=1.088 basin-ks2x=0.838 noint-ksILS=1.357
+  avg rank: noint=2.83 basin=2.17 basin-ks2x=2.17 noint-ksILS=2.83

@@ -1,0 +1,50 @@
+% Figure: the antivirus rule (Eq. 3-1) as computed by antivirus_keep in voa/gpu.py.
+% One sorted pool of m = 12 viruses, s = 3 strong; 4 common viruses are worse than the mean.
+\documentclass[border=4pt]{standalone}
+\input{style}
+\newcommand{\vcell}[4]{% index, row name, row depth, type (S strong / B better / W worse)
+  \ifx S#4\node[cell, fill=cBlue, text=white] (c#2-#1) at (#1*0.62, -#3) {#1};\fi
+  \ifx B#4\node[cell, fill=cBlueLight] (c#2-#1) at (#1*0.62, -#3) {#1};\fi
+  \ifx W#4\node[cell, fill=cBlueLight!45!cFill] (c#2-#1) at (#1*0.62, -#3) {#1};\fi}
+\newcommand{\killmark}[2]{\draw[cOrange, line width=1.3pt] ($(c#2-#1)+(-2mm,-2mm)$) -- ++(4mm,4mm)
+                                                     ($(c#2-#1)+(-2mm,2mm)$) -- ++(4mm,-4mm);}
+\newcommand{\poolrow}[2]{% row name, row depth
+  \foreach \k in {0,1,2} {\vcell{\k}{#1}{#2}{S}}
+  \foreach \k in {3,...,7} {\vcell{\k}{#1}{#2}{B}}
+  \foreach \k in {8,...,11} {\vcell{\k}{#1}{#2}{W}}}
+\begin{document}
+\begin{tikzpicture}
+  % header: the classes
+  \poolrow{top}{0}
+  \draw[decorate, decoration={brace, amplitude=4pt}, draw=cInk2] (-0.25, 0.35) -- (2*0.62+0.25, 0.35)
+    node[midway, above=4pt, lab, align=center] {strong ($s$)\\never killed};
+  \draw[decorate, decoration={brace, amplitude=4pt}, draw=cInk2] (3*0.62-0.25, 0.35) -- (7*0.62+0.25, 0.35)
+    node[midway, above=4pt, lab, align=center] {common, better\\than the pool mean};
+  \draw[decorate, decoration={brace, amplitude=4pt}, draw=cInk2] (8*0.62-0.25, 0.35) -- (11*0.62+0.25, 0.35)
+    node[midway, above=4pt, lab, align=center] {common, worse\\than the pool mean};
+  \draw[dashed, draw=cInk2] (7.5*0.62, 0.3) -- (7.5*0.62, -3.85);
+  \node[lab, anchor=east] at (-0.45, 0) {sorted pool};
+  \node[lab, anchor=west] at (11*0.62+0.45, 0) {$m = 12$};
+
+  % case a <= #worse
+  \poolrow{few}{1.3}
+  \killmark{9}{few}\killmark{10}{few}\killmark{11}{few}
+  \node[lab, anchor=east, align=right] at (-0.45, -1.3) {$a = 3 \le 4$:};
+  \node[note, anchor=west] at (11*0.62+0.45, -1.3) {the $a$ worst die};
+
+  % case a > #worse
+  \poolrow{many}{2.9}
+  \foreach \k/\u in {3/.71, 4/.12, 5/.55, 6/.08, 7/.93}
+    \node[font=\scriptsize, text=cInk2] at (\k*0.62, -2.9-0.5) {\u};
+  \killmark{8}{many}\killmark{9}{many}\killmark{10}{many}\killmark{11}{many}\killmark{4}{many}\killmark{6}{many}
+  \node[lab, anchor=east, align=right] at (-0.45, -2.9) {$a = 6 > 4$:};
+  \node[note, anchor=west, text width=55mm] at (11*0.62+0.45, -2.9)
+    {all 4 worse die, and the $a-4=2$\\better ones with the smallest keys};
+  \node[note, anchor=east] at (-0.45, -3.4) {keys $u \sim U(0,1)$:};
+
+  \node[note, anchor=north west, text width=138mm] at (-2.2, -4.05)
+    {$a_r \sim U\{0,\dots,m_r - s_r\}$ per run. Choosing $k$ items uniformly without replacement
+     is the same as taking the $k$ smallest of i.i.d.\ $U(0,1)$ keys, so every run's choice is one
+     masked \texttt{argsort} of a $(R, m)$ key tensor: no loops, no rejection sampling.};
+\end{tikzpicture}
+\end{document}

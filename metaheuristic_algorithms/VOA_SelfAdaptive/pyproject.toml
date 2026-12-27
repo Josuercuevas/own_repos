@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "savoa"
+version = "0.1.0"
+description = "Self-adaptive Virus Optimization Algorithm (SaVOA) and the original VOA, with the benchmark suite and experiment harness of the Cuevas PhD dissertation (Chapter 5)."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "GPL-3.0-or-later" }
+authors = [{ name = "Josue R. Cuevas" }]
+dependencies = ["numpy>=1.21", "scipy>=1.7"]
+
+[project.optional-dependencies]
+dev = ["pytest>=7"]
+
+[project.scripts]
+savoa-experiment = "savoa.experiments:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+markers = ["slow: longer statistical checks (deselect with -m 'not slow')"]

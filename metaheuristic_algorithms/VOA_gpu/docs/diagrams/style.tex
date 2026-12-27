@@ -1,0 +1,40 @@
+% Shared TikZ style of the VOA / VOA-GPU diagrams (included by every diagram file).
+\usepackage{tikz}
+\usepackage{amsmath,amssymb}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,calc,backgrounds,
+                decorations.pathreplacing,patterns,matrix}
+
+% Colours: the same categorical slots as the result figures (blue = VOA / device work,
+% orange = host / VOA-GPU specifics), plus neutral greys.
+\definecolor{cBlue}{HTML}{257DE0}
+\definecolor{cBlueLight}{HTML}{CFE3F9}
+\definecolor{cBlueDark}{HTML}{0E3D7E}
+\definecolor{cOrange}{HTML}{F47230}
+\definecolor{cOrangeLight}{HTML}{FDE1D2}
+\definecolor{cGreen}{HTML}{00B894}
+\definecolor{cGreenLight}{HTML}{CCF1EA}
+\definecolor{cInk}{HTML}{1F2328}
+\definecolor{cInk2}{HTML}{57606A}
+\definecolor{cRule}{HTML}{AFB8C1}
+\definecolor{cFill}{HTML}{F3F5F7}
+
+\tikzset{
+  every node/.style={font=\small, text=cInk},
+  >={Stealth[length=2.2mm]},
+  arrow/.style={->, draw=cInk2, line width=0.7pt},
+  step/.style={rectangle, rounded corners=2pt, draw=cBlue, fill=cBlueLight, line width=0.7pt,
+               align=center, minimum height=8mm, inner sep=4pt, text width=#1},
+  step/.default=74mm,
+  host/.style={rectangle, rounded corners=2pt, draw=cOrange, fill=cOrangeLight, line width=0.7pt,
+               align=center, minimum height=8mm, inner sep=4pt, text width=#1},
+  host/.default=40mm,
+  term/.style={rectangle, rounded corners=4mm, draw=cInk2, fill=cFill, line width=0.7pt,
+               align=center, minimum height=8mm, inner sep=4pt, text width=#1},
+  term/.default=40mm,
+  test/.style={diamond, aspect=2.6, draw=cInk2, fill=white, line width=0.7pt, align=center,
+               inner sep=1pt, font=\small},
+  note/.style={font=\footnotesize, text=cInk2, align=left},
+  lab/.style={font=\footnotesize, text=cInk2},
+  cell/.style={rectangle, draw=white, line width=0.6pt, minimum width=5mm, minimum height=5mm,
+               inner sep=0pt, font=\scriptsize},
+}

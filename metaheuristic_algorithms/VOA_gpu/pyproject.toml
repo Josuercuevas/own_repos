@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "voa-gpu"
+version = "0.2.0"
+description = "VOA and VOA-GPU: the continuous Virus Optimization Algorithm on the CPU and, batched, on a GPU (CUDA), with the experiments that compare them."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "GPL-3.0-or-later" }
+authors = [{ name = "Josue R. Cuevas" }]
+# torch: scripts/setup_env.sh installs the wheel that matches the machine (CUDA or CPU).
+dependencies = ["torch>=2.1", "numpy>=1.21", "scipy>=1.7"]
+
+[project.optional-dependencies]
+plots = ["matplotlib>=3.5"]
+dev = ["pytest>=7", "matplotlib>=3.5"]
+
+[project.scripts]
+voa-gpu = "voa.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+markers = [
+  "cuda: needs an NVIDIA GPU (skipped otherwise)",
+  "mps: needs an Apple GPU (skipped otherwise)",
+  "slow: statistical comparison of VOA-GPU with VOA (deselect with -m 'not slow')",
+]
+filterwarnings = [
+    "ignore:overflow encountered:RuntimeWarning",
+    "ignore::DeprecationWarning:matplotlib.*",  # pyparsing deprecations inside matplotlib
+    "ignore::DeprecationWarning:pyparsing.*",
+]

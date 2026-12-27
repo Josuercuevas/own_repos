@@ -1,0 +1,42 @@
+% Figure: one run of VOA (voa/cpu.py, VOA.run), steps 1-7 of DESIGN.md Sec. 1.
+\documentclass[border=4pt]{standalone}
+\input{style}
+\begin{document}
+\begin{tikzpicture}[node distance=4.2mm]
+  \node[term] (start) {Start};
+  \node[step, below=of start] (init) {\textbf{Initialise}: $n_{\text{init}}$ viruses $\sim U(\ell, u)^n$;\\
+        evaluate; sort best-first; intensity $\iota \leftarrow 1$};
+  \node[test, below=of init] (budget) {FEs left?};
+  \node[term, right=12mm of budget] (stop) {Return best\\evaluated point};
+
+  \node[step, below=6mm of budget] (classify) {\textbf{1 Classify}: the first $s=\min(n_s, P)$ viruses\\are \emph{strong}, the other $P-s$ \emph{common}};
+  \node[step, below=of classify] (replicate) {\textbf{2 Replicate}: strong $\times g_s$: $\;v \pm U(0,1)\,v/\iota$ \\
+        common $\times g_c$: $\;v \pm U(0,1)\,v$ \\ \footnotesize sign and $U$ per coordinate; cut to the budget};
+  \node[step, below=of replicate] (repair) {\textbf{3 Repair}: redraw every coordinate outside\\the domain, $x_j \sim U(\ell_j, u_j)$};
+  \node[step, below=of repair] (eval) {\textbf{4 Evaluate} children; pool with parents;\\stable sort best-first ($m$ viruses)};
+  \node[test, below=of eval] (improved) {\textbf{5 Exploitation}:\\pool mean improved?};
+  \node[step, text width=24mm, right=10mm of improved] (intens) {$\iota \leftarrow \iota + 1$};
+  \node[step, below=6mm of improved] (antivirus) {\textbf{6 Antivirus}: kill \mbox{$a \sim U\{0,\dots,m-s\}$} common viruses,\\
+        worse-than-mean ones first (worst first),\\then randomly chosen better-than-mean ones};
+  \node[test, below=of antivirus] (cap) {$P > P_{\max}$?};
+  \node[step, text width=30mm, right=10mm of cap] (reset) {\textbf{7 Cap}: keep the\\best $n_{\text{init}}$};
+
+  \draw[arrow] (start) -- (init);
+  \draw[arrow] (init) -- (budget);
+  \draw[arrow] (budget) -- node[lab, above] {no} (stop);
+  \draw[arrow] (budget) -- node[lab, right] {yes} (classify);
+  \draw[arrow] (classify) -- (replicate);
+  \draw[arrow] (replicate) -- (repair);
+  \draw[arrow] (repair) -- (eval);
+  \draw[arrow] (eval) -- (improved);
+  \draw[arrow] (improved) -- node[lab, above] {no} (intens);
+  \draw[arrow] (intens) |- (antivirus);
+  \draw[arrow] (improved) -- node[lab, right] {yes} (antivirus);
+  \draw[arrow] (antivirus) -- (cap);
+  \draw[arrow] (cap) -- node[lab, above] {yes} (reset);
+  \coordinate (loop) at ($(classify.west)+(-14mm,0)$);
+  \draw[arrow] (cap.west) -- node[lab, above] {no} (cap.west -| loop) |- (budget.west);
+  \draw[draw=cInk2, line width=0.7pt] (reset.south) -- ++(0,-5mm) -| (loop |- cap.west);
+  \node[note, rotate=90, anchor=south] at ($(loop)+(0,-30mm)$) {next replication};
+\end{tikzpicture}
+\end{document}

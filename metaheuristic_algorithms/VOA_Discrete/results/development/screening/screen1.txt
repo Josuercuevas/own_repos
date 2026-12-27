@@ -1,0 +1,28 @@
+== tsp
+  kroB150      v1-fixed-voa=0.002 fixed-worse=0.002 adapt-voa=0.002 adapt-worse=0.002 adapt-noav=0.001 ils=0.001 ma=0.003
+  kroB200      v1-fixed-voa=0.000 fixed-worse=0.000 adapt-voa=0.000 adapt-worse=0.000 adapt-noav=0.000 ils=0.000 ma=0.000
+  pr264        v1-fixed-voa=0.000 fixed-worse=0.000 adapt-voa=0.000 adapt-worse=0.000 adapt-noav=0.000 ils=0.000 ma=0.000
+  rd400        v1-fixed-voa=0.097 fixed-worse=0.164 adapt-voa=0.237 adapt-worse=0.139 adapt-noav=0.073 ils=0.027 ma=0.060
+  avg rank: v1-fixed-voa=4.00 fixed-worse=4.50 adapt-voa=5.25 adapt-worse=4.25 adapt-noav=3.12 ils=2.62 ma=4.25
+== cvrp
+  X-n167-k10   v1-fixed-voa=1.306 fixed-worse=1.412 adapt-voa=1.406 adapt-worse=1.233 adapt-noav=1.425 ils=1.007 ma=1.327
+  X-n237-k14   v1-fixed-voa=1.200 fixed-worse=1.012 adapt-voa=0.995 adapt-worse=1.033 adapt-noav=0.904 ils=1.100 ma=1.088
+  X-n308-k13   v1-fixed-voa=1.938 fixed-worse=1.995 adapt-voa=1.986 adapt-worse=1.878 adapt-noav=2.070 ils=1.821 ma=1.867
+  avg rank: v1-fixed-voa=4.67 fixed-worse=5.00 adapt-voa=4.00 adapt-worse=3.00 adapt-noav=5.00 ils=2.67 ma=3.67
+== qap
+  nug28        v1-fixed-voa=0.027 fixed-worse=0.031 adapt-voa=0.039 adapt-worse=0.147 adapt-noav=0.128 ils=0.000 ma=0.000
+  tai40a       v1-fixed-voa=1.450 fixed-worse=1.460 adapt-voa=1.816 adapt-worse=1.614 adapt-noav=1.428 ils=1.358 ma=1.236
+  sko49        v1-fixed-voa=0.156 fixed-worse=0.071 adapt-voa=0.117 adapt-worse=0.110 adapt-noav=0.085 ils=0.054 ma=0.096
+  ste36b       v1-fixed-voa=0.000 fixed-worse=0.000 adapt-voa=0.000 adapt-worse=0.000 adapt-noav=0.000 ils=0.000 ma=0.000
+  avg rank: v1-fixed-voa=4.50 fixed-worse=3.75 adapt-voa=5.50 adapt-worse=5.50 adapt-noav=4.00 ils=2.12 ma=2.62
+== gap
+  c520-1       v1-fixed-voa=0.000 fixed-worse=0.000 adapt-voa=0.000 adapt-worse=0.000 adapt-noav=0.000 ils=0.000 ma=0.000
+  b10200       v1-fixed-voa=0.294 fixed-worse=0.276 adapt-voa=0.269 adapt-worse=0.290 adapt-noav=0.258 ils=0.265 ma=0.138
+  d10200       v1-fixed-voa=1.380 fixed-worse=1.383 adapt-voa=1.408 adapt-worse=1.322 adapt-noav=1.422 ils=1.059 ma=0.706
+  e10200       v1-fixed-voa=0.926 fixed-worse=1.071 adapt-voa=0.934 adapt-worse=0.943 adapt-noav=0.946 ils=0.507 ma=0.382
+  avg rank: v1-fixed-voa=4.50 fixed-worse=5.25 adapt-voa=4.50 adapt-worse=4.50 adapt-noav=4.75 ils=2.75 ma=1.75
+== top
+  p4.3.k       v1-fixed-voa=0.413 fixed-worse=0.131 adapt-voa=0.185 adapt-worse=0.348 adapt-noav=0.229 ils=0.033 ma=0.805
+  p5.3.r       v1-fixed-voa=0.000 fixed-worse=0.000 adapt-voa=0.000 adapt-worse=0.000 adapt-noav=0.000 ils=0.000 ma=0.000
+  p7.2.p       v1-fixed-voa=0.409 fixed-worse=0.579 adapt-voa=0.998 adapt-worse=1.168 adapt-noav=0.948 ils=0.060 ma=0.659
+  avg rank: v1-fixed-voa=4.00 fixed-worse=3.00 adapt-voa=4.33 adapt-worse=5.33 adapt-noav=4.33 ils=2.00 ma=5.00

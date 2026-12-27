@@ -1,0 +1,43 @@
+% Figure: one replication of VOA-GPU (voa/gpu.py, _Batch._replicate_and_select) for all R runs.
+% Blue: tensor operations on the device; orange: the single device->host transfer and host work.
+\documentclass[border=4pt]{standalone}
+\input{style}
+\begin{document}
+\begin{tikzpicture}[node distance=3.2mm]
+  \tikzset{op/.style={step=92mm, align=left}}
+  \node[op] (idx) {\textbf{1 Parent map}: \texttt{child\_parent\_index}$(P, n_s, g_s, g_c, c)$\\
+        \footnotesize $\to$ parent, strong, valid: $(R, C)$, pure integer arithmetic};
+  \node[op, below=of idx] (rep) {\textbf{2 Replicate}: $\text{kids} = X[\text{parent}] \odot \bigl(1 + \sigma\,(1 - 2U)\bigr)$\\
+        \footnotesize $U \sim U(0,1)^{R\times C\times n}$; \ $\sigma = 1/\iota_r$ for strong parents, $1$ for common ones};
+  \node[op, below=of rep] (repair) {\textbf{3 Repair}: \texttt{where}(kids $\notin [\ell, u]$, $U(\ell,u)$, kids)};
+  \node[op, below=of repair] (eval) {\textbf{4 Evaluate} only valid children: flat index $\to$ (run, slot)\\
+        by \texttt{searchsorted} over $\operatorname{cumsum}(c)$; $f$ on $(N, n)$ in chunks};
+  \node[op, below=of eval] (rank) {\textbf{5 Pool and rank}: \texttt{cat}$(F, F_{\text{kids}})$, row-wise stable \texttt{argsort}};
+  \node[op, below=of rank] (expl) {\textbf{6 Exploitation}: $\iota_r \mathrel{+}= [\,\bar F^{\text{pool}}_r \ge \bar F^{\text{prev}}_r\,]$};
+  \node[op, below=of expl] (av) {\textbf{7 Antivirus and cap}: \mbox{$a_r = \lfloor U\,(m_r - s_r + 1)\rfloor$}\\
+        \footnotesize survivors: \texttt{antivirus\_keep}; \ population cap: \mbox{$P_r' > P_{\max} \Rightarrow P_r' = n_{\text{init}}$};\\
+        \footnotesize next plan: \mbox{$c'_r = \min(\text{offspring}(P'_r),\ \text{FEs left}_r)$}};
+  \node[host, text width=92mm, below=5mm of av, align=left] (sync) {\textbf{Synchronise} (the only device$\to$host copy):\\
+        $C' = \max_r c'_r$, \ $N' = \sum_r c'_r$, \ $W' = \max_r P'_r$, \ NaN/$-\infty$ flag\\
+        \footnotesize host: sizes the next tensors; raises \texttt{FloatingPointError} on the flag};
+  \node[op, below=5mm of sync] (gather) {\textbf{8 Compact}: (rank order) $\circ$ (survivor compaction), one gather\\
+        \footnotesize $\to X'$: $(R, W', n)$ and $F'$: $(R, W')$, sorted best-first, NaN-padded};
+
+  \foreach \a/\b in {idx/rep, rep/repair, repair/eval, eval/rank, rank/expl, expl/av, av/sync, sync/gather}
+    \draw[arrow] (\a) -- (\b);
+  \draw[arrow] (gather.west) -- ++(-7mm,0) |- node[pos=0.25, lab, rotate=90, above] {next replication (all $R$ runs)} (idx.west);
+
+  % legend
+  \node[anchor=south west, inner sep=0pt] (lg) at ($(idx.north west)+(0,4mm)$) {};
+  \node[step=4mm, minimum height=4mm, anchor=west] (lb) at (lg) {};
+  \node[lab, anchor=west] at (lb.east) {tensor operation on the device, all $R$ runs at once};
+  \node[host=4mm, minimum height=4mm, anchor=west] (lo) at ($(lg)+(82mm,0)$) {};
+  \node[lab, anchor=west] at (lo.east) {host};
+  \node[note, anchor=west, text width=40mm] at ($(sync.east)+(4mm,0)$)
+    {one transfer of\\4 scalars per\\replication};
+  \node[note, anchor=west, text width=40mm] at ($(eval.east)+(4mm,0)$)
+    {padding never\\evaluated};
+  \node[note, anchor=west, text width=40mm] at ($(gather.east)+(4mm,0)$)
+    {the $(R, W{+}C, n)$ pool\\is read once};
+\end{tikzpicture}
+\end{document}
