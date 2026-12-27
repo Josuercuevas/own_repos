@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Progress bars and time left for the runs of a study folder.
 
-    python scripts/status.py results/mac_m5pro              # once
-    python scripts/status.py results/mac_m5pro --watch 60   # refresh every 60 s (Ctrl-C to stop)
+    python scripts/status.py results/study              # once
+    python scripts/status.py results/study --watch 60   # refresh every 60 s (Ctrl-C to stop)
 
 For every result set (VOA, VOA-GPU-...) and protocol part (30D, 100D, 1000D, 30D shifted) it counts
 the finished runs in runs.jsonl. The time left is an estimate: each missing run costs the mean
@@ -115,7 +115,7 @@ def report(out: Path, workers: int) -> str:
 
 def main() -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    p.add_argument("out", type=Path, help="study folder, e.g. results/mac_m5pro")
+    p.add_argument("out", type=Path, help="study folder, e.g. results/study")
     p.add_argument("--workers", type=int, default=7, help="parallel processes per job")
     p.add_argument("--watch", type=int, default=0, metavar="SECONDS", help="refresh every SECONDS")
     args = p.parse_args()

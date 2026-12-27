@@ -25,7 +25,7 @@ source .venv/bin/activate
 pytest                                    # fast tests, the CUDA ones included (~1 min)
 pytest -m slow                            # VOA-GPU vs VOA distributions, CPU and GPU (~10 min)
 QUICK=1 scripts/run_paper_experiments.sh  # whole pipeline, 3 runs x 20,000 FEs (minutes)
-scripts/run_paper_experiments.sh          # the full study -> results/paper/REPORT.md + figures/
+scripts/run_paper_experiments.sh          # the full study -> results/study/REPORT.md + figures/
 ```
 
 * `voa-gpu doctor` must end with `RESULT: OK`. It compares every benchmark on the device with
@@ -37,37 +37,35 @@ scripts/run_paper_experiments.sh          # the full study -> results/paper/REPO
   environment variables (`OUT`, `DIMS`, `WORKERS`, `DEVICE`, `BATCH_RUNS`, `SEED`); see the script header.
 * The `voa` stage is the expensive one. It runs on CPU cores and needs about 19 core-hours per
   function at 1000D. To save GPU-machine time, you can run it on any multi-core machine and copy
-  `results/paper/VOA/` next to the GPU results. The seeds don't depend on the machine.
+  `results/study/VOA/` next to the GPU results. The seeds don't depend on the machine.
 
-### On a cloud GPU VM (no VOA rerun)
+### On a GPU VM (CPU reference runs made elsewhere)
 
-`scripts/run_gpu_vm.sh` runs the tests, the GPU study, the speed study, the report and the figures
-in one go. It copies the VOA runs from `results/mac_m5pro/VOA`, so the VM does not repeat the
-52 core-hours of VOA. Start it with `nohup` so it keeps running after you disconnect:
+The study lives in one folder, `results/study`. The CPU reference runs, `VOA/` and `IPOP-CMA-ES/`
+(one run per core, about 55 core-hours in all), are made on a multi-core workstation:
 
 ```bash
-OUT=results/gcp_a100 nohup scripts/run_gpu_vm.sh > a100.log 2>&1 &
-tail -f a100.log      # ends with "=== ALL DONE"
+voa-gpu voa --out results/study --dims 30,100,1000 && voa-gpu voa --out results/study --dims 30 --shifted
+voa-gpu voa --algorithm ipop --out results/study --dims 30,100 && voa-gpu voa --algorithm ipop --out results/study --dims 30 --shifted
 ```
 
-The second algorithm of the study, IPOP-CMA-ES (reference `voa.ipop`, batched `voa.ipop_gpu`), has
-its own script, which also copies the CPU reference runs from `results/mac_m5pro`:
+Copy the folder to the GPU machine; `scripts/run_a100.sh` then adds every GPU result set, both speed
+studies, the report and the figures, without repeating the CPU runs:
 
 ```bash
-OUT=results/gcp_a100 nohup scripts/run_ipop_vm.sh > ipop.log 2>&1 &
-tail -f ipop.log      # ends with "=== ALL DONE"
+scripts/run_a100.sh 2>&1 | tee a100.log      # ends with "=== ALL DONE"
 ```
 
 ## Command line
 
 ```bash
 voa-gpu doctor                                                      # check the machine
-voa-gpu gpu  --out results/paper --dims 30 --dtypes float64,float32 # VOA-GPU (CUDA if present)
-voa-gpu voa  --out results/paper --dims 30 --workers 15             # VOA, one run per process
-voa-gpu gpu  --out results/paper --dims 30 --device cpu --workers 7 --batch-runs 6  # VOA-GPU without a GPU
-voa-gpu scaling --out results/paper                                 # time vs. dimension and batch size
-voa-gpu report  --out results/paper                                 # REPORT.md + summary.csv
-voa-gpu figures --out results/paper                                 # figures/*.pdf|png
+voa-gpu gpu  --out results/study --dims 30 --dtypes float64,float32 # VOA-GPU (CUDA if present)
+voa-gpu voa  --out results/study --dims 30 --workers 15             # VOA, one run per process
+voa-gpu gpu  --out results/study --dims 30 --device cpu --workers 7 --batch-runs 6  # VOA-GPU without a GPU
+voa-gpu scaling --out results/study                                 # time vs. dimension and batch size
+voa-gpu report  --out results/study                                 # REPORT.md + summary.csv
+voa-gpu figures --out results/study                                 # figures/*.pdf|png
 ```
 
 Add `--algorithm ipop` to `voa`, `gpu` and `scaling` for IPOP-CMA-ES (NumPy, result set `IPOP-CMA-ES`)
@@ -77,7 +75,7 @@ Common options: `--functions sphere,rastrigin`, `--runs`, `--max-fes` (overrides
 dissertation's budget), `--shifted` (randomly shifted instances, the same for both algorithms),
 `--device cuda:1|cpu|mps`, and `--batch-runs` (concurrent runs, reduced automatically to fit GPU memory).
 
-`results/paper/` holds one folder per result set: `VOA/`, `VOA-GPU-cuda-float64/`,
+`results/study/` holds one folder per result set: `VOA/`, `VOA-GPU-cuda-float64/`,
 `VOA-GPU-cuda-float32/` and `VOA-GPU-cpu-float64/`. Each has `runs.jsonl` (one record per run:
 error, FEs, seconds, convergence trace, population history) and `metadata.json` (hardware and
 software). The folder also gets `scaling/`, `REPORT.md`, `summary.csv` and `figures/`.

@@ -23,7 +23,8 @@
 # Environment: OUT (results/paper), DIMS (30,100,1000), SHIFTED_DIMS (30), CPU_DIMS (30,100),
 #              WORKERS (CPU count - 1), DEVICE (cuda), BATCH_RUNS (30), SEED (20261221),
 #              SCALING_DEVICES ($DEVICE; e.g. cuda,cpu adds the batched code on the CPU),
-#              IPOP_DIMS (30), IPOP_REFERENCE (1; 0 skips the NumPy IPOP-CMA-ES runs of the ipop stage).
+#              IPOP_DIMS (30), IPOP_REFERENCE / VOA_REFERENCE (1; 0 skips the NumPy reference runs
+#              of the ipop / shifted stages, e.g. on a GPU VM that gets them from the CPU study).
 #
 # Cost of the voa stage (one CPU core per run): about 0.13 / 0.72 / 19 core-hours per function at
 # 30 / 100 / 1000D for 30 runs. With WORKERS=31 the full 1000D set takes about 10 hours.
@@ -33,7 +34,7 @@ cd "$HERE"
 # shellcheck disable=SC1091
 [ -f .venv/bin/activate ] && . .venv/bin/activate
 
-OUT="${OUT:-results/paper}"
+OUT="${OUT:-results/study}"
 DIMS="${DIMS:-30,100,1000}"
 SHIFTED_DIMS="${SHIFTED_DIMS:-30}"
 CPU_DIMS="${CPU_DIMS:-30,100}"
@@ -67,13 +68,18 @@ for stage in "${STAGES[@]}"; do
     doctor)  voa-gpu doctor --device "$DEVICE" ;;
     gpu)     for d in ${DIMS//,/ }; do gpu "$d"; done ;;
     voa)     for d in ${DIMS//,/ }; do voa "$d"; done ;;
-    shifted) for d in ${SHIFTED_DIMS//,/ }; do gpu "$d" --shifted; voa "$d" --shifted; done ;;
+    shifted) for d in ${SHIFTED_DIMS//,/ }; do
+               gpu "$d" --shifted
+               [ "${VOA_REFERENCE:-1}" = "1" ] && voa "$d" --shifted
+             done ;;
     cpu)     for d in ${CPU_DIMS//,/ }; do
                voa-gpu gpu --out "$OUT" --dims "$d" --device cpu --dtypes float64 --batch-runs 6 \
                  --workers "$WORKERS" --seed "$SEED" ${EXTRA[@]+"${EXTRA[@]}"}
              done ;;
     ipop)    for d in ${IPOP_DIMS//,/ }; do
-               for sh in "" --shifted; do
+               variants=("")   # shifted instances only at the dimensions of the shifted study
+               [[ ",$SHIFTED_DIMS," == *",$d,"* ]] && variants+=(--shifted)
+               for sh in "${variants[@]}"; do
                  voa-gpu gpu --algorithm ipop --out "$OUT" --dims "$d" --device "$DEVICE" --dtypes float64 \
                    --batch-runs "$BATCH_RUNS" --seed "$SEED" $sh ${EXTRA[@]+"${EXTRA[@]}"}
                  if [ "${IPOP_REFERENCE:-1}" = "1" ]; then
