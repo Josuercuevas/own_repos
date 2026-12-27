@@ -98,8 +98,8 @@ def _setup():
 def _save(fig, out: Path, name: str) -> List[Path]:
     out.mkdir(parents=True, exist_ok=True)
     paths = [out / f"{name}.pdf", out / f"{name}.png"]
-    fig.savefig(paths[0])
-    fig.savefig(paths[1], dpi=200)
+    fig.savefig(paths[0], bbox_inches="tight", pad_inches=0.03)
+    fig.savefig(paths[1], dpi=200, bbox_inches="tight", pad_inches=0.03)
     return paths
 
 
@@ -170,7 +170,7 @@ def fig_convergence(res: Results, out: Path, algorithms: Sequence[str] = MAIN):
                     marker=st["marker"], markevery=20, ms=3.5)
         _log_gap_axis(ax, "y")
         ax.set_title(f"{KIND_LABEL[kind]}: {inst}")
-        ax.set_xlabel("fraction of budget")
+        ax.set_xlabel("budget fraction")
         ax.set_xlim(0, 1)
     axes[0][0].set_ylabel("gap to reference (%)")
     h, l = axes[0][0].get_legend_handles_labels()
@@ -220,7 +220,7 @@ def fig_ranks(res: Results, out: Path, algorithms: Sequence[str] = MAIN, name: s
         ax.set_yticks([])
         ax.spines["left"].set_visible(False)
         ax.set_xticks(range(1, k + 1))
-        ax.set_title(f"{KIND_LABEL[kind]} (N={n}, CD={cd:.2f})")
+        ax.set_title(f"{KIND_LABEL[kind]}\nN = {n}, CD = {cd:.2f}", fontsize=8)
     fig.supxlabel("average rank of the per-instance mean gap (1 = best); vertical bars join algorithms "
                   "not significantly different (Nemenyi, α = 0.05)", fontsize=7, y=0.0)
     fig.tight_layout(w_pad=0.8)
@@ -269,13 +269,16 @@ def fig_ablation(res: Results, out: Path, ref: str = "dvoa",
     for ax, kind in zip(axes[0], res.kinds):
         insts = res.instances(kind, [ref] + list(vs))
         n = max(1, len(insts))
+        # Same test as the report: on each instance the full DVOA is compared with all
+        # variants at once, Holm-corrected over those comparisons.
+        counts = {v: [0, 0] for v in vs}
+        for i in insts:
+            cmp = stats.instance_comparison({a: res.keys(kind, i, a) for a in [ref] + list(vs)}, ref)
+            for v in vs:
+                counts[v][0] += cmp[v][0] == "+"
+                counts[v][1] += cmp[v][0] == "-"
         for y, v in enumerate(vs):
-            w = t = l = 0
-            for i in insts:
-                outcome = stats.instance_comparison({ref: res.keys(kind, i, ref), v: res.keys(kind, i, v)}, ref)[v][0]
-                w += outcome == "+"
-                l += outcome == "-"
-                t += outcome == "="
+            w, l = counts[v]
             ax.barh(y, w / n, left=0, color="#257de0", height=0.62, edgecolor="white", lw=1)
             ax.barh(y, -l / n, left=0, color="#ec4647", height=0.62, edgecolor="white", lw=1)
             ax.text(w / n + 0.02, y, str(w), va="center", fontsize=6.5, color=INK)

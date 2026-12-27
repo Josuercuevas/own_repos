@@ -16,5 +16,23 @@
     "params_file": "results/tuning/tuned.json",
     "algorithms": "dvoa,ils,ma,mls,dvoa-v1,dvoa-nobasin,dvoa-nodrift,dvoa-noint,dvoa-noav,dvoa-nors",
     "kinds": "tsp,cvrp,qap,gap,top"
+  },
+  {
+    "time": "2026-12-26T19:24:36-0600",
+    "command": "/Users/josuercuevas/.venvs/dvoa/bin/dvoa-bench run --out results/main --suite test --params results/tuning/tuned.json --workers 14",
+    "dvoa_version": "1.0.0.dev0",
+    "python": "3.9.6",
+    "numpy": "2.0.2",
+    "numba": "0.60.0",
+    "scipy": "1.13.1",
+    "platform": "macOS-26.7.3-arm64-arm-64bit",
+    "machine": "arm64",
+    "tasks": 127800,
+    "to_run": 119012,
+    "stage": "run",
+    "suite": "test",
+    "params_file": "results/tuning/tuned.json",
+    "algorithms": "dvoa,ils,ma,mls,dvoa-v1,dvoa-nobasin,dvoa-nodrift,dvoa-noint,dvoa-noav,dvoa-nors",
+    "kinds": "tsp,cvrp,qap,gap,top"
   }
 ]
