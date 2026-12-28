@@ -14,11 +14,12 @@ once:
   ``tol_fun``; ``σ·max sqrt(diag C) < tol_x·σ0``; ``cond(C) > max_condition``; no improvement of the
   best ranking value of the current restart for ``10 + ⌈30 n / λ⌉`` iterations; or
   ``σ·sqrt(max eig C) > max_sigma_ratio·σ0`` (divergence).
-* Box constraints (repair by projection): a sample ``x`` is replaced by its projection
-  ``x_c = clip(x, ℓ, u)``, which is evaluated and ranked; the update uses the repaired step
-  ``y = (x_c − m)/σ``, its Mahalanobis length capped at ``√n + 2n/(n+2)`` as for injected solutions
-  (Hansen 2011, arXiv:1110.4181). The new mean is then a convex combination of points of the box,
-  so it never leaves the box.
+* Box constraints (mirroring): the strategy works in R^n, and a sample ``x`` is evaluated at its
+  mirror image in the box, ``T(x) = ℓ + w − |((x − ℓ) mod 2w) − w|`` with ``w = u − ℓ`` (reflection
+  at the bounds, repeated periodically). The update uses the unmodified sample. ``T`` has period
+  ``2w``, so after each update the mean is moved to its equivalent point in ``[ℓ, ℓ + 2w)``, which
+  changes no future sample. Unlike projection, mirroring never makes the landscape flat when many
+  coordinates leave the box (e.g. ``max_i |x_i|`` with ``σ0 = 0.3 w`` at 100D).
 * The last iteration of a run evaluates only the first ``B − FEs`` samples and ends the run.
 
 Because CMA-ES and VOA population sizes both change during a run (VOA at every replication,
@@ -47,6 +48,12 @@ class IPOPConfig:
     stall_base: int = 10              # stagnation window: stall_base + ⌈stall_factor · n / λ⌉
     stall_factor: float = 30.0
     pop_factor: int = 2               # λ ← pop_factor · λ at every restart
+
+
+def mirror(X: np.ndarray, lo: np.ndarray, hi: np.ndarray) -> np.ndarray:
+    """Mirror image of the rows of ``X`` in the box [lo, hi]: reflection at the bounds, periodic."""
+    w = hi - lo
+    return np.clip(lo + w - np.abs(np.mod(X - lo, 2.0 * w) - w), lo, hi)  # clip: rounding only
 
 
 def default_lambda(n: int) -> int:
@@ -84,7 +91,6 @@ class IPOPCMAES:
     def _run(self, problem, rng, n, lo, hi, sigma0) -> RunResult:
         c = self.config
         lam, restarts, iterations = default_lambda(n), 0, 0
-        y_cap = math.sqrt(n) + 2.0 * n / (n + 2.0)
         history = []  # (FEs, λ, restarts) at every restart and at the end
         while problem.remaining > 0:
             p = strategy_parameters(lam, n)
@@ -97,19 +103,15 @@ class IPOPCMAES:
             while problem.remaining > 0:
                 v = min(lam, problem.remaining)
                 Y = (rng.standard_normal((lam, n)) * D) @ B.T        # rows ~ N(0, C)
-                Xc = np.clip(m + sigma * Y, lo, hi)
-                F = problem.evaluate(Xc[:v])
+                F = problem.evaluate(mirror(m + sigma * Y[:v], lo, hi))
                 iterations += 1
                 if v < lam:                                          # budget spent mid-iteration
                     break
-                Y = (Xc - m) / sigma                                 # repaired steps
-                maha = np.linalg.norm((Y @ B) / D, axis=1)
-                Y = Y * np.minimum(1.0, y_cap / np.maximum(maha, 1e-300))[:, None]
                 Fr = F
                 order = np.argsort(Fr, kind="stable")
                 Ys = Y[order[:mu]]
                 yw = w @ Ys
-                m = m + sigma * yw
+                m = lo + np.mod(m + sigma * yw - lo, 2.0 * (hi - lo))   # same samples, bounded mean
                 g += 1
                 ps = (1 - p["cs"]) * ps + math.sqrt(p["cs"] * (2 - p["cs"]) * p["mueff"]) * (B @ ((B.T @ yw) / D))
                 norm_ps = float(np.linalg.norm(ps))

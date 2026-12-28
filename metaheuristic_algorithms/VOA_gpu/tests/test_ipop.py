@@ -38,9 +38,23 @@ def test_reference_budget_restarts_and_solution():
     assert lams[0] == default_lambda(10) and all(b == 2 * a for a, b in zip(lams[:-1], lams[1:-1]))
 
 
+def test_mirror():
+    from voa.ipop import mirror
+    lo, hi = np.full(6, -5.12), np.full(6, 5.12)
+    x = np.array([[-6.0, 0.0, 5.12, 6.0, 25.0, -5.12]])
+    np.testing.assert_allclose(mirror(x, lo, hi), [[-4.24, 0.0, 5.12, 4.24, 4.52, -5.12]], atol=1e-12)
+    assert np.all(mirror(np.random.default_rng(0).normal(0, 50, (1000, 6)), lo, hi) <= hi)
+
+
+def test_flat_under_projection_is_solved_with_mirroring():
+    # max_i |x_i| at 30D: with sigma0 = 0.3 w nearly every sample leaves the box. Mirroring keeps the
+    # landscape informative; every evaluated point is in the domain (Problem raises otherwise).
+    p = Problem(get_benchmark("schwefel_2_21"), 30, 100_000)
+    assert IPOPCMAES().run(p, np.random.default_rng(0)).best_error < 1e-6
+
+
 def test_reference_mean_stays_in_box():
-    # Shifted Rosenbrock with the optimum near a face: the repaired update keeps every evaluated point
-    # in the domain (Problem raises otherwise) and finds the optimum.
+    # Shifted Rosenbrock with the optimum near a face.
     f, d = "rosenbrock", 10
     p = Problem(get_benchmark(f), d, 60_000, shift=shift_vector(f, d, 4, 1))
     assert IPOPCMAES().run(p, np.random.default_rng(0)).best_error < 1e-6

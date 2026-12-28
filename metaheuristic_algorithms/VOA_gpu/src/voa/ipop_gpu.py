@@ -69,7 +69,6 @@ class _IPOPBatch:
         self.invalid_value = torch.zeros((), dtype=torch.bool, device=self.dev)
         n = self.n
         self.chi = math.sqrt(n) * (1.0 - 1.0 / (4.0 * n) + 1.0 / (21.0 * n * n))
-        self.y_cap = math.sqrt(n) + 2.0 * n / (n + 2.0)
         self.cps = torch.tensor(fe_checkpoints(problem.max_fes), device=self.dev)
         K = self.cps.numel()
         self.trace_f = torch.full((self.R, K), INF, device=self.dev, dtype=self.dt)
@@ -161,12 +160,10 @@ class _IPOPBatch:
         Z = torch.randn((R, L, n), generator=self.gen, device=self.dev, dtype=dt)
         Y = torch.bmm(Z * self.D.unsqueeze(1), self.B.transpose(1, 2))
         del Z
-        Xc = (self.m.unsqueeze(1) + self.sigma.view(R, 1, 1) * Y).clamp_(self.lo, self.hi)
-        # Repaired steps, Mahalanobis length capped (as voa.ipop).
-        Y = (Xc - self.m.unsqueeze(1)) / self.sigma.view(R, 1, 1)
-        maha = (torch.bmm(Y, self.B) / self.D.unsqueeze(1)).norm(dim=2)
-        Y.mul_(torch.clamp(self.y_cap / maha.clamp(min=1e-300), max=1.0).unsqueeze(-1))
-        del maha
+        # Evaluated at its mirror image in the box (as voa.ipop); the update uses the sample itself.
+        span = self.hi - self.lo
+        Xc = torch.remainder(self.m.unsqueeze(1) + self.sigma.view(R, 1, 1) * Y - self.lo, 2 * span)
+        Xc.sub_(span).abs_().neg_().add_(self.lo + span).clamp_(self.lo, self.hi)   # clamp: rounding only
         # Evaluation of the first v[r] samples of every run (prefix sum, no synchronisation).
         ends = v.cumsum(0)
         flat = torch.arange(N, device=self.dev)
@@ -187,7 +184,7 @@ class _IPOPBatch:
         self.iterations += active.long()
         upd = active & (v == lam)                                       # full iterations update the state
 
-        # Ranking by f of the repaired samples; padding ranks last.
+        # Ranking by f of the mirrored samples; padding ranks last.
         Fr = torch.where(real & evaluated, F, torch.full_like(F, INF))
         order = Fr.argsort(dim=1, stable=True)
         Mu = max(1, L // 2)
@@ -195,7 +192,8 @@ class _IPOPBatch:
         Ys = Y.gather(1, order[:, :Mu].unsqueeze(-1).expand(R, Mu, n))
         del Y
         yw = torch.einsum("rk,rkn->rn", w, Ys)
-        m_new = self.m + self.sigma.unsqueeze(1) * yw
+        span = self.hi - self.lo
+        m_new = torch.remainder(self.m + self.sigma.unsqueeze(1) * yw - self.lo, 2 * span) + self.lo
         g_new = self.g + 1
         cs, cc, c1, cmu, mueff = self.cs, self.cc, self.c1, self.cmu, self.mueff
         Byw = torch.bmm(self.B.transpose(1, 2), yw.unsqueeze(-1)).squeeze(-1) / self.D

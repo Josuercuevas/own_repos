@@ -3,6 +3,7 @@
 # finished runs are skipped, and a speed study or profile already present is not repeated.
 #
 #   scripts/run_a100.sh 2>&1 | tee a100.log           # inside tmux; ends with "=== ALL DONE"
+#   OUT=results/study_ipop PART=ipop scripts/run_a100.sh  # only the IPOP-CMA-ES-GPU stages
 #
 # $OUT (results/study) must already hold the CPU reference runs, VOA/ and IPOP-CMA-ES/, made on a
 # workstation: they are never run here. This script adds, on CUDA:
@@ -19,7 +20,10 @@ cd "$HERE"
 . .venv/bin/activate
 
 export OUT="${OUT:-results/study}"
-for ref in VOA IPOP-CMA-ES; do
+PART="${PART:-all}"          # all | ipop (only the IPOP-CMA-ES stages)
+REFS=(VOA IPOP-CMA-ES)
+[ "$PART" = "ipop" ] && REFS=(IPOP-CMA-ES)
+for ref in "${REFS[@]}"; do
   [ -f "$OUT/$ref/runs.jsonl" ] || { echo "missing $OUT/$ref/runs.jsonl (CPU reference runs)" >&2; exit 1; }
 done
 export VOA_REFERENCE=0 IPOP_REFERENCE=0 IPOP_DIMS=30,100 SHIFTED_DIMS=30 DIMS=30,100,1000
@@ -27,10 +31,14 @@ export VOA_REFERENCE=0 IPOP_REFERENCE=0 IPOP_DIMS=30,100 SHIFTED_DIMS=30 DIMS=30
 echo "=== tests ($(date '+%F %T'))"
 pytest -q
 
-STAGES=(doctor gpu shifted ipop)
-[ -f "$OUT/scaling/scaling.jsonl" ] || STAGES+=(scaling)
+if [ "$PART" = "ipop" ]; then
+  STAGES=(doctor ipop)
+else
+  STAGES=(doctor gpu shifted ipop)
+  [ -f "$OUT/scaling/scaling.jsonl" ] || STAGES+=(scaling)
+  [ -f "$OUT/profile/eigh.jsonl" ] || STAGES+=(profile)
+fi
 [ -f "$OUT/scaling-ipop/scaling.jsonl" ] || STAGES+=(ipop-scaling)
-[ -f "$OUT/profile/eigh.jsonl" ] || STAGES+=(profile)
 STAGES+=(report figures)
 scripts/run_paper_experiments.sh "${STAGES[@]}" 2>&1 | tee -a "$OUT/a100_run.log"
 nvidia-smi --query-gpu=name,memory.total --format=csv > "$OUT/gpu.txt"
