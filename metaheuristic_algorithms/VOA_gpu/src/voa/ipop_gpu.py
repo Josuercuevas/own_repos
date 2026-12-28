@@ -99,7 +99,7 @@ class _IPOPBatch:
         self.c1 = 2 / ((n + 1.3) ** 2 + mueff)
         self.cmu = torch.minimum(1 - self.c1, 2 * (mueff - 2 + 1 / mueff) / ((n + 2) ** 2 + mueff))
         self.damps = 1 + 2 * torch.clamp(torch.sqrt((mueff - 1) / (n + 1)) - 1, min=0) + self.cs
-        self.stall_limit = self.c.stall_base + torch.ceil(self.c.stall_factor * n / lam.to(dt)).long()
+        self.window = self.c.hist_base + torch.ceil(self.c.hist_factor * n / lam.to(dt)).long()
 
     def _restart(self, mask: torch.Tensor) -> None:
         """(Re)initialise the CMA-ES state of the runs in ``mask``: a uniformly random mean."""
@@ -115,8 +115,7 @@ class _IPOPBatch:
         self.pc = torch.where(mk, torch.zeros_like(self.pc), self.pc)
         self.ps = torch.where(mk, torch.zeros_like(self.ps), self.ps)
         self.g = torch.where(mask, torch.zeros_like(self.g), self.g)
-        self.stall = torch.where(mask, torch.zeros_like(self.stall), self.stall)
-        self.best_run = torch.where(mask, torch.full_like(self.best_run, INF), self.best_run)
+        self.hist_n = torch.where(mask, torch.zeros_like(self.hist_n), self.hist_n)
 
     def _sync(self) -> Tuple[int, int]:
         """The one device→host transfer of an iteration: Λ and the number of samples to evaluate."""
@@ -139,8 +138,11 @@ class _IPOPBatch:
         self.m, self.sigma, self.D = self._zeros(R, n), self._zeros(R), self._zeros(R, n)
         self.C, self.B = self._eye(R), self._eye(R)
         self.pc, self.ps = self._zeros(R, n), self._zeros(R, n)
-        self.g, self.stall = self._ints((R,)), self._ints((R,))
-        self.best_run = self._zeros(R)
+        self.g, self.hist_n = self._ints((R,)), self._ints((R,))
+        # best value of each of the last H iterations (ring buffer); λ only grows, so the window
+        # 10 + ⌈30 n / λ⌉ of every run fits in H, the window at the initial λ
+        self.H = self.c.hist_base + math.ceil(self.c.hist_factor * n / default_lambda(n))
+        self.hist = self._zeros(R, self.H)
         self._restart(torch.ones(R, dtype=torch.bool, device=self.dev))
         L, N = self._sync()
         self._params(self.lam, L)
@@ -216,16 +218,30 @@ class _IPOPBatch:
 
         # Restart criteria (as voa.ipop), for the runs that updated.
         best_it = Fr.gather(1, order[:, :1]).squeeze(1)
-        better = best_it < self.best_run
-        best_run = torch.where(better, best_it, self.best_run)
-        stall = torch.where(better, torch.zeros_like(self.stall), self.stall + 1)
+        H = self.H
+        slot = self.hist_n % H
+        hist = self.hist.scatter(1, slot.unsqueeze(1), best_it.unsqueeze(1))
+        hist_n = self.hist_n + 1
+        age = (slot.unsqueeze(1) - torch.arange(H, device=self.dev).unsqueeze(0)) % H   # 0 = newest
+        inwin = age < self.window.unsqueeze(1)
+        full = hist_n >= self.window
+        h_hi = torch.where(inwin, hist, torch.full_like(hist, -INF)).max(1).values
+        h_lo = torch.where(inwin, hist, torch.full_like(hist, INF)).min(1).values
         Frr = torch.where(real, Fr, torch.full_like(Fr, -INF))
-        tolfun = (Frr.max(1).values - Fr.min(1).values) < c.tol_fun
-        diagmax = torch.diagonal(C, dim1=1, dim2=2).max(1).values
-        restart = (~finite | (D2.min(1).values <= 0) | tolfun
-                   | (sigma * torch.sqrt(diagmax) < c.tol_x * self.sigma0)
+        equal_fun = full & (h_hi == h_lo)
+        tol_fun = full & ((torch.maximum(h_hi, Frr.max(1).values)
+                           - torch.minimum(h_lo, Fr.min(1).values)) < c.tol_fun)
+        sd = sigma.unsqueeze(1) * torch.sqrt(torch.diagonal(C, dim1=1, dim2=2).clamp(min=0))
+        tx = c.tol_x * self.sigma0
+        tol_x = (sd < tx).all(1) & ((sigma.unsqueeze(1) * pc).abs() < tx).all(1)
+        i_ax = (g_new % n).unsqueeze(1)
+        b_ax = B.gather(2, i_ax.unsqueeze(1).expand(R, n, 1)).squeeze(2)
+        d_ax = D2.gather(1, i_ax).squeeze(1).clamp(min=0)
+        axis = (0.1 * sigma * torch.sqrt(d_ax)).unsqueeze(1) * b_ax
+        no_axis = (m_new + axis == m_new).all(1)
+        no_coord = (m_new + 0.2 * sd == m_new).any(1)
+        restart = (~finite | (D2.min(1).values <= 0) | equal_fun | tol_fun | tol_x | no_axis | no_coord
                    | (D2.max(1).values > c.max_condition * D2.min(1).values)
-                   | (stall > self.stall_limit)
                    | (sigma * torch.sqrt(D2.max(1).values) > c.max_sigma_ratio * self.sigma0))
 
         u, u2, u3 = upd.unsqueeze(1), upd.unsqueeze(1), upd.view(R, 1, 1)
@@ -236,8 +252,8 @@ class _IPOPBatch:
         self.D = torch.where(u2, torch.sqrt(D2.clamp(min=0)), self.D)
         self.sigma = torch.where(upd, sigma, self.sigma)
         self.g = torch.where(upd, g_new, self.g)
-        self.stall = torch.where(upd, stall, self.stall)
-        self.best_run = torch.where(upd, best_run, self.best_run)
+        self.hist = torch.where(u, hist, self.hist)
+        self.hist_n = torch.where(upd, hist_n, self.hist_n)
 
         # IPOP: a restart doubles λ (only when budget is left, as in voa.ipop).
         rs = upd & restart & (self.fes < self.problem.max_fes)

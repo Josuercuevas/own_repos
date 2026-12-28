@@ -10,10 +10,14 @@ once:
   every iteration.
 * IPOP (Auger & Hansen, CEC 2005): when a restart criterion fires, the run starts again from a
   uniformly random mean with ``λ ← 2λ``. The run continues until the FE budget is spent.
-* Restart criteria, checked after every iteration: the population's ranking values span less than
-  ``tol_fun``; ``σ·max sqrt(diag C) < tol_x·σ0``; ``cond(C) > max_condition``; no improvement of the
-  best ranking value of the current restart for ``10 + ⌈30 n / λ⌉`` iterations; or
-  ``σ·sqrt(max eig C) > max_sigma_ratio·σ0`` (divergence).
+* Restart criteria of Auger & Hansen (CEC 2005), checked after every iteration, with
+  ``W = 10 + ⌈30 n / λ⌉``: *EqualFunVals*, the best values of the last ``W`` iterations are all
+  equal; *TolFun*, those values and all values of the current iteration span less than ``tol_fun``;
+  *TolX*, ``σ·p_c`` and ``σ·sqrt(diag C)`` are below ``tol_x·σ0`` in every coordinate;
+  *NoEffectAxis*, adding ``0.1 σ sqrt(d_i) b_i`` (``i = g mod n``) leaves the mean unchanged;
+  *NoEffectCoord*, adding ``0.2 σ sqrt(c_ii)`` leaves some coordinate of the mean unchanged;
+  *ConditionCov*, ``cond(C) > max_condition``. A divergence guard, ``σ·sqrt(max eig C) >
+  max_sigma_ratio·σ0``, is added; it never fired in the study.
 * Box constraints (mirroring): the strategy works in R^n, and a sample ``x`` is evaluated at its
   mirror image in the box, ``T(x) = ℓ + w − |((x − ℓ) mod 2w) − w|`` with ``w = u − ℓ`` (reflection
   at the bounds, repeated periodically). The update uses the unmodified sample. ``T`` has period
@@ -45,8 +49,8 @@ class IPOPConfig:
     tol_x: float = 1e-12              # relative to σ0
     max_condition: float = 1e14
     max_sigma_ratio: float = 1e8      # relative to σ0
-    stall_base: int = 10              # stagnation window: stall_base + ⌈stall_factor · n / λ⌉
-    stall_factor: float = 30.0
+    hist_base: int = 10               # EqualFunVals/TolFun window: hist_base + ⌈hist_factor · n / λ⌉
+    hist_factor: float = 30.0
     pop_factor: int = 2               # λ ← pop_factor · λ at every restart
 
 
@@ -98,7 +102,8 @@ class IPOPCMAES:
             m = rng.uniform(lo, hi)
             sigma, C, B, D = sigma0, np.eye(n), np.eye(n), np.ones(n)
             pc, ps = np.zeros(n), np.zeros(n)
-            g, stall, best_run = 0, 0, np.inf
+            g, hist = 0, []                                          # best value of each iteration
+            window = c.hist_base + math.ceil(c.hist_factor * n / lam)
             history.append((problem.fes, lam, restarts))
             while problem.remaining > 0:
                 v = min(lam, problem.remaining)
@@ -127,18 +132,23 @@ class IPOPCMAES:
                 else:
                     D2 = np.full(n, np.nan)
                 # restart criteria
-                best_it = float(Fr[order[0]])
-                if best_it < best_run:
-                    best_run, stall = best_it, 0
-                else:
-                    stall += 1
-                tolfun = float(Fr.max() - Fr.min()) < c.tol_fun
+                hist.append(float(Fr[order[0]]))
+                del hist[:-window]
+                full = len(hist) == window
+                h_lo, h_hi = min(hist), max(hist)
+                equal_fun = full and h_hi == h_lo
+                tol_fun = full and max(h_hi, float(Fr.max())) - min(h_lo, float(Fr.min())) < c.tol_fun
                 ok = finite and D2.min() > 0
-                restart = (not ok or tolfun
-                           or sigma * math.sqrt(float(np.diag(C).max())) < c.tol_x * sigma0
+                restart = (not ok or equal_fun or tol_fun
                            or D2.max() > c.max_condition * D2.min()
-                           or stall > c.stall_base + math.ceil(c.stall_factor * n / lam)
                            or sigma * math.sqrt(float(D2.max())) > c.max_sigma_ratio * sigma0)
+                if not restart:
+                    tx = c.tol_x * sigma0
+                    sd = sigma * np.sqrt(np.diag(C))
+                    axis = 0.1 * sigma * math.sqrt(float(D2[g % n])) * B[:, g % n]
+                    restart = (bool(np.all(sd < tx) and np.all(np.abs(sigma * pc) < tx))
+                               or bool(np.all(m + axis == m))                      # NoEffectAxis
+                               or bool(np.any(m + 0.2 * sd == m)))                 # NoEffectCoord
                 if restart:
                     if problem.remaining > 0:
                         lam *= c.pop_factor
