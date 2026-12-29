@@ -57,9 +57,13 @@ DEFAULT_SEED = 20261221
 # Seed tags: fixed strings, so that renaming a result set never changes its random numbers.
 _VOA_SEED_TAG = "voa"
 _GPU_SEED_TAG = "VOA-GPU"
-_SEED_TAGS = {VOA_NAME: _VOA_SEED_TAG, GPU_NAME: _GPU_SEED_TAG, IPOP_NAME: "ipop", IPOP_GPU_NAME: "IPOP-CMA-ES-GPU"}
+#: fixed-population speed baselines (voa.baselines): GA, PSO, DE, ABC and their batched versions
+BASELINE_NAMES = ("GA", "PSO", "DE", "ABC")
+_SEED_TAGS = {VOA_NAME: _VOA_SEED_TAG, GPU_NAME: _GPU_SEED_TAG, IPOP_NAME: "ipop", IPOP_GPU_NAME: "IPOP-CMA-ES-GPU",
+              **{b: b.lower() for b in BASELINE_NAMES}, **{f"{b}-GPU": f"{b}-GPU" for b in BASELINE_NAMES}}
 #: algorithm option -> (reference name, batched name)
-ALGORITHMS = {"voa": (VOA_NAME, GPU_NAME), "ipop": (IPOP_NAME, IPOP_GPU_NAME)}
+ALGORITHMS = {"voa": (VOA_NAME, GPU_NAME), "ipop": (IPOP_NAME, IPOP_GPU_NAME),
+              **{b.lower(): (b, f"{b}-GPU") for b in BASELINE_NAMES}}
 
 
 def default_max_fes(dim: int) -> int:
@@ -134,6 +138,9 @@ def _reference_algorithm(algorithm: str, function: str, dim: int):
     if algorithm == IPOP_NAME:
         from .ipop import IPOPCMAES
         return IPOPCMAES()
+    if algorithm in BASELINE_NAMES:
+        from .baselines import BASELINES
+        return BASELINES[algorithm]()
     return VOA(VOAConfig.for_problem(function, dim))
 
 
@@ -223,6 +230,9 @@ def _batched_algorithm(algorithm: str, function: str, dim: int, device, dtype, w
     if algorithm == IPOP_GPU_NAME:
         from .ipop_gpu import IPOPGPU
         return IPOPGPU(device=device, dtype=dtype)
+    if algorithm.endswith("-GPU") and algorithm[:-4] in BASELINE_NAMES:
+        from .baselines_gpu import BATCHED_BASELINES
+        return BATCHED_BASELINES[algorithm[:-4]](device=device, dtype=dtype)
     return VOAGPU(VOAConfig.for_problem(function, dim), device, dtype, width_multiple)
 
 

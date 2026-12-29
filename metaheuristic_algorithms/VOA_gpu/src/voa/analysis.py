@@ -31,10 +31,13 @@ from .experiments import IPOP_GPU_NAME, IPOP_NAME, VOA_NAME, load_runs
 BASELINE = VOA_NAME  # the baseline result set
 
 
-def reference_of(algo: str) -> str:
-    """The result set a set is compared with: a batched IPOP-CMA-ES set with IPOP-CMA-ES (its
-    reference implementation); every other set, IPOP-CMA-ES included, with VOA."""
-    return IPOP_NAME if algo.startswith(IPOP_GPU_NAME) else BASELINE
+def reference_of(algo: str) -> Optional[str]:
+    """The result set a set is compared with: a batched set (``<X>-GPU-<device>-<dtype>``) with its
+    reference implementation ``<X>``. Reference implementations are not compared with each other:
+    the study compares different algorithms only by speed."""
+    if "-GPU" in algo:
+        return algo.split("-GPU")[0]
+    return None
 ALPHA = 0.05
 SOLVED = 1e-8
 
@@ -165,8 +168,9 @@ def write_report(out: Path) -> Path:
          "Each result set is compared with its reference. **VOA-GPU** (result sets "
          "`VOA-GPU-<device>-<dtype>`, VOA batched on a PyTorch device) is compared with **VOA**, the "
          "original algorithm (NumPy, one run per CPU process; result set `VOA`). **IPOP-CMA-ES-GPU** "
-         "(`IPOP-CMA-ES-GPU-<device>-<dtype>`) is compared with **IPOP-CMA-ES** (NumPy), and "
-         "**IPOP-CMA-ES** itself with **VOA** (the state-of-the-art comparison).", "",
+         "(`IPOP-CMA-ES-GPU-<device>-<dtype>`) is compared with **IPOP-CMA-ES** (NumPy), and the batched "
+         "**GA, PSO, DE, ABC** (`<X>-GPU-...`) with their NumPy references. Different algorithms are "
+         "not compared with each other here: the study compares them only by speed (`speed/`).", "",
          "Error = |F(x) − F(x*)| of the best evaluated solution. Tests use the CEC convention (errors "
          f"< {SOLVED:g} count as solved and are set to {SOLVED:g}). Two-sided Mann–Whitney U, Holm-corrected "
          f"over all comparisons of a result set, α = {ALPHA}. A12 < 0.5 means smaller errors than the "
@@ -205,7 +209,8 @@ def write_report(out: Path) -> Path:
                       f"p (Holm) | A12 | verdict | iterations {ref} / set | speed-up |",
                       "|---|---|---|---|---|---|---|---|---|---|---|"]
             L.append(
-                f"| {r['function']} | {fmt(_dissertation(r['dim'], r['shifted'], r['max_fes'], r['function']))} | "
+                f"| {r['function']} | "
+                f"{fmt(_dissertation(r['dim'], r['shifted'], r['max_fes'], r['function'])) if ref == 'VOA' else '–'} | "
                 f"{fmt(r['ref_mean'])} ({fmt(r['ref_sd'])}) | {r['ref_solved_rate']:.0%} | "
                 f"{fmt(r['mean'])} ({fmt(r['sd'])}) | {r['solved_rate']:.0%} | {r['p_holm']:.3f} | "
                 f"{r['a12']:.2f} {r['a12_magnitude']} | {r['verdict']} | "

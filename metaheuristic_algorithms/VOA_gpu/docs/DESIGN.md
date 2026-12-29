@@ -3,8 +3,9 @@
 This document is for readers who know metaheuristics and GPU programming. It covers what VOA
 does, how the published text was read where it is ambiguous (Sec. 2), how VOA is mapped to tensors
 (Sec. 3–4), why VOA-GPU is the same algorithm (Sec. 5), how the paper's comparison is run (Sec. 6),
-what is known to be delicate (Sec. 7), and how the same formulation batches IPOP-CMA-ES, the
-state-of-the-art algorithm of the study (Sec. 10). To reproduce the paper's results, follow
+what is known to be delicate (Sec. 7), and how the same formulation batches IPOP-CMA-ES, the second
+dynamic-population algorithm of the study (Sec. 10). The fixed-population GA, PSO, DE and ABC
+(`voa.baselines`, `voa.baselines_gpu`) serve only as the yardstick of the speed comparison. To reproduce the paper's results, follow
 [`REPRODUCING.md`](REPRODUCING.md).
 
 Names used everywhere (code, result folders, report, figures):
@@ -203,7 +204,8 @@ evaluated point. Per function and dimension (`analysis.py`):
 The expected verdict is "=" (no significant difference) everywhere. The `shifted` stage repeats
 30D on random shifts, identical for both algorithms (Sec. 2). IPOP-CMA-ES-GPU is tested against
 IPOP-CMA-ES the same way (30D, 30D shifted, 100D; not 1000D, where full-covariance CMA-ES is a
-different regime), and IPOP-CMA-ES against VOA gives the state-of-the-art comparison. The paper adds
+different regime); GA-GPU, PSO-GPU, DE-GPU and ABC-GPU against their references the same way (`baselines`
+stage). Different algorithms are compared only by speed (`speed` stage). The paper adds
 equivalence tests (TOST on A12 with a margin of 0.14, bootstrap CIs, aggregate A12); they are
 computed from `runs.jsonl` by the paper's `scripts/make_assets.py`.
 

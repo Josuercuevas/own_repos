@@ -10,6 +10,9 @@
 #   VOA/          the original VOA (NumPy), one run per process: 30/100/1000D and 30D shifted, 30 runs
 #                 per case, 1,890 runs, about 52 core-hours (1000D: about 51 of them)
 #   IPOP-CMA-ES/  IPOP-CMA-ES (NumPy): 30D, 30D shifted and 100D, 1,410 runs, about 9 core-hours
+#   GA/, PSO/, DE/, ABC/ and GA-GPU-cpu-float64/ etc.: the fixed-population baselines of the
+#                 suitability study, reference and batched code (on the CPU), 30D, 30D shifted and
+#                 100D, 30 runs per case; their fidelity check (BASELINES=0 skips it)
 #
 # Every run uses one core (BLAS threads are pinned to 1), so WORKERS processes use WORKERS cores.
 # Seeds depend only on SEED, the algorithm, function, dimension and run index: the results are the
@@ -46,5 +49,9 @@ ref voa 30
 ref voa 30 --shifted
 ref voa 100
 ref voa 1000          # the long one: about 3.2 core-hours per function, up to 71 min per run
+if [ "${BASELINES:-1}" = "1" ]; then
+  echo "=== baselines GA, PSO, DE, ABC: reference and batched on the CPU ($(date '+%F %T'))"
+  DEVICE=cpu scripts/run_paper_experiments.sh baselines
+fi
 echo "=== CPU REFERENCE DONE ($(date '+%F %T')): $OUT"
 echo "    progress/time left at any moment: python scripts/status.py $OUT"

@@ -1,24 +1,27 @@
-# VOA-GPU: batched GPU execution of metaheuristics with dynamic population sizes
+# VOA-GPU: is the Virus Optimization Algorithm suited to GPUs?
 
-Code and experiment harness of the paper *Batched GPU Execution of Metaheuristics with Dynamic
-Population Sizes: A Verified Tensor Formulation, Applied to the Virus Optimization Algorithm and
-IPOP-CMA-ES*.
+Code and experiment harness of the paper *Is the Virus Optimization Algorithm Suited to GPUs? A
+Verified Batched Formulation for Dynamic Population Sizes*.
 
 Tensor frameworks run metaheuristics on GPUs by storing a population as a fixed-size array.
 Algorithms whose population size changes during a run break this assumption: a batch of their
 independent runs is *ragged*. This package batches such runs with a padded layout, prefix-sum
 indexing and random-key selection. It uses one host synchronisation per iteration and no custom
-kernels, and applies the formulation to two algorithms:
+kernels. It applies the formulation to two algorithms and, as a yardstick of GPU suitability, batches
+four classical fixed-population algorithms with the same tools:
 
 | Name | Module | What it is |
 |---|---|---|
 | **VOA** | `voa.cpu` | the original continuous Virus Optimization Algorithm (Liang & Cuevas, *Engineering Optimization* 48(1), 2016; J. R. Cuevas, PhD dissertation, Ch. 3), exactly as published: NumPy, one run per CPU core. Not the self-adaptive variant. |
 | **VOA-GPU** | `voa.gpu` | VOA batched on a PyTorch device: many runs advance together. Its population grows and shrinks at every iteration. |
-| **IPOP-CMA-ES** | `voa.ipop` | CMA-ES with restarts and doubling population (Auger & Hansen, CEC 2005), Hansen's default parameters: the state-of-the-art reference. NumPy, one run per core. |
+| **IPOP-CMA-ES** | `voa.ipop` | CMA-ES with restarts and doubling population (Auger & Hansen, CEC 2005), Hansen's default parameters. NumPy, one run per core. |
 | **IPOP-CMA-ES-GPU** | `voa.ipop_gpu` | IPOP-CMA-ES batched with the same formulation. Its population doubles at restarts that runs reach at different times. |
+| **GA, PSO, DE, ABC** | `voa.baselines` | real-coded GA (SBX, polynomial mutation), global-best PSO (constriction), DE/rand/1/bin, artificial bee colony; textbook operators, NumPy, one run per core. |
+| **GA-GPU, PSO-GPU, DE-GPU, ABC-GPU** | `voa.baselines_gpu` | the same four, batched: fixed populations, so all runs advance in lock-step. |
 
-Each batched implementation is verified against its reference over the whole protocol: same
-solution quality, much less time.
+Each batched implementation is verified against its reference: same solution quality, much less
+time. Different algorithms are compared only by speed (the `speed` stage): how much each one gains
+from the GPU over its own one-core version.
 
 * **Reproduce the paper:** [`docs/REPRODUCING.md`](docs/REPRODUCING.md), a step-by-step guide.
 * **Design and evidence:** [`docs/DESIGN.md`](docs/DESIGN.md). It covers how the algorithms are
@@ -47,9 +50,10 @@ runs a short optimisation, checks that it reproduces, and prints the memory mode
 Details, times and expected results: [`docs/REPRODUCING.md`](docs/REPRODUCING.md).
 
 ```bash
-scripts/run_cpu_reference.sh     # 1. multi-core CPU machine: VOA + IPOP-CMA-ES references (~62 core-hours)
+scripts/run_cpu_reference.sh     # 1. multi-core CPU machine: VOA + IPOP-CMA-ES references (~62 core-hours),
+                                 #    then GA/PSO/DE/ABC fidelity (reference + batched on the CPU)
 scripts/run_a100.sh              # 2. GPU machine, after copying the folder: batched runs, speed studies,
-                                 #    report and figures (~3.5 h on an A100)
+                                 #    the six-algorithm speed comparison, report and figures (~6.5 h on an A100)
 voa-gpu report --out results/study && voa-gpu figures --out results/study    # 3. anywhere
 ```
 
@@ -59,9 +63,9 @@ Both scripts are resumable, so after an interruption you run the same command ag
 | Script | Purpose |
 |---|---|
 | `scripts/setup_env.sh` | one-time setup: `.venv`, PyTorch (choose the wheel with `TORCH_INDEX=cu118` etc.), this package, `doctor` |
-| `scripts/run_cpu_reference.sh` | step 1: the NumPy reference runs of both algorithms |
+| `scripts/run_cpu_reference.sh` | step 1: the NumPy reference runs of VOA and IPOP-CMA-ES, and the fidelity check of GA, PSO, DE and ABC |
 | `scripts/run_a100.sh` | step 2: everything that needs the GPU, then the report and figures (any CUDA GPU) |
-| `scripts/run_paper_experiments.sh` | the individual stages (`doctor gpu voa shifted cpu scaling ipop ipop-scaling profile report figures`), used by the two scripts above; settings through environment variables (see its header) |
+| `scripts/run_paper_experiments.sh` | the individual stages (`doctor gpu voa shifted cpu scaling ipop ipop-scaling profile baselines speed report figures`), used by the two scripts above; settings through environment variables (see its header) |
 | `scripts/status.py` | progress bars and time left for a study folder |
 | `scripts/profile_eigh.py` | timings of the batched eigendecomposition (the `profile` stage) |
 
@@ -74,7 +78,9 @@ voa-gpu gpu  --out results/study --dims 30 --dtypes float64,float32  # VOA-GPU (
 voa-gpu voa  --algorithm ipop --out results/study --dims 30          # IPOP-CMA-ES
 voa-gpu gpu  --algorithm ipop --out results/study --dims 30          # IPOP-CMA-ES-GPU
 voa-gpu gpu  --out results/study --dims 30 --device cpu --workers 7 --batch-runs 6   # batched code without a GPU
-voa-gpu scaling [--algorithm ipop] --out results/study               # time vs. dimension and concurrent runs
+voa-gpu voa  --algorithm ga --out results/study --dims 30            # GA (also pso, de, abc)
+voa-gpu gpu  --algorithm ga --out results/study --dims 30            # GA-GPU
+voa-gpu scaling [--algorithm ipop|ga|pso|de|abc] --out results/study # time vs. dimension and concurrent runs
 voa-gpu report  --out results/study                                  # REPORT.md + summary.csv
 voa-gpu figures --out results/study                                  # figures/*.pdf|png
 ```
@@ -94,9 +100,10 @@ Common options:
 
 | Folder | Content |
 |---|---|
-| `VOA/`, `IPOP-CMA-ES/` | the NumPy references |
-| `VOA-GPU-<device>-<dtype>/`, `IPOP-CMA-ES-GPU-<device>-<dtype>/` | the batched implementations |
-| `scaling/`, `scaling-ipop/` | the speed studies (`scaling.jsonl`) |
+| `VOA/`, `IPOP-CMA-ES/`, `GA/`, `PSO/`, `DE/`, `ABC/` | the NumPy references |
+| `VOA-GPU-<device>-<dtype>/`, `IPOP-CMA-ES-GPU-…/`, `GA-GPU-…/` etc. | the batched implementations |
+| `scaling/`, `scaling-ipop/` | the speed studies of VOA-GPU and IPOP-CMA-ES-GPU (`scaling.jsonl`) |
+| `speed/scaling*/` | the suitability comparison: all six algorithms, references timed on the same machine |
 | `profile/` | `eigh.jsonl`, batched eigendecomposition timings |
 | `REPORT.md`, `summary.csv` | every set against its reference, per case |
 | `figures/` | convergence, error distributions, speed |

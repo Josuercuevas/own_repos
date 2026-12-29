@@ -148,8 +148,9 @@ def _protocol(p: argparse.ArgumentParser) -> None:
 
 
 def _algorithm(p: argparse.ArgumentParser) -> None:
-    p.add_argument("--algorithm", choices=["voa", "ipop"], default="voa",
-                   help="voa: VOA / VOA-GPU (default); ipop: IPOP-CMA-ES / IPOP-CMA-ES-GPU")
+    p.add_argument("--algorithm", choices=["voa", "ipop", "ga", "pso", "de", "abc"], default="voa",
+                   help="voa: VOA / VOA-GPU (default); ipop: IPOP-CMA-ES / IPOP-CMA-ES-GPU; "
+                        "ga, pso, de, abc: the fixed-population baselines and their batched versions")
 
 
 def build_parser() -> argparse.ArgumentParser:

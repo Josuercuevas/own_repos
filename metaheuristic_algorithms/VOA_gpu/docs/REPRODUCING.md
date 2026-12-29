@@ -1,16 +1,17 @@
 # Reproducing the paper's results, step by step
 
-This guide reproduces every result of the paper *Batched GPU Execution of Metaheuristics with
-Dynamic Population Sizes*: the equivalence of VOA-GPU with VOA and of IPOP-CMA-ES-GPU with
-IPOP-CMA-ES, the speed of both on a GPU, and the comparison of VOA with IPOP-CMA-ES.
+This guide reproduces every result of the paper *Is the Virus Optimization Algorithm Suited to
+GPUs?*: the equivalence of every batched implementation with its reference (VOA, IPOP-CMA-ES, GA,
+PSO, DE, ABC), the speed of VOA-GPU and IPOP-CMA-ES-GPU on a GPU, and the suitability comparison of
+all six algorithms.
 
 The study has two parts that run on different machines, because they need different hardware:
 
 | Step | Where | What | Time |
 |---|---|---|---|
 | 0 | any machine | install, tests, a 10-minute dry run of the whole pipeline | 15 min |
-| 1 | a multi-core CPU machine | the reference runs: VOA and IPOP-CMA-ES in NumPy, one run per core | ~62 core-hours (~5 h on 14 cores) |
-| 2 | a machine with an NVIDIA GPU | the batched runs, both speed studies, the report and figures | ~3.5 h on an A100 |
+| 1 | a multi-core CPU machine | the reference runs: VOA and IPOP-CMA-ES in NumPy, one run per core; the GA/PSO/DE/ABC fidelity check | ~62 core-hours (~5 h on 14 cores) |
+| 2 | a machine with an NVIDIA GPU | the batched runs, the speed studies, the six-algorithm speed comparison, the report and figures | ~6.5 h on an A100 |
 | 3 | any machine | the statistics, tables and figures of the paper | minutes |
 
 Everything ends up in one folder, `results/study/`. Every command is **resumable**: after an
@@ -85,6 +86,7 @@ It writes:
 |---|---|---|---|
 | `results/study/IPOP-CMA-ES/` | IPOP-CMA-ES: 30D, 30D shifted, 100D | 1,410 | ~9 core-hours |
 | `results/study/VOA/` | VOA: 30D, 30D shifted, 100D, 1000D | 1,890 | ~52 core-hours (1000D: ~51) |
+| `results/study/GA/`, `PSO/`, `DE/`, `ABC/` and `GA-GPU-cpu-float64/` etc. | the four baselines, reference and batched (on the CPU): 30D, 30D shifted, 100D | 4 × 2 × 1,410 | well under an hour on 14 cores |
 
 Each case has 30 runs with the dissertation's budgets: 10⁶ FEs at 30D, 2×10⁶ at 100D and 5×10⁶ at
 1000D. The seeds depend only on the base seed (20261221), the algorithm, the function, the dimension
@@ -132,10 +134,15 @@ scripts/run_a100.sh 2>&1 | tee gpu.log     # ends with "=== ALL DONE"
 | `scaling` | `scaling/`: VOA-GPU time per run vs. dimension and R = 1…256 concurrent runs (VOA timed on the VM's CPU) | ~30 min |
 | `ipop-scaling` | `scaling-ipop/`: the same for IPOP-CMA-ES-GPU, R = 1…128 | ~10 min |
 | `profile` | `profile/eigh.jsonl`: batched eigendecomposition timings | < 1 min |
+| `speed` | `speed/scaling*/`: VOA, GA, PSO, DE, ABC and IPOP-CMA-ES, each batched (R = 1…256) vs. its reference on one core of the VM, float64, 4 functions, 30/100/1000D | ~3 h |
 | `report`, `figures` | `REPORT.md`, `summary.csv`, `figures/` | < 1 min |
 
 The log is also appended to `results/study/a100_run.log`. A stage that has finished is skipped when
 the script is started again.
+
+The `speed` stage is a timing measurement: nothing else may run on the machine meanwhile, or the
+timings are distorted. It can also be run on its own, with no reference runs present:
+`PART=speed scripts/run_a100.sh 2>&1 | tee speed.log`.
 
 **2d. Copy the results back and stop the machine.** On the CPU machine:
 
@@ -158,8 +165,9 @@ voa-gpu figures --out results/study      # figures/: convergence, errors, speed
 `REPORT.md` compares every result set with its reference, case by case: two-sided Mann–Whitney
 with Holm correction, Vargha–Delaney A12, and the ratio of iterations.
 * VOA-GPU-* is compared with VOA.
-* IPOP-CMA-ES-GPU-* is compared with IPOP-CMA-ES.
-* IPOP-CMA-ES is compared with VOA: this is the state-of-the-art comparison.
+* IPOP-CMA-ES-GPU-* is compared with IPOP-CMA-ES, GA-GPU-* with GA, and so on.
+* Different algorithms are never compared by solution quality; only their speed-ups are compared
+  (`speed/`).
 
 The paper's tables, figures and quoted numbers come from the paper sources. Its
 `scripts/make_assets.py` reads `results/study/` and adds the equivalence analysis: TOST on A12 with
@@ -168,6 +176,7 @@ margin 0.14, bootstrap confidence intervals, and the aggregate effect.
 ```bash
 cd <paper folder>
 <VOA_gpu>/.venv/bin/python scripts/make_assets.py --repo <VOA_gpu>   # tables/*.tex, figures/*.pdf
+#   reads results/study, including results/study/speed (--speed <folder> to read it elsewhere)
 ```
 
 ---
@@ -190,13 +199,9 @@ These are the paper's results; `tables/numbers.tex` holds every number quoted in
   85× overall and 101× at 1000D. That is 5.7× faster than an ideal 15-core execution.
 * IPOP-CMA-ES gains far less: 110 minutes against 9.2 core-hours.
 
-**VOA vs. IPOP-CMA-ES.**
-
-| Instances | VOA better | Equal | IPOP-CMA-ES better |
-|---|---|---|---|
-| 30D standard | 2 | 11 | 3 |
-| 100D standard | 4 | 9 | 3 |
-| 30D shifted | 0 | 1 | 14 |
+**Suitability.** Under one timing protocol, VOA's batched speed-up is of the same order as those of the
+four fixed-population algorithms, and IPOP-CMA-ES gains least: the work per iteration, not a fixed
+population size, decides the gain. The exact numbers are in the paper's `tables/suitability.tex`.
 
 Your numbers will not be bit-identical to the paper's, for two reasons:
 * **GPU random numbers.** The GPU streams depend on the device type and PyTorch version.

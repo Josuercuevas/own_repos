@@ -17,6 +17,11 @@
 #            standard and shifted                                      -> $OUT/IPOP-CMA-ES-GPU-cuda-float64/, $OUT/IPOP-CMA-ES/
 #   ipop-scaling  the speed study of IPOP-CMA-ES-GPU, dims 30,100      -> $OUT/scaling-ipop/
 #   profile  time of the batched eigendecomposition vs. batch and dimension -> $OUT/profile/eigh.jsonl
+#   baselines  fidelity of the batched GA, PSO, DE and ABC against their NumPy references, dims
+#            $BASELINE_DIMS (default 30,100) and shifted at $SHIFTED_DIMS; the batched code runs on
+#            $BASELINE_DEVICE (default $DEVICE)                 -> $OUT/GA/, $OUT/GA-GPU-<device>-float64/, ...
+#   speed    GPU-suitability comparison: VOA, GA, PSO, DE, ABC, IPOP-CMA-ES, each batched vs. its
+#            reference on one core, same grid, float64                    -> $OUT/speed/scaling*/
 #   report   $OUT/REPORT.md and summary.csv
 #   figures  $OUT/figures/*.pdf|png
 #
@@ -41,6 +46,7 @@ DIMS="${DIMS:-30,100,1000}"
 SHIFTED_DIMS="${SHIFTED_DIMS:-30}"
 CPU_DIMS="${CPU_DIMS:-30,100}"
 IPOP_DIMS="${IPOP_DIMS:-30,100}"
+BASELINE_DIMS="${BASELINE_DIMS:-30,100}"
 DEVICE="${DEVICE:-cuda}"
 BATCH_RUNS="${BATCH_RUNS:-30}"
 SEED="${SEED:-20261221}"
@@ -100,6 +106,39 @@ for stage in "${STAGES[@]}"; do
                  --max-fes "${IPOP_SCALING_FES:-100000}" --voa-runs 1
              fi ;;
     profile) python scripts/profile_eigh.py --out "$OUT/profile" --device "$DEVICE" ;;
+    baselines)
+             bdev="${BASELINE_DEVICE:-$DEVICE}"
+             for a in ga pso de abc; do
+               for d in ${BASELINE_DIMS//,/ }; do
+                 variants=("")
+                 [[ ",$SHIFTED_DIMS," == *",$d,"* ]] && variants+=(--shifted)
+                 for sh in "${variants[@]}"; do
+                   wk=1; [[ "$bdev" == cpu ]] && wk="$WORKERS"     # the batched code on CPU cores
+                   voa-gpu gpu --algorithm "$a" --out "$OUT" --dims "$d" --device "$bdev" --dtypes float64 \
+                     --batch-runs "$BATCH_RUNS" --workers "$wk" --seed "$SEED" $sh ${EXTRA[@]+"${EXTRA[@]}"}
+                   voa-gpu voa --algorithm "$a" --out "$OUT" --dims "$d" --workers "$WORKERS" --seed "$SEED" \
+                     $sh ${EXTRA[@]+"${EXTRA[@]}"}
+                 done
+               done
+             done ;;
+    speed)   # The GPU-suitability comparison: every algorithm's batched version against its reference,
+             # one session, one grid, references timed on one core of this machine. Run it on an
+             # otherwise idle machine: concurrent work would distort the timings.
+             for a in voa ga pso de abc ipop; do
+               folder="$OUT/speed/scaling"; [ "$a" = voa ] || folder="$OUT/speed/scaling-$a"
+               [ -f "$folder/DONE" ] && { echo "  $a: done"; continue; }
+               rm -f "$folder/scaling.jsonl"            # an interrupted series is measured again
+               dims=30,100,1000; [ "$a" = ipop ] && dims=30,100   # full-covariance CMA-ES: no 1000D
+               if [ "${QUICK:-0}" = "1" ]; then
+                 voa-gpu scaling --algorithm "$a" --out "$OUT/speed" --devices "$DEVICE" --dtypes float64 \
+                   --functions sphere --dims 30 --batch-sizes 1,30 --max-fes 20000 --voa-runs 1
+               else
+                 voa-gpu scaling --algorithm "$a" --out "$OUT/speed" --devices "$DEVICE" --dtypes float64 \
+                   --functions sphere,rastrigin,griewank,weierstrass --dims "$dims" \
+                   --batch-sizes 1,4,16,30,64,128,256 --max-fes 200000 --voa-runs 3
+               fi
+               touch "$folder/DONE"
+             done ;;
     scaling) if [ "${QUICK:-0}" = "1" ]; then
                voa-gpu scaling --out "$OUT" --devices "$DEVICE" --dims 30,100 --batch-sizes 1,8,32 \
                  --max-fes 20000 --voa-runs 1
