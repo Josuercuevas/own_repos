@@ -22,8 +22,10 @@ from .benchmarks import BENCHMARKS, FUNCTION_ORDER, Benchmark, get_benchmark, ra
 from .config import VOAConfig
 from .cpu import VOA, Problem
 from .gpu import VOAGPU, BatchProblem, BatchResult, optimize
+from .ipop import IPOPCMAES, IPOPConfig
+from .ipop_gpu import IPOPGPU
 from .result import RunResult
 
-__all__ = ["BENCHMARKS", "FUNCTION_ORDER", "Benchmark", "get_benchmark", "random_shift", "VOAConfig",
+__all__ = ["IPOPCMAES", "IPOPConfig", "IPOPGPU", "BENCHMARKS", "FUNCTION_ORDER", "Benchmark", "get_benchmark", "random_shift", "VOAConfig",
            "VOA", "Problem", "VOAGPU", "BatchProblem", "BatchResult", "optimize", "RunResult"]
 __version__ = "0.2.0"

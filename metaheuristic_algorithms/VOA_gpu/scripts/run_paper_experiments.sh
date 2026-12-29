@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The full VOA vs. VOA-GPU study. Resumable: re-run the same command after an interruption and
+# The full study: VOA vs. VOA-GPU and IPOP-CMA-ES vs. IPOP-CMA-ES-GPU. Resumable: re-run the same command after an interruption and
 # only the missing runs are executed.
 #
 #   scripts/run_paper_experiments.sh                 # every stage
@@ -13,39 +13,48 @@
 #   shifted  both algorithms on randomly shifted instances, dims $SHIFTED_DIMS (same folders, shifted=true)
 #   cpu      VOA-GPU code on the CPU (no GPU), dims $CPU_DIMS            -> $OUT/VOA-GPU-cpu-float64/
 #   scaling  time per run vs. dimension and number of concurrent runs   -> $OUT/scaling/
+#   ipop     IPOP-CMA-ES-GPU on $DEVICE (float64) and IPOP-CMA-ES (NumPy), dims $IPOP_DIMS,
+#            standard and shifted                                      -> $OUT/IPOP-CMA-ES-GPU-cuda-float64/, $OUT/IPOP-CMA-ES/
+#   ipop-scaling  the speed study of IPOP-CMA-ES-GPU, dims 30,100      -> $OUT/scaling-ipop/
+#   profile  time of the batched eigendecomposition vs. batch and dimension -> $OUT/profile/eigh.jsonl
 #   report   $OUT/REPORT.md and summary.csv
 #   figures  $OUT/figures/*.pdf|png
 #
-# Environment: OUT (results/paper), DIMS (30,100,1000), SHIFTED_DIMS (30), CPU_DIMS (30,100),
+# Environment: OUT (results/study), DIMS (30,100,1000), SHIFTED_DIMS (30), CPU_DIMS (30,100),
 #              WORKERS (CPU count - 1), DEVICE (cuda), BATCH_RUNS (30), SEED (20261221),
-#              SCALING_DEVICES ($DEVICE; e.g. cuda,cpu adds the batched code on the CPU).
+#              SCALING_DEVICES ($DEVICE; e.g. cuda,cpu adds the batched code on the CPU),
+#              IPOP_DIMS (30,100), IPOP_REFERENCE / VOA_REFERENCE (1; 0 skips the NumPy reference runs
+#              of the ipop / shifted stages, e.g. on a GPU VM that gets them from the CPU study).
 #
-# Cost of the voa stage (one CPU core per run): about 0.13 / 0.72 / 19 core-hours per function at
-# 30 / 100 / 1000D for 30 runs. With WORKERS=31 the full 1000D set takes about 10 hours.
+# Cost of the voa stage (one CPU core per run, Apple M5 Pro): about 0.01 / 0.07 / 3.2 core-hours per
+# function at 30 / 100 / 1000D for 30 runs, 52.5 core-hours in all; about 4 hours with 14 workers.
+# IPOP-CMA-ES (NumPy) needs about 9 core-hours in all (30D, 30D shifted, 100D).
+# Step-by-step replication of the paper: docs/REPRODUCING.md.
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$HERE"
 # shellcheck disable=SC1091
 [ -f .venv/bin/activate ] && . .venv/bin/activate
 
-OUT="${OUT:-results/paper}"
+OUT="${OUT:-results/study}"
 DIMS="${DIMS:-30,100,1000}"
 SHIFTED_DIMS="${SHIFTED_DIMS:-30}"
 CPU_DIMS="${CPU_DIMS:-30,100}"
+IPOP_DIMS="${IPOP_DIMS:-30,100}"
 DEVICE="${DEVICE:-cuda}"
 BATCH_RUNS="${BATCH_RUNS:-30}"
 SEED="${SEED:-20261221}"
 NCPU="$(python -c 'import os; print(os.cpu_count() or 2)')"
 WORKERS="${WORKERS:-$((NCPU > 1 ? NCPU - 1 : 1))}"
-export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1  # VOA: one thread per process
+export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1  # one thread per process
 
 EXTRA=()
 if [ "${QUICK:-0}" = "1" ]; then
   EXTRA=(--runs 3 --max-fes 20000)
-  OUT="${OUT}_quick"
+  [[ "$OUT" == *_quick ]] || OUT="${OUT}_quick"
 fi
 STAGES=("$@")
-[ $# -eq 0 ] && STAGES=(doctor gpu voa shifted cpu scaling report figures)
+[ $# -eq 0 ] && STAGES=(doctor gpu voa shifted cpu scaling ipop ipop-scaling profile report figures)
 
 gpu() {  # gpu <dims> [more args]: VOA-GPU on $DEVICE, both precisions
   voa-gpu gpu --out "$OUT" --dims "$1" --device "$DEVICE" --dtypes float64,float32 \
@@ -61,11 +70,36 @@ for stage in "${STAGES[@]}"; do
     doctor)  voa-gpu doctor --device "$DEVICE" ;;
     gpu)     for d in ${DIMS//,/ }; do gpu "$d"; done ;;
     voa)     for d in ${DIMS//,/ }; do voa "$d"; done ;;
-    shifted) for d in ${SHIFTED_DIMS//,/ }; do gpu "$d" --shifted; voa "$d" --shifted; done ;;
+    shifted) for d in ${SHIFTED_DIMS//,/ }; do
+               gpu "$d" --shifted
+               [ "${VOA_REFERENCE:-1}" = "1" ] && voa "$d" --shifted
+             done ;;
     cpu)     for d in ${CPU_DIMS//,/ }; do
                voa-gpu gpu --out "$OUT" --dims "$d" --device cpu --dtypes float64 --batch-runs 6 \
                  --workers "$WORKERS" --seed "$SEED" ${EXTRA[@]+"${EXTRA[@]}"}
              done ;;
+    ipop)    for d in ${IPOP_DIMS//,/ }; do
+               variants=("")   # shifted instances only at the dimensions of the shifted study
+               [[ ",$SHIFTED_DIMS," == *",$d,"* ]] && variants+=(--shifted)
+               for sh in "${variants[@]}"; do
+                 voa-gpu gpu --algorithm ipop --out "$OUT" --dims "$d" --device "$DEVICE" --dtypes float64 \
+                   --batch-runs "$BATCH_RUNS" --seed "$SEED" $sh ${EXTRA[@]+"${EXTRA[@]}"}
+                 if [ "${IPOP_REFERENCE:-1}" = "1" ]; then
+                   voa-gpu voa --algorithm ipop --out "$OUT" --dims "$d" --workers "$WORKERS" --seed "$SEED" \
+                     $sh ${EXTRA[@]+"${EXTRA[@]}"}
+                 fi
+               done
+             done ;;
+    ipop-scaling)
+             if [ "${QUICK:-0}" = "1" ]; then
+               voa-gpu scaling --algorithm ipop --out "$OUT" --devices "$DEVICE" --dtypes float64 \
+                 --functions sphere --dims 30,100 --batch-sizes 1,30 --max-fes 20000 --voa-runs 1
+             else
+               voa-gpu scaling --algorithm ipop --out "$OUT" --devices "$DEVICE" --dtypes float64 \
+                 --functions sphere,rastrigin --dims 30,100 --batch-sizes 1,4,16,30,64,128 \
+                 --max-fes "${IPOP_SCALING_FES:-100000}" --voa-runs 1
+             fi ;;
+    profile) python scripts/profile_eigh.py --out "$OUT/profile" --device "$DEVICE" ;;
     scaling) if [ "${QUICK:-0}" = "1" ]; then
                voa-gpu scaling --out "$OUT" --devices "$DEVICE" --dims 30,100 --batch-sizes 1,8,32 \
                  --max-fes 20000 --voa-runs 1

@@ -1,81 +1,119 @@
-# VOA-GPU: the Virus Optimization Algorithm on a GPU
+# VOA-GPU: batched GPU execution of metaheuristics with dynamic population sizes
 
-This package holds two implementations of the **continuous Virus Optimization Algorithm** (VOA;
-Liang & Cuevas, *Engineering Optimization* 48(1), 2016; J. R. Cuevas, PhD dissertation, Ch. 3) and
-the harness that compares them for the paper:
+Code and experiment harness of the paper *Batched GPU Execution of Metaheuristics with Dynamic
+Population Sizes: A Verified Tensor Formulation, Applied to the Virus Optimization Algorithm and
+IPOP-CMA-ES*.
+
+Tensor frameworks run metaheuristics on GPUs by storing a population as a fixed-size array.
+Algorithms whose population size changes during a run break this assumption: a batch of their
+independent runs is *ragged*. This package batches such runs with a padded layout, prefix-sum
+indexing and random-key selection. It uses one host synchronisation per iteration and no custom
+kernels, and applies the formulation to two algorithms:
 
 | Name | Module | What it is |
 |---|---|---|
-| **VOA** | `voa.cpu` | the original algorithm as published: NumPy, one run, one CPU core. The baseline. |
-| **VOA-GPU** | `voa.gpu` | the same algorithm, restructured so that many runs advance together as tensor operations on a PyTorch device (CUDA is the target; the CPU and Apple MPS also work). |
+| **VOA** | `voa.cpu` | the original continuous Virus Optimization Algorithm (Liang & Cuevas, *Engineering Optimization* 48(1), 2016; J. R. Cuevas, PhD dissertation, Ch. 3), exactly as published: NumPy, one run per CPU core. Not the self-adaptive variant. |
+| **VOA-GPU** | `voa.gpu` | VOA batched on a PyTorch device: many runs advance together. Its population grows and shrinks at every iteration. |
+| **IPOP-CMA-ES** | `voa.ipop` | CMA-ES with restarts and doubling population (Auger & Hansen, CEC 2005), Hansen's default parameters: the state-of-the-art reference. NumPy, one run per core. |
+| **IPOP-CMA-ES-GPU** | `voa.ipop_gpu` | IPOP-CMA-ES batched with the same formulation. Its population doubles at restarts that runs reach at different times. |
 
-VOA-GPU is the same algorithm as VOA, so the claim to test is **same solution quality in much less
-time**. [`docs/DESIGN.md`](docs/DESIGN.md) explains how VOA is mapped to the GPU, the evidence that
-the two are equivalent, the protocol and the known issues.
+Each batched implementation is verified against its reference over the whole protocol: same
+solution quality, much less time.
 
-## Quick start on a GPU machine
+* **Reproduce the paper:** [`docs/REPRODUCING.md`](docs/REPRODUCING.md), a step-by-step guide.
+* **Design and evidence:** [`docs/DESIGN.md`](docs/DESIGN.md). It covers how the algorithms are
+  mapped to tensors, why the batched versions are the same algorithms, the protocol and the known
+  issues.
 
-You need an NVIDIA driver (`nvidia-smi` works) and Python ≥ 3.9. The CUDA runtime comes inside the
-PyTorch wheel, so no CUDA toolkit is needed.
+## Quick start
+
+You need Python ≥ 3.9. For the GPU you need an NVIDIA driver (`nvidia-smi` works); the CUDA runtime
+comes inside the PyTorch wheel. The CPU and Apple MPS also work, for development.
 
 ```bash
 cd metaheuristic_algorithms/VOA_gpu
-scripts/setup_env.sh                      # venv + torch + this package, then `voa-gpu doctor`
+scripts/setup_env.sh                       # .venv + torch + this package, then `voa-gpu doctor`
 source .venv/bin/activate
-pytest                                    # fast tests, the CUDA ones included (~1 min)
-pytest -m slow                            # VOA-GPU vs VOA distributions, CPU and GPU (~10 min)
-QUICK=1 scripts/run_paper_experiments.sh  # whole pipeline, 3 runs x 20,000 FEs (minutes)
-scripts/run_paper_experiments.sh          # the full study -> results/paper/REPORT.md + figures/
+pytest                                     # fast tests, the CUDA ones included (~1 min)
+QUICK=1 scripts/run_cpu_reference.sh       # the whole pipeline in miniature (~10 min):
+QUICK=1 DEVICE=cpu scripts/run_a100.sh     #   3 runs x 20,000 FEs -> results/study_quick/REPORT.md
 ```
 
-* `voa-gpu doctor` must end with `RESULT: OK`. It compares every benchmark on the device with
-  NumPy, runs a short optimisation, checks that it reproduces, and prints the memory model.
-* If the driver is older than the CUDA build of the default wheel, `doctor` reports
-  `cuda_available False`. Reinstall with the matching wheel, e.g. `TORCH_INDEX=cu118 scripts/setup_env.sh`.
-* Every stage is resumable: re-run the same command after an interruption. You can run single
-  stages (`scripts/run_paper_experiments.sh gpu report figures`) and choose settings with
-  environment variables (`OUT`, `DIMS`, `WORKERS`, `DEVICE`, `BATCH_RUNS`, `SEED`); see the script header.
-* The `voa` stage is the expensive one. It runs on CPU cores and needs about 19 core-hours per
-  function at 1000D. To save GPU-machine time, you can run it on any multi-core machine and copy
-  `results/paper/VOA/` next to the GPU results. The seeds don't depend on the machine.
+`voa-gpu doctor` must end with `RESULT: OK`. It checks every benchmark on the device against NumPy,
+runs a short optimisation, checks that it reproduces, and prints the memory model.
 
-### On a cloud GPU VM (no VOA rerun)
+## The full study in three commands
 
-`scripts/run_gpu_vm.sh` runs the tests, the GPU study, the speed study, the report and the figures
-in one go. It copies the VOA runs from `results/mac_m5pro/VOA`, so the VM does not repeat the
-52 core-hours of VOA. Start it with `nohup` so it keeps running after you disconnect:
+Details, times and expected results: [`docs/REPRODUCING.md`](docs/REPRODUCING.md).
 
 ```bash
-OUT=results/gcp_a100 nohup scripts/run_gpu_vm.sh > a100.log 2>&1 &
-tail -f a100.log      # ends with "=== ALL DONE"
+scripts/run_cpu_reference.sh     # 1. multi-core CPU machine: VOA + IPOP-CMA-ES references (~62 core-hours)
+scripts/run_a100.sh              # 2. GPU machine, after copying the folder: batched runs, speed studies,
+                                 #    report and figures (~3.5 h on an A100)
+voa-gpu report --out results/study && voa-gpu figures --out results/study    # 3. anywhere
 ```
+
+Both scripts are resumable, so after an interruption you run the same command again.
+`python scripts/status.py results/study --watch 60` shows progress and the time left.
+
+| Script | Purpose |
+|---|---|
+| `scripts/setup_env.sh` | one-time setup: `.venv`, PyTorch (choose the wheel with `TORCH_INDEX=cu118` etc.), this package, `doctor` |
+| `scripts/run_cpu_reference.sh` | step 1: the NumPy reference runs of both algorithms |
+| `scripts/run_a100.sh` | step 2: everything that needs the GPU, then the report and figures (any CUDA GPU) |
+| `scripts/run_paper_experiments.sh` | the individual stages (`doctor gpu voa shifted cpu scaling ipop ipop-scaling profile report figures`), used by the two scripts above; settings through environment variables (see its header) |
+| `scripts/status.py` | progress bars and time left for a study folder |
+| `scripts/profile_eigh.py` | timings of the batched eigendecomposition (the `profile` stage) |
 
 ## Command line
 
 ```bash
-voa-gpu doctor                                                      # check the machine
-voa-gpu gpu  --out results/paper --dims 30 --dtypes float64,float32 # VOA-GPU (CUDA if present)
-voa-gpu voa  --out results/paper --dims 30 --workers 15             # VOA, one run per process
-voa-gpu gpu  --out results/paper --dims 30 --device cpu --workers 7 --batch-runs 6  # VOA-GPU without a GPU
-voa-gpu scaling --out results/paper                                 # time vs. dimension and batch size
-voa-gpu report  --out results/paper                                 # REPORT.md + summary.csv
-voa-gpu figures --out results/paper                                 # figures/*.pdf|png
+voa-gpu doctor                                                       # check the machine
+voa-gpu voa  --out results/study --dims 30 --workers 15              # VOA, one run per process
+voa-gpu gpu  --out results/study --dims 30 --dtypes float64,float32  # VOA-GPU (CUDA if present)
+voa-gpu voa  --algorithm ipop --out results/study --dims 30          # IPOP-CMA-ES
+voa-gpu gpu  --algorithm ipop --out results/study --dims 30          # IPOP-CMA-ES-GPU
+voa-gpu gpu  --out results/study --dims 30 --device cpu --workers 7 --batch-runs 6   # batched code without a GPU
+voa-gpu scaling [--algorithm ipop] --out results/study               # time vs. dimension and concurrent runs
+voa-gpu report  --out results/study                                  # REPORT.md + summary.csv
+voa-gpu figures --out results/study                                  # figures/*.pdf|png
 ```
 
-Common options: `--functions sphere,rastrigin`, `--runs`, `--max-fes` (overrides the
-dissertation's budget), `--shifted` (randomly shifted instances, the same for both algorithms),
-`--device cuda:1|cpu|mps`, and `--batch-runs` (concurrent runs, reduced automatically to fit GPU memory).
+Common options:
+- `--functions sphere,rastrigin`, `--runs` and `--max-fes` (the latter overrides the dissertation's
+  budget).
+- `--shifted`: randomly shifted instances, identical for all algorithms.
+- `--seed`: the base seed, default 20261221.
+- `--device cuda:1|cpu|mps`.
+- `--batch-runs`: concurrent runs. A batch that does not fit in GPU memory is split in two and
+  retried.
 
-`results/paper/` holds one folder per result set: `VOA/`, `VOA-GPU-cuda-float64/`,
-`VOA-GPU-cuda-float32/` and `VOA-GPU-cpu-float64/`. Each has `runs.jsonl` (one record per run:
-error, FEs, seconds, convergence trace, population history) and `metadata.json` (hardware and
-software). The folder also gets `scaling/`, `REPORT.md`, `summary.csv` and `figures/`.
+## Results layout
+
+`results/study/` holds one folder per result set:
+
+| Folder | Content |
+|---|---|
+| `VOA/`, `IPOP-CMA-ES/` | the NumPy references |
+| `VOA-GPU-<device>-<dtype>/`, `IPOP-CMA-ES-GPU-<device>-<dtype>/` | the batched implementations |
+| `scaling/`, `scaling-ipop/` | the speed studies (`scaling.jsonl`) |
+| `profile/` | `eigh.jsonl`, batched eigendecomposition timings |
+| `REPORT.md`, `summary.csv` | every set against its reference, per case |
+| `figures/` | convergence, error distributions, speed |
+
+Each result-set folder holds two files:
+- `runs.jsonl`: one JSON record per run, with the error, FEs, iterations, seconds, convergence trace,
+  population history and the batch's fill ratio.
+- `metadata.json`: the command, hardware, driver and library versions.
+
+A run whose key is already in `runs.jsonl` is never executed again.
 
 ## Python API
 
 ```python
-from voa import VOA, VOAGPU, BatchProblem, Problem, VOAConfig, get_benchmark, optimize
 import numpy as np
+from voa import (VOA, VOAGPU, IPOPCMAES, IPOPGPU, BatchProblem, Problem, VOAConfig,
+                 get_benchmark, optimize)
 
 # VOA: one run
 res = VOA(VOAConfig()).run(Problem(get_benchmark("rastrigin"), dim=30, max_fes=100_000),
@@ -86,9 +124,10 @@ print(res.best_error, res.fes, res.iterations)
 res = optimize("rastrigin", dim=1000, max_fes=500_000, seed=1, n_runs=30, device="cuda")
 print(res.seconds, res.best_errors)
 
-problem = BatchProblem(get_benchmark("griewank"), dim=100, max_fes=10**6, n_runs=64)
-res = VOAGPU(VOAConfig(n_strong=30), device="cuda", dtype="float32").run(problem, seed=7)
-run0 = res.runs[0]       # a RunResult, as VOA returns: best_x, best_f, best_error, trace, history
+# IPOP-CMA-ES: one run, and 30 batched runs
+res = IPOPCMAES().run(Problem(get_benchmark("rosenbrock"), 30, 200_000), np.random.default_rng(1))
+batch = IPOPGPU(device="cuda").run(BatchProblem(get_benchmark("rosenbrock"), 30, 200_000, n_runs=30), seed=1)
+run0 = batch.runs[0]     # a RunResult, as the references return: best_x, best_f, best_error, trace, history
 ```
 
 ## Layout
@@ -97,18 +136,20 @@ run0 = res.runs[0]       # a RunResult, as VOA returns: best_x, best_f, best_err
 src/voa/
   config.py      VOAConfig, the dissertation's budgets and tuned settings (DoE tables)
   benchmarks.py  the 16 benchmark functions, one definition for NumPy and PyTorch
-  result.py      RunResult and the convergence checkpoints, shared by both implementations
+  result.py      RunResult and the convergence checkpoints, shared by all implementations
   cpu.py         VOA: Problem, the operators, the algorithm
   gpu.py         VOA-GPU: BatchProblem, the batched operators, the algorithm
+  ipop.py        IPOP-CMA-ES (NumPy); its docstring is the specification of both IPOP versions
+  ipop_gpu.py    IPOP-CMA-ES-GPU: ragged population sizes, batched on a PyTorch device
   device.py      device/precision selection, synchronised timer, environment report
-  experiments.py runners for VOA, VOA-GPU and the scaling study (resumable, JSONL)
+  experiments.py resumable runners for the references, the batched versions and the speed studies
   analysis.py    statistics (Mann-Whitney, Holm, A12) and REPORT.md
-  figures.py     convergence, error and speed-up figures
+  figures.py     convergence, error and speed figures
   cli.py         the voa-gpu command
-tests/           benchmarks, VOA (bit-for-bit regression), VOA-GPU operators and runs,
-                 statistical equivalence, experiment pipeline
-scripts/         setup_env.sh, run_paper_experiments.sh
-docs/            DESIGN.md; diagrams/ (TikZ sources, PDF, PNG; build.sh)
+tests/           benchmarks; VOA bit-for-bit regression; VOA-GPU operators and runs; IPOP-CMA-ES and
+                 IPOP-CMA-ES-GPU; statistical equivalence (pytest -m slow); the experiment pipeline
+scripts/         setup, the two study scripts, stages, status, eigensolver profile
+docs/            REPRODUCING.md, DESIGN.md, diagrams/ (TikZ sources, PDF, PNG; build.sh)
 ```
 
 ## License

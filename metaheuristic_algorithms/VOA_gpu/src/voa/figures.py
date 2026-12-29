@@ -72,6 +72,7 @@ def _grid(n: int):
 
 
 def write_figures(out: Path) -> List[Path]:
+    """Write the convergence, error and speed figures of ``out`` to ``out/figures`` (PDF and PNG)."""
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt

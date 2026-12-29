@@ -197,9 +197,11 @@ class Benchmark:
         return out[0] if x.ndim == 1 else out
 
     def optimum_f(self, n: int) -> float:
+        """Optimum value f* in dimension ``n``."""
         return self.optimum_value_const + self.optimum_value_per_dim * n
 
     def optimum_x(self, n: int) -> np.ndarray:
+        """Optimum location x* in dimension ``n`` (before any shift)."""
         return np.full(n, self.optimum_location, dtype=float)
 
 
@@ -229,6 +231,7 @@ FUNCTION_ORDER: Tuple[str, ...] = tuple(b.key for b in _ALL)
 
 
 def get_benchmark(key: str) -> Benchmark:
+    """The benchmark registered under ``key`` (e.g. ``"rastrigin"``); raises ``KeyError`` otherwise."""
     try:
         return BENCHMARKS[key]
     except KeyError:

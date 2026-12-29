@@ -35,10 +35,12 @@ def resolve_device(name: str = "auto") -> torch.device:
 
 
 def supports_float64(device: torch.device) -> bool:
+    """Whether the device computes in float64 (Apple MPS does not)."""
     return device.type != "mps"
 
 
 def resolve_dtype(name: str, device: torch.device) -> torch.dtype:
+    """The torch dtype named ``name`` (float64 | float32), checked against the device."""
     try:
         dtype = DTYPES[name]
     except KeyError:
@@ -49,6 +51,7 @@ def resolve_dtype(name: str, device: torch.device) -> torch.dtype:
 
 
 def synchronize(device: torch.device) -> None:
+    """Wait for the device's queued work (CUDA, MPS) so that wall-clock timings are complete."""
     if device.type == "cuda":
         torch.cuda.synchronize(device)
     elif device.type == "mps":
@@ -85,6 +88,7 @@ def free_memory_bytes(device: torch.device) -> Optional[int]:
 
 
 def environment_info(device: Optional[torch.device] = None) -> Dict[str, object]:
+    """Hardware and software description stored in every ``metadata.json``."""
     import numpy as np
 
     info: Dict[str, object] = {

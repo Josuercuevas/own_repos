@@ -26,9 +26,15 @@ import numpy as np
 from scipy import stats
 
 from .config import DISSERTATION_VOA, MAX_FES
-from .experiments import VOA_NAME, load_runs
+from .experiments import IPOP_GPU_NAME, IPOP_NAME, VOA_NAME, load_runs
 
 BASELINE = VOA_NAME  # the baseline result set
+
+
+def reference_of(algo: str) -> str:
+    """The result set a set is compared with: a batched IPOP-CMA-ES set with IPOP-CMA-ES (its
+    reference implementation); every other set, IPOP-CMA-ES included, with VOA."""
+    return IPOP_NAME if algo.startswith(IPOP_GPU_NAME) else BASELINE
 ALPHA = 0.05
 SOLVED = 1e-8
 
@@ -40,11 +46,13 @@ def a12(x: np.ndarray, y: np.ndarray) -> float:
 
 
 def a12_magnitude(a: float) -> str:
+    """Vargha–Delaney magnitude of A12: negligible (|A12−0.5| < 0.06), small (< 0.14), medium (< 0.21), large."""
     d = abs(a - 0.5)
     return "negligible" if d < 0.06 else "small" if d < 0.14 else "medium" if d < 0.21 else "large"
 
 
 def mann_whitney(x: np.ndarray, y: np.ndarray) -> float:
+    """Two-sided Mann–Whitney U p-value; two constant samples give 1 if equal and 0 otherwise."""
     if np.all(x == x[0]) and np.all(y == y[0]):
         return 1.0 if x[0] == y[0] else 0.0
     return float(stats.mannwhitneyu(x, y, alternative="two-sided").pvalue)
@@ -63,6 +71,7 @@ def holm(pvalues: List[float]) -> List[float]:
 
 
 def floored(e: np.ndarray) -> np.ndarray:
+    """Errors floored at the CEC solved threshold (1e-8): differences below it are not counted."""
     return np.maximum(e, SOLVED)
 
 
@@ -73,6 +82,7 @@ def fmt(x: Optional[float]) -> str:
 
 
 def load_all(out: Path) -> List[Dict]:
+    """Every run record of every result set in ``out`` (``out/*/runs.jsonl``)."""
     runs: List[Dict] = []
     for f in sorted(out.glob("*/runs.jsonl")):
         runs += load_runs(f)
@@ -80,6 +90,7 @@ def load_all(out: Path) -> List[Dict]:
 
 
 def summarise(runs: List[Dict]) -> Dict[Tuple[int, bool, int, str], Dict[str, Dict]]:
+    """Per-case statistics: ``{(dim, shifted, max_fes, function): {algorithm: stats}}``."""
     groups: Dict[Tuple, Dict[str, List[Dict]]] = defaultdict(lambda: defaultdict(list))
     for r in runs:
         groups[(r["dim"], bool(r["shifted"]), r["max_fes"], r["function"])][r["algorithm"]].append(r)
@@ -103,16 +114,14 @@ def compare(summary) -> List[Dict]:
     """One row per (result set, group, function) with tests; Holm within each result set."""
     rows: List[Dict] = []
     for (dim, shifted, max_fes, fn), g in summary.items():
-        ref = g.get(BASELINE)
-        if ref is None:
-            continue
         for algo, s in g.items():
-            if algo == BASELINE:
+            ref = g.get(reference_of(algo))
+            if algo == BASELINE or ref is None:
                 continue
             x, y = floored(s["errors"]), floored(ref["errors"])
             A = a12(x, y)
             rows.append({
-                "algorithm": algo, "dim": dim, "shifted": shifted, "max_fes": max_fes, "function": fn,
+                "algorithm": algo, "reference": reference_of(algo), "dim": dim, "shifted": shifted, "max_fes": max_fes, "function": fn,
                 "n": s["n"], "mean": s["mean"], "sd": s["sd"], "median": s["median"], "min": s["min"],
                 "max": s["max"], "solved_rate": s["solved_rate"], "iterations": s["iterations"],
                 "seconds_per_run": s["seconds"],
@@ -140,6 +149,8 @@ def _dissertation(dim: int, shifted: bool, max_fes: int, fn: str) -> Optional[fl
 
 
 def write_report(out: Path) -> Path:
+    """Write ``out/REPORT.md`` and ``out/summary.csv``: every result set against its reference
+    (VOA-GPU-* and IPOP-CMA-ES against VOA, IPOP-CMA-ES-GPU-* against IPOP-CMA-ES), per case."""
     from .benchmarks import FUNCTION_ORDER
 
     runs = load_all(out)
@@ -150,18 +161,20 @@ def write_report(out: Path) -> Path:
     rows.sort(key=lambda r: (r["algorithm"], r["dim"], r["shifted"], r["max_fes"], order.get(r["function"], 99)))
     algos = sorted({r["algorithm"] for r in rows})
 
-    L = ["# VOA-GPU vs. VOA", "",
-         "Baseline: **VOA**, the original algorithm (NumPy, one run per CPU process; result set `VOA`). "
-         "Compared: **VOA-GPU**, the same algorithm batched on a PyTorch device (result sets "
-         "`VOA-GPU-<device>-<dtype>`).", "",
+    L = ["# Batched implementations vs. their references", "",
+         "Each result set is compared with its reference. **VOA-GPU** (result sets "
+         "`VOA-GPU-<device>-<dtype>`, VOA batched on a PyTorch device) is compared with **VOA**, the "
+         "original algorithm (NumPy, one run per CPU process; result set `VOA`). **IPOP-CMA-ES-GPU** "
+         "(`IPOP-CMA-ES-GPU-<device>-<dtype>`) is compared with **IPOP-CMA-ES** (NumPy), and "
+         "**IPOP-CMA-ES** itself with **VOA** (the state-of-the-art comparison).", "",
          "Error = |F(x) − F(x*)| of the best evaluated solution. Tests use the CEC convention (errors "
          f"< {SOLVED:g} count as solved and are set to {SOLVED:g}). Two-sided Mann–Whitney U, Holm-corrected "
          f"over all comparisons of a result set, α = {ALPHA}. A12 < 0.5 means smaller errors than the "
-         "VOA. '=' means no significant difference, which is the expected outcome: the same "
-         "algorithm, implemented differently.", "",
+         "reference. '=' means no significant difference, which is the expected outcome for a batched "
+         "implementation: the same algorithm, implemented differently.", "",
          "## Overview", "",
          "| Result set | Dim | Instances | Functions | = | better | worse | both always solved | "
-         "replications (VOA-GPU / VOA) | speed-up of total time |", "|---|---|---|---|---|---|---|---|---|---|"]
+         "iterations (set / reference) | speed-up of total time |", "|---|---|---|---|---|---|---|---|---|---|"]
     groups: Dict[Tuple, List[Dict]] = defaultdict(list)
     for r in rows:
         groups[(r["algorithm"], r["dim"], r["shifted"], r["max_fes"])].append(r)
@@ -173,10 +186,11 @@ def write_report(out: Path) -> Path:
         L.append(f"| {a} | {dim} | {'shifted' if sh else 'standard'}, {fes:,} FEs | {len(rs)} | {v.count('=')} | "
                  f"{v.count('better')} | {v.count('worse')} | {sum(r['both_solved'] for r in rs)} | "
                  f"{it:.3f} | ×{t_voa / t_gpu:.1f} |")
-    L += ["", "Replications (VOA-GPU / VOA): mean over the functions of the ratio of the mean number of "
-          "replications per run; 1.000 means identical population dynamics. Speed-up of total time: total "
-          "seconds of the VOA / total seconds of the result set (batched seconds per run = batch "
-          "wall time / runs in the batch)."]
+    L += ["", "Iterations (set / reference): mean over the functions of the ratio of the mean number of "
+          "iterations per run (replications for VOA, generations for IPOP-CMA-ES); 1.000 means identical "
+          "dynamics (meaningless for IPOP-CMA-ES against VOA, two different algorithms). Speed-up of total "
+          "time: total seconds of the reference / total seconds of the result set (batched seconds per "
+          "run = batch wall time / runs in the batch)."]
 
     for a in algos:
         current = None
@@ -184,10 +198,11 @@ def write_report(out: Path) -> Path:
             grp = (r["dim"], r["shifted"], r["max_fes"])
             if grp != current:
                 current = grp
-                L += ["", f"## {a} — {r['dim']}D, {'shifted' if r['shifted'] else 'standard'}, "
+                ref = r.get("reference", "VOA")
+                L += ["", f"## {a} (reference: {ref}) — {r['dim']}D, {'shifted' if r['shifted'] else 'standard'}, "
                       f"{r['max_fes']:,} FEs", "",
-                      "| Function | Diss. VOA mean | VOA mean (sd) | solved | VOA-GPU mean (sd) | solved | "
-                      "p (Holm) | A12 | verdict | replications VOA / VOA-GPU | speed-up |",
+                      f"| Function | Diss. VOA mean | {ref} mean (sd) | solved | {a} mean (sd) | solved | "
+                      f"p (Holm) | A12 | verdict | iterations {ref} / set | speed-up |",
                       "|---|---|---|---|---|---|---|---|---|---|---|"]
             L.append(
                 f"| {r['function']} | {fmt(_dissertation(r['dim'], r['shifted'], r['max_fes'], r['function']))} | "

@@ -41,4 +41,5 @@ class RunResult:
 
     @property
     def final_population(self) -> int:
+        """Population size (VOA) or λ (IPOP-CMA-ES) at the end of the run."""
         return self.history[-1][1] if self.history else 0

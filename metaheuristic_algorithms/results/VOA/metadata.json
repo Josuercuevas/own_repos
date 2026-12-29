@@ -1,0 +1,19 @@
+{
+  "voa_gpu_version": "0.1.0",
+  "command": "-c",
+  "started": "2026-12-23 13:51:10",
+  "algorithm": "VOA",
+  "environment": {
+    "python": "3.9.6",
+    "platform": "macOS-26.7.3-arm64-arm-64bit",
+    "machine": "arm64",
+    "processor": "arm",
+    "torch": "2.8.0",
+    "torch_cuda": null,
+    "numpy": "2.0.2",
+    "cuda_available": false,
+    "mps_available": true,
+    "cpu_threads": 1
+  },
+  "workers": 7
+}
