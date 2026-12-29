@@ -80,11 +80,13 @@ class BatchProblem:
 
     @property
     def f_opt(self) -> float:
+        """Optimum value f* of the benchmark in this dimension."""
         return self.benchmark.optimum_f(self.dim)
 
 
 @dataclass
 class BatchResult:
+    """Result of one batch: one RunResult per run, plus the wall-clock time and peak device memory."""
     device: str
     dtype: str
     seed: int
@@ -94,6 +96,7 @@ class BatchResult:
 
     @property
     def best_errors(self) -> np.ndarray:
+        """Final error of every run of the batch."""
         return np.array([r.best_error for r in self.runs])
 
 
@@ -271,6 +274,7 @@ class _Batch:
 
     # ---- the run ------------------------------------------------------------------------------
     def run(self) -> List[RunResult]:
+        """Run the batch to the end of every run's budget; one host synchronization per replication."""
         c, R, n = self.c, self.R, self.n
         # Initial population: uniform in the domain, evaluated, sorted.
         n0 = min(c.n_initial, self.problem.max_fes)

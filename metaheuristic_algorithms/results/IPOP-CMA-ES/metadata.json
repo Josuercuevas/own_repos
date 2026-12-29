@@ -1,0 +1,19 @@
+{
+  "voa_gpu_version": "0.2.0",
+  "command": ".venv/bin/voa-gpu voa --algorithm ipop --out results/study_ipop --dims 100 --workers 14",
+  "started": "2026-12-27 22:12:22",
+  "algorithm": "IPOP-CMA-ES",
+  "environment": {
+    "python": "3.9.6",
+    "platform": "macOS-26.7.3-arm64-arm-64bit",
+    "machine": "arm64",
+    "processor": "arm",
+    "torch": "2.8.0",
+    "torch_cuda": null,
+    "numpy": "2.0.2",
+    "cuda_available": false,
+    "mps_available": true,
+    "cpu_threads": 5
+  },
+  "workers": 14
+}

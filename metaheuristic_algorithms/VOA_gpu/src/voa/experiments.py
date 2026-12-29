@@ -63,6 +63,7 @@ ALGORITHMS = {"voa": (VOA_NAME, GPU_NAME), "ipop": (IPOP_NAME, IPOP_GPU_NAME)}
 
 
 def default_max_fes(dim: int) -> int:
+    """FE budget of the dissertation for dimension ``dim`` (10,000·dim when not tabulated)."""
     return MAX_FES.get(dim, 10_000 * dim)
 
 
@@ -77,6 +78,7 @@ def shift_vector(function: str, dim: int, run: int, base_seed: int) -> np.ndarra
 
 
 def load_runs(path: Path) -> List[Dict]:
+    """The run records of one ``runs.jsonl`` (empty if the file does not exist)."""
     if not path.exists():
         return []
     with path.open() as fh:
@@ -109,6 +111,7 @@ def _functions(functions: Iterable[str], shifted: bool) -> List[str]:
 
 @dataclass(frozen=True)
 class VoaTask:
+    """One run of a reference algorithm (VOA or IPOP-CMA-ES), executed in its own process."""
     function: str
     dim: int
     run: int
@@ -122,6 +125,7 @@ class VoaTask:
         return f"{self.algorithm}|{self.function}|{self.dim}|{self.run}|{self.max_fes}|{int(self.shifted)}"
 
     def seed_sequence(self) -> np.random.SeedSequence:
+        """Seed of this run, derived from the base seed, algorithm, function, dimension, run and shift."""
         return np.random.SeedSequence(entropy=self.base_seed, spawn_key=(
             _crc(_SEED_TAGS[self.algorithm]), _crc(self.function), self.dim, self.run, int(self.shifted)))
 
@@ -134,6 +138,7 @@ def _reference_algorithm(algorithm: str, function: str, dim: int):
 
 
 def execute_voa(task: VoaTask) -> Dict:
+    """Execute one reference run and return its JSON record."""
     shift = shift_vector(task.function, task.dim, task.run, task.base_seed) if task.shifted else None
     problem = Problem(get_benchmark(task.function), task.dim, task.max_fes, shift=shift)
     algo = _reference_algorithm(task.algorithm, task.function, task.dim)
@@ -184,6 +189,7 @@ def run_voa(out: Path, functions: Sequence[str], dims: Sequence[int], runs: int,
 
 @dataclass(frozen=True)
 class Batch:
+    """A group of runs of one case executed together by a batched algorithm (VOA-GPU or IPOP-CMA-ES-GPU)."""
     label: str
     function: str
     dim: int
@@ -194,9 +200,11 @@ class Batch:
     algorithm: str = GPU_NAME  # GPU_NAME or IPOP_GPU_NAME
 
     def key(self, run: int) -> str:
+        """Record key of run ``run``; a key already in ``runs.jsonl`` is never executed again."""
         return f"{self.label}|{self.function}|{self.dim}|{run}|{self.max_fes}|{int(self.shifted)}"
 
     def seed(self) -> int:
+        """Device seed of the batch, derived like the reference seeds (different streams, same derivation)."""
         ss = np.random.SeedSequence(entropy=self.base_seed, spawn_key=(
             _crc(_SEED_TAGS[self.algorithm]), _crc(self.function), self.dim, self.runs[0], len(self.runs), int(self.shifted)))
         return int(ss.generate_state(1, np.uint64)[0] >> np.uint64(1))  # fits a signed 64-bit seed
@@ -205,6 +213,7 @@ class Batch:
 def build_batches(label: str, functions: Iterable[str], dims: Iterable[int], runs: int, batch_runs: int,
                   max_fes: Optional[int], shifted: bool, base_seed: int,
                   algorithm: str = GPU_NAME) -> List[Batch]:
+    """Split the runs of every (function, dim) case into batches of at most ``batch_runs`` runs."""
     return [Batch(label, f, d, tuple(range(a, min(runs, a + batch_runs))), max_fes or default_max_fes(d),
                   shifted, base_seed, algorithm)
             for d in dims for f in _functions(functions, shifted) for a in range(0, runs, batch_runs)]
@@ -223,6 +232,7 @@ def warm_up(device: torch.device, dtype: torch.dtype, dim: int, algorithm: str =
 
 
 def execute_batch(batch: Batch, device: torch.device, dtype: torch.dtype, width_multiple: int = 1) -> List[Dict]:
+    """Execute one batch on ``device`` and return one JSON record per run."""
     shifts = (np.stack([shift_vector(batch.function, batch.dim, r, batch.base_seed) for r in batch.runs])
               if batch.shifted else None)
     problem = BatchProblem(get_benchmark(batch.function), batch.dim, batch.max_fes, len(batch.runs), shifts=shifts)
@@ -440,4 +450,5 @@ def _write_csv(path: Path, rows: List[Dict]) -> None:
 
 
 def default_workers() -> int:
+    """Default number of worker processes: all CPU cores but one."""
     return max(1, (os.cpu_count() or 2) - 1)

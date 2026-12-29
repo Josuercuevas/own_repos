@@ -153,6 +153,7 @@ def _algorithm(p: argparse.ArgumentParser) -> None:
 
 
 def build_parser() -> argparse.ArgumentParser:
+    """The ``voa-gpu`` argument parser: doctor, voa, gpu, scaling, report, figures."""
     p = argparse.ArgumentParser(prog="voa-gpu", description="VOA vs. VOA-GPU: experiments and analysis")
     sub = p.add_subparsers(dest="cmd", required=True)
 
@@ -198,6 +199,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: Optional[List[str]] = None) -> int:
+    """Entry point of the ``voa-gpu`` command; returns the process exit code."""
     args = build_parser().parse_args(argv)
     return int(args.func(args) or 0)
 

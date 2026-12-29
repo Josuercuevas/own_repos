@@ -43,6 +43,7 @@ class IPOPGPU:
         self.last_fill: float = float("nan")
 
     def run(self, problem: BatchProblem, seed: int) -> BatchResult:
+        """Run ``problem.n_runs`` independent IPOP-CMA-ES runs together, seeded by ``seed``."""
         cuda = self.device.type == "cuda"
         if cuda:
             torch.cuda.reset_peak_memory_stats(self.device)
@@ -128,6 +129,7 @@ class _IPOPBatch:
 
     # ---- the run --------------------------------------------------------------------------------
     def run(self) -> List[RunResult]:
+        """Run the batch to the end of every run's budget; one host synchronization per generation."""
         R, n = self.R, self.n
         self.lam = self._ints((R,), default_lambda(n))
         self.restarts = self._ints((R,))

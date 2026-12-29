@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The full VOA vs. VOA-GPU study. Resumable: re-run the same command after an interruption and
+# The full study: VOA vs. VOA-GPU and IPOP-CMA-ES vs. IPOP-CMA-ES-GPU. Resumable: re-run the same command after an interruption and
 # only the missing runs are executed.
 #
 #   scripts/run_paper_experiments.sh                 # every stage
@@ -20,14 +20,16 @@
 #   report   $OUT/REPORT.md and summary.csv
 #   figures  $OUT/figures/*.pdf|png
 #
-# Environment: OUT (results/paper), DIMS (30,100,1000), SHIFTED_DIMS (30), CPU_DIMS (30,100),
+# Environment: OUT (results/study), DIMS (30,100,1000), SHIFTED_DIMS (30), CPU_DIMS (30,100),
 #              WORKERS (CPU count - 1), DEVICE (cuda), BATCH_RUNS (30), SEED (20261221),
 #              SCALING_DEVICES ($DEVICE; e.g. cuda,cpu adds the batched code on the CPU),
-#              IPOP_DIMS (30), IPOP_REFERENCE / VOA_REFERENCE (1; 0 skips the NumPy reference runs
+#              IPOP_DIMS (30,100), IPOP_REFERENCE / VOA_REFERENCE (1; 0 skips the NumPy reference runs
 #              of the ipop / shifted stages, e.g. on a GPU VM that gets them from the CPU study).
 #
-# Cost of the voa stage (one CPU core per run): about 0.13 / 0.72 / 19 core-hours per function at
-# 30 / 100 / 1000D for 30 runs. With WORKERS=31 the full 1000D set takes about 10 hours.
+# Cost of the voa stage (one CPU core per run, Apple M5 Pro): about 0.01 / 0.07 / 3.2 core-hours per
+# function at 30 / 100 / 1000D for 30 runs, 52.5 core-hours in all; about 4 hours with 14 workers.
+# IPOP-CMA-ES (NumPy) needs about 9 core-hours in all (30D, 30D shifted, 100D).
+# Step-by-step replication of the paper: docs/REPRODUCING.md.
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$HERE"
@@ -38,7 +40,7 @@ OUT="${OUT:-results/study}"
 DIMS="${DIMS:-30,100,1000}"
 SHIFTED_DIMS="${SHIFTED_DIMS:-30}"
 CPU_DIMS="${CPU_DIMS:-30,100}"
-IPOP_DIMS="${IPOP_DIMS:-30}"
+IPOP_DIMS="${IPOP_DIMS:-30,100}"
 DEVICE="${DEVICE:-cuda}"
 BATCH_RUNS="${BATCH_RUNS:-30}"
 SEED="${SEED:-20261221}"
@@ -49,7 +51,7 @@ export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM
 EXTRA=()
 if [ "${QUICK:-0}" = "1" ]; then
   EXTRA=(--runs 3 --max-fes 20000)
-  OUT="${OUT}_quick"
+  [[ "$OUT" == *_quick ]] || OUT="${OUT}_quick"
 fi
 STAGES=("$@")
 [ $# -eq 0 ] && STAGES=(doctor gpu voa shifted cpu scaling ipop ipop-scaling profile report figures)

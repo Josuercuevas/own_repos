@@ -4,6 +4,9 @@
 #
 #   scripts/run_a100.sh 2>&1 | tee a100.log           # inside tmux; ends with "=== ALL DONE"
 #   OUT=results/study_ipop PART=ipop scripts/run_a100.sh  # only the IPOP-CMA-ES-GPU stages
+#   QUICK=1 scripts/run_a100.sh                       # 3 runs x 20,000 FEs: checks the pipeline in minutes
+#
+# Step 2 of the replication (docs/REPRODUCING.md). Any CUDA GPU works; the paper used one A100.
 #
 # $OUT (results/study) must already hold the CPU reference runs, VOA/ and IPOP-CMA-ES/, made on a
 # workstation: they are never run here. This script adds, on CUDA:
@@ -20,6 +23,7 @@ cd "$HERE"
 . .venv/bin/activate
 
 export OUT="${OUT:-results/study}"
+[ "${QUICK:-0}" = "1" ] && [[ "$OUT" != *_quick ]] && OUT="${OUT}_quick"   # pairs with QUICK=1 run_cpu_reference.sh
 PART="${PART:-all}"          # all | ipop (only the IPOP-CMA-ES stages)
 REFS=(VOA IPOP-CMA-ES)
 [ "$PART" = "ipop" ] && REFS=(IPOP-CMA-ES)
@@ -41,5 +45,5 @@ fi
 [ -f "$OUT/scaling-ipop/scaling.jsonl" ] || STAGES+=(ipop-scaling)
 STAGES+=(report figures)
 scripts/run_paper_experiments.sh "${STAGES[@]}" 2>&1 | tee -a "$OUT/a100_run.log"
-nvidia-smi --query-gpu=name,memory.total --format=csv > "$OUT/gpu.txt"
+if command -v nvidia-smi >/dev/null; then nvidia-smi --query-gpu=name,memory.total --format=csv > "$OUT/gpu.txt"; fi
 echo "=== ALL DONE ($(date '+%F %T')): $OUT"

@@ -62,10 +62,12 @@ class Problem:
 
     @property
     def remaining(self) -> int:
+        """Function evaluations left in the budget."""
         return self.max_fes - self.fes
 
     @property
     def best_error(self) -> float:
+        """|best f − f*| of the best point evaluated so far."""
         return abs(self.best_f - self.f_opt)
 
     def evaluate(self, X: np.ndarray) -> np.ndarray:
@@ -154,6 +156,7 @@ class VOA:
         self.config = config
 
     def run(self, problem: Problem, rng: np.random.Generator) -> RunResult:
+        """One run of VOA on ``problem`` until its FE budget is spent; all randomness comes from ``rng``."""
         c, n = self.config, problem.dim
         lo, hi = problem.lower, problem.upper
 

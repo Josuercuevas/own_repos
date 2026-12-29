@@ -44,6 +44,7 @@ from .result import RunResult
 
 @dataclass(frozen=True)
 class IPOPConfig:
+    """Settings of IPOP-CMA-ES; the defaults are those of Auger & Hansen (2005) and Hansen's tutorial."""
     sigma0_fraction: float = 0.3      # σ0 = fraction · (u − ℓ)
     tol_fun: float = 1e-12
     tol_x: float = 1e-12              # relative to σ0
@@ -61,6 +62,7 @@ def mirror(X: np.ndarray, lo: np.ndarray, hi: np.ndarray) -> np.ndarray:
 
 
 def default_lambda(n: int) -> int:
+    """Default initial population size of CMA-ES, ``4 + ⌊3 ln n⌋``."""
     return 4 + int(math.floor(3.0 * math.log(n)))
 
 
@@ -86,6 +88,7 @@ class IPOPCMAES:
         self.config = config
 
     def run(self, problem: Problem, rng: np.random.Generator) -> RunResult:
+        """One IPOP-CMA-ES run on ``problem`` until its FE budget is spent; randomness comes from ``rng``."""
         c, n = self.config, problem.dim
         lo, hi = problem.lower, problem.upper
         sigma0 = c.sigma0_fraction * float(hi[0] - lo[0])
