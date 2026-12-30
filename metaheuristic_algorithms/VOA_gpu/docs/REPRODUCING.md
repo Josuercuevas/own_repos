@@ -199,9 +199,16 @@ These are the paper's results; `tables/numbers.tex` holds every number quoted in
   85× overall and 101× at 1000D. That is 5.7× faster than an ideal 15-core execution.
 * IPOP-CMA-ES gains far less: 110 minutes against 9.2 core-hours.
 
-**Suitability.** Under one timing protocol, VOA's batched speed-up is of the same order as those of the
-four fixed-population algorithms, and IPOP-CMA-ES gains least: the work per iteration, not a fixed
-population size, decides the gain. The exact numbers are in the paper's `tables/suitability.tex`.
+**Suitability.** Each algorithm's speed-up is measured against its own one-core version, on the A100 VM.
+* With 30 runs at once, VOA's speed-up is in the range of GA, PSO, DE and ABC. At 100D, VOA reaches
+  15.6×, and the other four reach 4.8–20.1×.
+* With few runs, VOA gains the most. A single 1000D run is 21.6× faster than on one core. No other
+  algorithm exceeds 5.3×.
+* With hundreds of runs, the fixed-population algorithms gain the most, reaching 41–169× at 100D.
+  VOA levels off at about 40–70×, and at 1000D it is limited by GPU memory: 36 GB at 256 runs.
+* IPOP-CMA-ES reaches 3.0× at 30D and 8.6× at 100D with 30 runs.
+
+The exact numbers are in `results/study/speed/*/scaling.csv`.
 
 Your numbers will not be bit-identical to the paper's, for two reasons:
 * **GPU random numbers.** The GPU streams depend on the device type and PyTorch version.
