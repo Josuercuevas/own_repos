@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "voa-gpu"
 version = "0.2.0"
-description = "VOA and VOA-GPU: the continuous Virus Optimization Algorithm on the CPU and, batched, on a GPU (CUDA), with the experiments that compare them."
+description = "VOA-GPU: the Virus Optimization Algorithm and other metaheuristics (IPOP-CMA-ES, GA, PSO, DE, ABC), batched on GPUs with PyTorch and verified against their NumPy references."
 readme = "README.md"
 requires-python = ">=3.9"
 license = { text = "GPL-3.0-or-later" }

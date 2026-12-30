@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# The full study: VOA vs. VOA-GPU and IPOP-CMA-ES vs. IPOP-CMA-ES-GPU. Resumable: re-run the same command after an interruption and
-# only the missing runs are executed.
+# Every stage of the study: fidelity of VOA-GPU, IPOP-CMA-ES-GPU and the batched GA, PSO, DE and ABC
+# against their NumPy references, the speed studies, the report and the figures. Resumable: re-run the
+# same command after an interruption and only the missing runs are executed.
 #
 #   scripts/run_paper_experiments.sh                 # every stage
 #   scripts/run_paper_experiments.sh gpu report      # only some stages
@@ -21,7 +22,8 @@
 #            $BASELINE_DIMS (default 30,100) and shifted at $SHIFTED_DIMS; the batched code runs on
 #            $BASELINE_DEVICE (default $DEVICE)                 -> $OUT/GA/, $OUT/GA-GPU-<device>-float64/, ...
 #   speed    GPU-suitability comparison: VOA, GA, PSO, DE, ABC, IPOP-CMA-ES, each batched vs. its
-#            reference on one core, same grid, float64                    -> $OUT/speed/scaling*/
+#            reference on one core, same grid, float64, dims 30,100,1000 (IPOP-CMA-ES: $IPOP_SPEED_DIMS)
+#            -> $OUT/speed/scaling*/   Run it on an otherwise idle machine.
 #   report   $OUT/REPORT.md and summary.csv
 #   figures  $OUT/figures/*.pdf|png
 #
@@ -29,10 +31,15 @@
 #              WORKERS (CPU count - 1), DEVICE (cuda), BATCH_RUNS (30), SEED (20261221),
 #              SCALING_DEVICES ($DEVICE; e.g. cuda,cpu adds the batched code on the CPU),
 #              IPOP_DIMS (30,100), IPOP_REFERENCE / VOA_REFERENCE (1; 0 skips the NumPy reference runs
-#              of the ipop / shifted stages, e.g. on a GPU VM that gets them from the CPU study).
+#              of the ipop / shifted stages, e.g. on a GPU VM that gets them from the CPU study),
+#              IPOP_SCALING_FES (100000), BASELINE_DIMS (30,100), BASELINE_DEVICE ($DEVICE),
+#              IPOP_SPEED_DIMS (30,100; add 1000 to time IPOP-CMA-ES at 1000D in the speed stage, which
+#              the paper does not do: about a day on an A100, limited to R <= 30 by memory),
+#              QUICK (0; 1 = 3 runs x 20,000 FEs into ${OUT}_quick).
 #
 # Cost of the voa stage (one CPU core per run, Apple M5 Pro): about 0.01 / 0.07 / 3.2 core-hours per
-# function at 30 / 100 / 1000D for 30 runs, 52.5 core-hours in all; about 4 hours with 14 workers.
+# function at 30 / 100 / 1000D for 30 runs, 52.5 core-hours in all; about 4 hours with 14 workers
+# (all of step 1, with IPOP-CMA-ES and the baselines: about 5 hours).
 # IPOP-CMA-ES (NumPy) needs about 9 core-hours in all (30D, 30D shifted, 100D).
 # Step-by-step replication of the paper: docs/REPRODUCING.md.
 set -euo pipefail
@@ -47,6 +54,7 @@ SHIFTED_DIMS="${SHIFTED_DIMS:-30}"
 CPU_DIMS="${CPU_DIMS:-30,100}"
 IPOP_DIMS="${IPOP_DIMS:-30,100}"
 BASELINE_DIMS="${BASELINE_DIMS:-30,100}"
+IPOP_SPEED_DIMS="${IPOP_SPEED_DIMS:-30,100}"
 DEVICE="${DEVICE:-cuda}"
 BATCH_RUNS="${BATCH_RUNS:-30}"
 SEED="${SEED:-20261221}"
@@ -60,7 +68,7 @@ if [ "${QUICK:-0}" = "1" ]; then
   [[ "$OUT" == *_quick ]] || OUT="${OUT}_quick"
 fi
 STAGES=("$@")
-[ $# -eq 0 ] && STAGES=(doctor gpu voa shifted cpu scaling ipop ipop-scaling profile report figures)
+[ $# -eq 0 ] && STAGES=(doctor gpu voa shifted cpu scaling ipop ipop-scaling profile baselines speed report figures)
 
 gpu() {  # gpu <dims> [more args]: VOA-GPU on $DEVICE, both precisions
   voa-gpu gpu --out "$OUT" --dims "$1" --device "$DEVICE" --dtypes float64,float32 \
@@ -97,6 +105,9 @@ for stage in "${STAGES[@]}"; do
                done
              done ;;
     ipop-scaling)
+             # scaling.csv is written when the series is complete; a partial series is measured again
+             if [ -f "$OUT/scaling-ipop/scaling.csv" ]; then echo "  ipop-scaling: done"; continue; fi
+             rm -f "$OUT/scaling-ipop/scaling.jsonl"
              if [ "${QUICK:-0}" = "1" ]; then
                voa-gpu scaling --algorithm ipop --out "$OUT" --devices "$DEVICE" --dtypes float64 \
                  --functions sphere --dims 30,100 --batch-sizes 1,30 --max-fes 20000 --voa-runs 1
@@ -128,7 +139,7 @@ for stage in "${STAGES[@]}"; do
                folder="$OUT/speed/scaling"; [ "$a" = voa ] || folder="$OUT/speed/scaling-$a"
                [ -f "$folder/DONE" ] && { echo "  $a: done"; continue; }
                rm -f "$folder/scaling.jsonl"            # an interrupted series is measured again
-               dims=30,100,1000; [ "$a" = ipop ] && dims=30,100   # full-covariance CMA-ES: no 1000D
+               dims=30,100,1000; [ "$a" = ipop ] && dims="$IPOP_SPEED_DIMS"   # full-covariance CMA-ES
                if [ "${QUICK:-0}" = "1" ]; then
                  voa-gpu scaling --algorithm "$a" --out "$OUT/speed" --devices "$DEVICE" --dtypes float64 \
                    --functions sphere --dims 30 --batch-sizes 1,30 --max-fes 20000 --voa-runs 1
@@ -139,7 +150,10 @@ for stage in "${STAGES[@]}"; do
                fi
                touch "$folder/DONE"
              done ;;
-    scaling) if [ "${QUICK:-0}" = "1" ]; then
+    scaling) # scaling.csv is written when the series is complete; a partial series is measured again
+             if [ -f "$OUT/scaling/scaling.csv" ]; then echo "  scaling: done"; continue; fi
+             rm -f "$OUT/scaling/scaling.jsonl"
+             if [ "${QUICK:-0}" = "1" ]; then
                voa-gpu scaling --out "$OUT" --devices "$DEVICE" --dims 30,100 --batch-sizes 1,8,32 \
                  --max-fes 20000 --voa-runs 1
              else

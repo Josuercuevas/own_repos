@@ -1,18 +1,25 @@
-"""Statistical comparison of VOA-GPU with VOA (the original algorithm, ``voa.cpu``); writes REPORT.md.
+"""Statistics of the study; writes REPORT.md, summary.csv and speed_summary.csv.
 
-For every result set, (dimension, shift, budget) and function:
+Fidelity (every batched result set ``<X>-GPU-<device>-<dtype>`` against its reference ``<X>``: VOA,
+IPOP-CMA-ES, GA, PSO, DE or ABC), for every (dimension, shift, budget) and function:
 
 * raw statistics of the absolute error |F(x) - F(x*)| (mean, SD, median, best, worst);
 * the test statistic uses the CEC convention: errors below ``SOLVED`` = 1e-8 count as solved and
   are set to 1e-8. Below that level, differences reflect the floating-point format (float64 vs
   float32, flush-to-zero), not the algorithm;
-* two-sided Mann-Whitney U against the VOA, Holm-corrected over all comparisons of the
+* two-sided Mann-Whitney U against the reference, Holm-corrected over all comparisons of the
   result set; Vargha-Delaney A12 with its magnitude (negligible < 0.06 <= small < 0.14 <= medium
   < 0.21 <= large, as |A12 - 0.5|);
 * the verdict: '=' (no significant difference after Holm), 'better' or 'worse';
-* the mean number of replications (iterations) of each implementation: a check on the population
-  dynamics that does not depend on the error values;
-* mean seconds per run and the speed-up over the VOA.
+* the mean number of iterations of each implementation (replications for VOA, generations for the
+  others): a check on the search dynamics that does not depend on the error values;
+* mean seconds per run and the speed-up over the reference.
+
+GPU suitability (``<out>/speed/scaling*/``, written by ``voa-gpu scaling`` in the ``speed`` stage):
+the speed-up of each algorithm's batched version over its own one-core reference, median over the
+functions, per dimension and number of concurrent runs R. Different algorithms are compared only by
+this speed-up, never by solution quality. The paper's equivalence tests (TOST, bootstrap intervals)
+are computed by the paper's scripts/make_assets.py from the same files.
 """
 from __future__ import annotations
 
@@ -152,13 +159,18 @@ def _dissertation(dim: int, shifted: bool, max_fes: int, fn: str) -> Optional[fl
 
 
 def write_report(out: Path) -> Path:
-    """Write ``out/REPORT.md`` and ``out/summary.csv``: every result set against its reference
-    (VOA-GPU-* and IPOP-CMA-ES against VOA, IPOP-CMA-ES-GPU-* against IPOP-CMA-ES), per case."""
+    """Write ``out/REPORT.md`` and ``out/summary.csv``: every batched result set against its reference,
+    per case; then, if ``out/speed/`` exists, the GPU-suitability comparison (``speed_summary.csv``)."""
     from .benchmarks import FUNCTION_ORDER
 
     runs = load_all(out)
     if not runs:
-        raise SystemExit(f"no runs.jsonl found under {out}/*/")
+        speed = speed_section(out)
+        if not speed:
+            raise SystemExit(f"no runs.jsonl found under {out}/*/ and no speed/ study")
+        report = out / "REPORT.md"            # only the speed comparison (e.g. PART=speed)
+        report.write_text("\n".join(["# GPU suitability"] + speed[2:]) + "\n")
+        return report
     rows = compare(summarise(runs))
     order = {f: i for i, f in enumerate(FUNCTION_ORDER)}
     rows.sort(key=lambda r: (r["algorithm"], r["dim"], r["shifted"], r["max_fes"], order.get(r["function"], 99)))
@@ -216,6 +228,8 @@ def write_report(out: Path) -> Path:
                 f"{r['a12']:.2f} {r['a12_magnitude']} | {r['verdict']} | "
                 f"{r['ref_iterations']:.0f} / {r['iterations']:.0f} | ×{r['speedup']:.1f} |")
 
+    L += speed_section(out)
+
     failures = sorted(out.glob("*/failures.jsonl"))
     if failures:
         L += ["", "## Failed batches", ""]
@@ -230,3 +244,51 @@ def write_report(out: Path) -> Path:
             w.writeheader()
             w.writerows(rows)
     return report
+
+
+def speed_summary(out: Path) -> List[Dict]:
+    """Rows (algorithm, dim, R, median speed-up over the functions, functions) of the GPU-suitability
+    comparison in ``out/speed/scaling*/scaling.jsonl``. The speed-up of one point is the time per run
+    of the algorithm's reference on one core divided by that of its batched version (float64), both
+    measured on the same machine. Points that ran out of memory are left out."""
+    rows = []
+    for f in sorted((out / "speed").glob("scaling*/scaling.jsonl")):
+        pts: Dict[Tuple[str, int, int], List[float]] = defaultdict(list)
+        for r in load_runs(f):
+            if r.get("out_of_memory") or r.get("dtype") != "float64" or not r.get("voa_seconds_per_run"):
+                continue
+            alg = str(r["algorithm"]).replace("-GPU", "")
+            pts[(alg, int(r["dim"]), int(r["concurrent_runs"]))].append(
+                r["voa_seconds_per_run"] / r["seconds_per_run"])
+        for (alg, d, R), v in sorted(pts.items()):
+            rows.append({"algorithm": alg, "dim": d, "concurrent_runs": R,
+                         "median_speedup": float(np.median(v)), "functions": len(v)})
+    return rows
+
+
+def speed_section(out: Path) -> List[str]:
+    """The REPORT.md section of the GPU-suitability comparison (empty without ``out/speed/``); also
+    writes ``out/speed_summary.csv``."""
+    rows = speed_summary(out)
+    if not rows:
+        return []
+    with (out / "speed_summary.csv").open("w", newline="") as fh:
+        w = csv.DictWriter(fh, fieldnames=list(rows[0].keys()))
+        w.writeheader()
+        w.writerows(rows)
+    Rs = sorted({r["concurrent_runs"] for r in rows})
+    algs = list(dict.fromkeys(r["algorithm"] for r in rows))
+    by = {(r["algorithm"], r["dim"], r["concurrent_runs"]): r["median_speedup"] for r in rows}
+    L = ["", "## GPU suitability: speed-up over one CPU core (`speed/`)", "",
+         "Each algorithm's batched version against its own reference on one core of the same machine, "
+         "float64, median over the functions; R = concurrent runs. Values below 1 mean the batched "
+         "version is slower. Speed only: different algorithms are never compared by solution quality."]
+    for d in sorted({r["dim"] for r in rows}):
+        L += ["", f"**{d}D**", "", "| Algorithm | " + " | ".join(f"R={R}" for R in Rs) + " |",
+              "|---|" + "---|" * len(Rs)]
+        for a in algs:
+            cells = [f"{by[(a, d, R)]:.2f}" if (a, d, R) in by else "–" for R in Rs]
+            if any(c != "–" for c in cells):
+                L.append(f"| {a} | " + " | ".join(cells) + " |")
+    return L
+

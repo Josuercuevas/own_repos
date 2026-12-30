@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# One-time setup on the GPU machine: creates VOA_gpu/.venv, installs PyTorch and this package
-# (which contains both VOA and VOA-GPU), then runs `voa-gpu doctor`.
+# One-time setup on any machine of the study (CPU or GPU): creates VOA_gpu/.venv, installs PyTorch
+# and this package (all algorithms, references and batched versions), then runs `voa-gpu doctor`.
 #
-#   scripts/setup_env.sh                    # PyTorch default wheel (Linux: CUDA 12.x runtime bundled)
-#   TORCH_INDEX=cu118 scripts/setup_env.sh  # older NVIDIA driver: pick the wheel for its CUDA version
+#   scripts/setup_env.sh                    # PyTorch default wheel (Linux: the CUDA runtime is bundled)
+#   TORCH_INDEX=cu126 scripts/setup_env.sh  # older NVIDIA driver: pick a wheel whose CUDA version it supports
 #   TORCH_INDEX=cpu   scripts/setup_env.sh  # no GPU
 #   PYTHON=python3.11 scripts/setup_env.sh  # choose the interpreter (>= 3.9)
 #
@@ -33,6 +33,7 @@ pip install -e ".[dev]"
 python -c "import torch; print('torch', torch.__version__, '| CUDA build', torch.version.cuda, '| GPU available', torch.cuda.is_available())"
 voa-gpu doctor
 echo
-echo "Next: source .venv/bin/activate && pytest     (fast tests, CUDA ones included)"
-echo "      pytest -m slow                          (VOA-GPU vs VOA distributions, ~10 min)"
-echo "      scripts/run_paper_experiments.sh"
+echo "Next: source .venv/bin/activate && pytest     (all tests, ~1 min; CUDA ones only on a GPU)"
+echo "      scripts/run_cpu_reference.sh            (step 1, on a multi-core CPU machine)"
+echo "      scripts/run_a100.sh                     (step 2, on the GPU machine)"
+echo "      Step by step: docs/REPRODUCING.md"

@@ -1,9 +1,15 @@
-"""VOA and VOA-GPU: the continuous Virus Optimization Algorithm on the CPU and, batched, on a GPU.
+"""Batched (GPU) metaheuristics and the NumPy references they are verified against.
 
-* :class:`VOA` (``voa.cpu``): the original algorithm, NumPy, one run at a time. The baseline.
-* :class:`VOAGPU` (``voa.gpu``): the same algorithm, many runs at once on a PyTorch device.
+* :class:`VOA` (``voa.cpu``): the original continuous Virus Optimization Algorithm, NumPy, one run at
+  a time. :class:`VOAGPU` (``voa.gpu``): the same algorithm, many runs at once on a PyTorch device.
+* :class:`IPOPCMAES` (``voa.ipop``) and :class:`IPOPGPU` (``voa.ipop_gpu``): IPOP-CMA-ES, the second
+  algorithm whose population changes size during a run.
+* :class:`GA`, :class:`PSO`, :class:`DE`, :class:`ABC` (``voa.baselines``) and their batched versions
+  :class:`GAGPU`, :class:`PSOGPU`, :class:`DEGPU`, :class:`ABCGPU` (``voa.baselines_gpu``): the
+  fixed-population algorithms of the speed comparison.
 
-Both share :class:`VOAConfig`, the benchmark definitions and :class:`RunResult`.
+All share the benchmark definitions (``voa.benchmarks``) and :class:`RunResult`. The experiments are
+in ``voa.experiments``, the statistics in ``voa.analysis`` and the command line in ``voa.cli``.
 """
 import os
 
@@ -24,8 +30,11 @@ from .cpu import VOA, Problem
 from .gpu import VOAGPU, BatchProblem, BatchResult, optimize
 from .ipop import IPOPCMAES, IPOPConfig
 from .ipop_gpu import IPOPGPU
+from .baselines import ABC, DE, GA, PSO, ABCConfig, DEConfig, GAConfig, PSOConfig
+from .baselines_gpu import ABCGPU, DEGPU, GAGPU, PSOGPU
 from .result import RunResult
 
-__all__ = ["IPOPCMAES", "IPOPConfig", "IPOPGPU", "BENCHMARKS", "FUNCTION_ORDER", "Benchmark", "get_benchmark", "random_shift", "VOAConfig",
+__all__ = ["GA", "PSO", "DE", "ABC", "GAConfig", "PSOConfig", "DEConfig", "ABCConfig",
+           "GAGPU", "PSOGPU", "DEGPU", "ABCGPU", "IPOPCMAES", "IPOPConfig", "IPOPGPU", "BENCHMARKS", "FUNCTION_ORDER", "Benchmark", "get_benchmark", "random_shift", "VOAConfig",
            "VOA", "Problem", "VOAGPU", "BatchProblem", "BatchResult", "optimize", "RunResult"]
 __version__ = "0.2.0"

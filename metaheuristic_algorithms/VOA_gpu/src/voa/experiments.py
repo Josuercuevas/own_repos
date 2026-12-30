@@ -1,6 +1,8 @@
-"""Experiments of the VOA-GPU study: VOA vs. VOA-GPU on the dissertation protocol, and the speed study.
+"""Experiments of the study: every batched algorithm against its reference on the dissertation
+protocol, and the speed studies.
 
-Two algorithms, each with a reference and a batched implementation:
+Six algorithms, each with a reference and a batched implementation (``algorithm`` = voa, ipop, ga,
+pso, de or abc):
 
 * **VOA**: the original continuous Virus Optimization Algorithm, NumPy, CPU, one run per process
   (``voa.cpu.VOA``). The baseline.
@@ -9,23 +11,30 @@ Two algorithms, each with a reference and a batched implementation:
 * **IPOP-CMA-ES** (``voa.ipop``) and **IPOP-CMA-ES-GPU** (``voa.ipop_gpu``): the second algorithm,
   whose population also changes size during a run (at its restarts). It is run with the same
   protocol, budgets and instances; select it with ``algorithm="ipop"``.
+* **GA, PSO, DE, ABC** (``voa.baselines``) and their batched versions (``voa.baselines_gpu``): the
+  fixed-population algorithms of the speed comparison; result sets ``GA``, ``GA-GPU-<device>-<dtype>``...
 
-Output layout (one folder per study, e.g. ``results/paper``)::
+Output layout (one folder per study, ``results/study``)::
 
-    results/paper/
+    results/study/
       VOA/                    runs.jsonl metadata.json   VOA (original), CPU
       VOA-GPU-cuda-float64/   runs.jsonl metadata.json   VOA-GPU on the GPU, float64
       VOA-GPU-cuda-float32/   ...                        VOA-GPU on the GPU, float32 (speed mode)
-      VOA-GPU-cpu-float64/    ...                        VOA-GPU code on the CPU (no GPU): separates the
-                                                         gain of the restructuring from the hardware
-      scaling/                scaling.jsonl scaling.csv  time vs. dimension and concurrent runs
-      figures/  REPORT.md  summary.csv                   written by ``voa-gpu report`` / ``figures``
+      VOA-GPU-cpu-float64/    ...                        VOA-GPU code on the CPU (optional stage ``cpu``;
+                                                         not part of the paper's run)
+      IPOP-CMA-ES/ IPOP-CMA-ES-GPU-cuda-float64/         IPOP-CMA-ES and its batched version
+      GA/ GA-GPU-<device>-float64/ ... ABC/ ...          the fixed-population baselines
+      scaling/ scaling-ipop/  scaling.jsonl scaling.csv  time vs. dimension and concurrent runs
+      speed/scaling*/                                    the six-algorithm speed comparison
+      profile/eigh.jsonl                                 batched eigendecomposition timings
+      figures/  REPORT.md  summary.csv speed_summary.csv written by ``voa-gpu report`` / ``figures``
 
 Records are appended as runs finish; re-running a command skips completed runs (resumable).
 Seeds: every VOA run has its own seed from (base seed, function, dimension, run, shifted); every
 VOA-GPU batch has one from (base seed, function, dimension, first run, batch size, shifted). Shifted
 instances depend only on (base seed, function, dimension, run), so VOA and VOA-GPU solve the same
-shifted instances.
+shifted instances. The other algorithms are seeded the same way, with the algorithm in the key, and
+see the same shifted instances.
 """
 from __future__ import annotations
 
@@ -90,7 +99,9 @@ def load_runs(path: Path) -> List[Dict]:
 
 
 def _write_metadata(folder: Path, extra: Dict) -> None:
-    meta = {"voa_gpu_version": __version__, "command": " ".join(sys.argv),
+    # the program name without its directory, so that no local path (user name) is recorded
+    command = " ".join([Path(sys.argv[0]).name] + sys.argv[1:]) if sys.argv else ""
+    meta = {"voa_gpu_version": __version__, "command": command,
             "started": time.strftime("%Y-%m-%d %H:%M:%S"), **extra}
     (folder / "metadata.json").write_text(json.dumps(meta, indent=2, default=str))
 
@@ -163,8 +174,9 @@ def execute_voa(task: VoaTask) -> Dict:
 
 def run_voa(out: Path, functions: Sequence[str], dims: Sequence[int], runs: int, max_fes: Optional[int],
             shifted: bool, base_seed: int, workers: int, algorithm: str = "voa") -> Path:
-    """The reference implementation (VOA, or IPOP-CMA-ES with ``algorithm="ipop"``), one run per
-    process, ``workers`` processes (single-threaded NumPy)."""
+    """The reference implementation of ``algorithm`` (voa, ipop, ga, pso, de or abc: VOA,
+    IPOP-CMA-ES or a fixed-population baseline), one run per process, ``workers`` processes
+    (single-threaded NumPy)."""
     from concurrent.futures import ProcessPoolExecutor, as_completed
 
     name = ALGORITHMS[algorithm][0]
@@ -298,8 +310,10 @@ def run_gpu(out: Path, functions: Sequence[str], dims: Sequence[int], runs: int,
             shifted: bool, base_seed: int, device: str, dtype: str, batch_runs: int,
             width_multiple: int = 1, label: Optional[str] = None, workers: int = 1,
             algorithm: str = "voa") -> Path:
-    """VOA-GPU (or IPOP-CMA-ES-GPU with ``algorithm="ipop"``) on ``device``. ``workers > 1`` (CPU only) executes batches in that many processes with
-    one thread each: the way to use a multi-core CPU without a GPU. On a GPU keep ``workers = 1``."""
+    """The batched version of ``algorithm`` (VOA-GPU, IPOP-CMA-ES-GPU, GA-GPU, PSO-GPU, DE-GPU or
+    ABC-GPU) on ``device``, in batches of ``batch_runs`` runs. ``workers > 1`` (CPU only) executes
+    batches in that many processes with one thread each: the way to use a multi-core CPU without a
+    GPU. On a GPU keep ``workers = 1``."""
     dev = resolve_device(device)
     dt = resolve_dtype(dtype, dev)
     if workers > 1 and dev.type != "cpu":
@@ -380,10 +394,13 @@ def run_gpu(out: Path, functions: Sequence[str], dims: Sequence[int], runs: int,
 def run_scaling(out: Path, functions: Sequence[str], dims: Sequence[int], batch_sizes: Sequence[int],
                 max_fes: int, devices: Sequence[str], dtypes: Sequence[str], voa_runs: int,
                 base_seed: int, width_multiple: int = 1, algorithm: str = "voa") -> Path:
-    """Wall-clock time per run vs. dimension and number of concurrent runs. Speed-up = VOA seconds
-    per run (NumPy, one run, one process) / VOA-GPU seconds per run (batch time / runs in batch).
-    ``voa_runs = 0`` skips VOA. With ``algorithm="ipop"`` the same for IPOP-CMA-ES (reference) and
-    IPOP-CMA-ES-GPU, written to ``scaling-ipop/``."""
+    """Wall-clock time per run vs. dimension and number of concurrent runs, for one algorithm.
+
+    Speed-up = reference seconds per run (NumPy, one run, one process; ``voa_runs`` runs timed per
+    function and dimension, 0 skips them) / batched seconds per run (batch time / runs in batch). The
+    column keeps the historical name ``voa_seconds_per_run`` for every algorithm. VOA writes to
+    ``scaling/``, any other ``algorithm`` (ipop, ga, pso, de, abc) to ``scaling-<algorithm>/``. A
+    batch that does not fit in device memory is recorded with ``out_of_memory`` and skipped."""
     ref_name, gpu_name = ALGORITHMS[algorithm]
     folder = out / ("scaling" if algorithm == "voa" else f"scaling-{algorithm}")
     folder.mkdir(parents=True, exist_ok=True)

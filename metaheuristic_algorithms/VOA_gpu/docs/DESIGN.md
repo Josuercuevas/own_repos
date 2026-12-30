@@ -15,7 +15,7 @@ Names used everywhere (code, result folders, report, figures):
 | **VOA** | `VOA/` | the original continuous VOA (Dissertation Ch. 3), NumPy, one run per CPU process (`voa.cpu.VOA`) |
 | **VOA-GPU** | `VOA-GPU-cuda-float64/` | the batched implementation (`voa.gpu.VOAGPU`) on an NVIDIA GPU, double precision |
 | | `VOA-GPU-cuda-float32/` | the same, single precision |
-| | `VOA-GPU-cpu-float64/` | the same code on the CPU. It separates the gain of restructuring the algorithm from the gain of the GPU |
+| | `VOA-GPU-cpu-float64/` | the same code on the CPU (optional stage `cpu`, not part of the paper's run). It separates the gain of restructuring the algorithm from the gain of the GPU |
 | **IPOP-CMA-ES** | `IPOP-CMA-ES/` | CMA-ES with restarts and increasing population (Auger & Hansen 2005), NumPy, one run per CPU process (`voa.ipop.IPOPCMAES`) |
 | **IPOP-CMA-ES-GPU** | `IPOP-CMA-ES-GPU-cuda-float64/` | its batched implementation (`voa.ipop_gpu.IPOPGPU`), double precision |
 
@@ -154,8 +154,11 @@ seed. The same batch on the same hardware and software reproduces bit-for-bit.
 | `gpu.py` | VOA-GPU: `BatchProblem`, `child_parent_index`, `antivirus_keep`, memory model, `VOAGPU`, `optimize` |
 | `ipop.py` | IPOP-CMA-ES: `IPOPConfig`, `mirror` (box handling), `strategy_parameters`, `IPOPCMAES` |
 | `ipop_gpu.py` | IPOP-CMA-ES-GPU: `IPOPGPU` (ragged λ, per-run strategy parameters, batched `eigh`) |
-| `experiments.py` | resumable runners `run_voa`, `run_gpu`, `run_scaling` (`algorithm="voa"` or `"ipop"`); seeds and shifts |
-| `analysis.py` | Mann–Whitney, Holm, A12; `REPORT.md`, `summary.csv`; each set against its reference (`reference_of`) |
+| `baselines.py` | GA, PSO, DE, ABC (NumPy) and their configurations; the module docstring specifies both versions |
+| `baselines_gpu.py` | `GAGPU`, `PSOGPU`, `DEGPU`, `ABCGPU`: the same operators on `(R, N, n)` tensors, all runs in lock-step |
+| `device.py` | device and precision selection, synchronised timer, environment report |
+| `experiments.py` | resumable runners `run_voa`, `run_gpu`, `run_scaling` (`algorithm` = voa, ipop, ga, pso, de or abc); seeds and shifts |
+| `analysis.py` | Mann–Whitney, Holm, A12; `REPORT.md`, `summary.csv`; each set against its reference (`reference_of`); the speed summary of `speed/` (`speed_summary.csv`) |
 | `figures.py` | convergence, error distributions, speed-up |
 | `cli.py` | `voa-gpu doctor / voa / gpu / scaling / report / figures` |
 
@@ -183,6 +186,11 @@ seed. The same batch on the same hardware and software reproduces bit-for-bit.
   mirroring map; a function that projection makes flat is solved with mirroring; the mean stays
   in the box on a shifted problem; ragged λ in one batch; batched and reference final errors have
   the same distribution.
+* `test_baselines.py`: GA, PSO, DE and ABC, reference against batched: exact budgets and
+  reproducibility, the distinct random indices of DE and ABC, the first-per-group selection, and the
+  distributions of the final errors.
+* `test_experiments.py`: the pipeline: batching, seeding, shifted instances, resuming, report,
+  figures and the command line. `test_speed_summary.py`: the speed summary of `REPORT.md`.
 
 During development, with 300 and 1,000 runs per side, no difference was found (p ≥ 0.15 on
 every quantity). The full protocol is the final evidence: no float64 case of either algorithm
@@ -214,8 +222,8 @@ computed from `runs.jsonl` by the paper's `scripts/make_assets.py`.
 * VOA time per run = wall time of one run in one single-threaded process;
 * VOA-GPU time per run = batch wall time / runs in the batch. The timer synchronises the device,
   and a warm-up run comes first;
-* the scaling study varies dimension (30/100/1000), batch size (1 … 128), precision and device,
-  and reports seconds per run and the speed-up over VOA.
+* the scaling study varies dimension (30/100/1000), batch size (1 … 256), precision and device,
+  and reports seconds per run and the speed-up over the reference.
 
 Every `metadata.json` records the GPU, driver, CUDA, PyTorch and CPU, so report them. Consumer
 GPUs run float64 at 1/32–1/64 of float32 speed, while A100/H100 run it at 1/2. The float64/float32

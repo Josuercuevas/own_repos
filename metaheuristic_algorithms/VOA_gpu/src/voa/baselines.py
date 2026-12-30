@@ -43,6 +43,7 @@ from .result import RunResult
 
 @dataclass(frozen=True)
 class GAConfig:
+    """Real-coded generational GA: binary tournament, SBX crossover, polynomial mutation, elitism."""
     pop_size: int = 100
     crossover_prob: float = 0.9
     eta_c: float = 20.0
@@ -51,6 +52,7 @@ class GAConfig:
 
 @dataclass(frozen=True)
 class PSOConfig:
+    """Global-best PSO with Clerc's constriction coefficients and a velocity clamp."""
     swarm_size: int = 40
     w: float = 0.7298
     c1: float = 1.49618
@@ -60,6 +62,7 @@ class PSOConfig:
 
 @dataclass(frozen=True)
 class DEConfig:
+    """DE/rand/1/bin with fixed scale factor F and crossover rate CR."""
     pop_size: int = 100
     F: float = 0.5
     CR: float = 0.9
@@ -67,6 +70,7 @@ class DEConfig:
 
 @dataclass(frozen=True)
 class ABCConfig:
+    """Artificial bee colony: SN food sources, employed and onlooker phases, one scout per cycle."""
     n_sources: int = 50
     limit_factor: int = 50       # limit = limit_factor · n (Karaboga & Basturk: SN · D)
 
@@ -101,6 +105,7 @@ def distinct_indices(rng: np.random.Generator, N: int, i: np.ndarray, k: int) ->
 
 
 def abc_fitness(F: np.ndarray) -> np.ndarray:
+    """ABC's fitness of objective values F: 1 / (1 + F) for F >= 0, 1 + |F| otherwise."""
     with np.errstate(divide="ignore", over="ignore"):
         return np.where(F >= 0, 1.0 / (1.0 + F), 1.0 + np.abs(F))
 
