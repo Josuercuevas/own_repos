@@ -1,0 +1,38 @@
+[
+  {
+    "time": "2026-12-27T16:14:11-0600",
+    "command": "/Users/josuercuevas/.venvs/dvoa/bin/dvoa-bench run --out results/main --suite test --params results/tuning/tuned.json --workers 14",
+    "dvoa_version": "1.0.0.dev0",
+    "python": "3.9.6",
+    "numpy": "2.0.2",
+    "numba": "0.60.0",
+    "scipy": "1.13.1",
+    "platform": "macOS-26.7.3-arm64-arm-64bit",
+    "machine": "arm64",
+    "tasks": 144000,
+    "to_run": 144000,
+    "stage": "run",
+    "suite": "test",
+    "params_file": "results/tuning/tuned.json",
+    "algorithms": "dvoa,ils,ma,sa,lahc,mls",
+    "kinds": "tsp,cvrp,qap,gap,top,pfsp,mkp"
+  },
+  {
+    "time": "2026-12-30T17:47:56-0600",
+    "command": "/Users/josuercuevas/.venvs/dvoa/bin/dvoa-bench run --out results/main --suite test --params results/tuning/tuned.json --workers 14",
+    "dvoa_version": "1.0.0.dev0",
+    "python": "3.9.6",
+    "numpy": "2.0.2",
+    "numba": "0.60.0",
+    "scipy": "1.13.1",
+    "platform": "macOS-26.7.3-arm64-arm-64bit",
+    "machine": "arm64",
+    "tasks": 144000,
+    "to_run": 0,
+    "stage": "run",
+    "suite": "test",
+    "params_file": "results/tuning/tuned.json",
+    "algorithms": "dvoa,ils,ma,sa,lahc,mls",
+    "kinds": "tsp,cvrp,qap,gap,top,pfsp,mkp"
+  }
+]

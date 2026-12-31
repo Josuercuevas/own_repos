@@ -634,3 +634,393 @@ tsp,u1432,152970,min,optimal,https://raw.githubusercontent.com/mastqe/tsplib/mas
 qap,esc128,64,min,unknown,https://coral.ise.lehigh.edu/wp-content/uploads/2014/07/qapsoln.tar.gz
 qap,tai150b,498896643,min,unknown,https://coral.ise.lehigh.edu/wp-content/uploads/2014/07/qapsoln.tar.gz
 qap,tho150,8133398,min,unknown,https://coral.ise.lehigh.edu/wp-content/uploads/2014/07/qapsoln.tar.gz
+pfsp,ta001,1278,min,optimal,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta002,1359,min,optimal,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta003,1081,min,optimal,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta004,1293,min,optimal,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta005,1235,min,optimal,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta006,1195,min,optimal,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta007,1234,min,optimal,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta008,1206,min,optimal,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta009,1230,min,optimal,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta010,1108,min,optimal,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta011,1582,min,optimal,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta012,1659,min,optimal,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta013,1496,min,optimal,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta014,1377,min,optimal,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta015,1419,min,optimal,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta016,1397,min,optimal,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta017,1484,min,optimal,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta018,1538,min,optimal,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta019,1593,min,optimal,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta020,1591,min,optimal,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta021,2297,min,optimal,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta022,2099,min,optimal,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta023,2326,min,optimal,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta024,2223,min,optimal,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta025,2291,min,optimal,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta026,2226,min,optimal,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta027,2273,min,optimal,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta028,2200,min,optimal,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta029,2237,min,optimal,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta030,2178,min,optimal,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta031,2724,min,optimal,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta032,2834,min,optimal,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta033,2621,min,optimal,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta034,2751,min,optimal,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta035,2863,min,optimal,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta036,2829,min,optimal,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta037,2725,min,optimal,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta038,2683,min,optimal,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta039,2552,min,optimal,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta040,2782,min,optimal,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta041,2991,min,optimal,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta042,2867,min,optimal,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta043,2839,min,optimal,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta044,3063,min,optimal,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta045,2976,min,optimal,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta046,3006,min,optimal,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta047,3093,min,optimal,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta048,3037,min,optimal,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta049,2897,min,optimal,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta050,3065,min,optimal,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta051,3846,min,best_known,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta052,3699,min,optimal,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta053,3640,min,optimal,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta054,3719,min,best_known,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta055,3610,min,best_known,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta056,3679,min,optimal,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta057,3704,min,optimal,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta058,3691,min,optimal,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta059,3741,min,best_known,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta060,3755,min,best_known,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta061,5493,min,optimal,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta062,5268,min,optimal,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta063,5175,min,optimal,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta064,5014,min,optimal,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta065,5250,min,optimal,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta066,5135,min,optimal,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta067,5246,min,optimal,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta068,5094,min,optimal,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta069,5448,min,optimal,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta070,5322,min,optimal,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta071,5770,min,optimal,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta072,5349,min,optimal,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta073,5676,min,optimal,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta074,5781,min,optimal,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta075,5467,min,optimal,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta076,5303,min,optimal,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta077,5595,min,optimal,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta078,5617,min,optimal,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta079,5871,min,optimal,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta080,5845,min,optimal,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta081,6171,min,best_known,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta082,6183,min,optimal,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta083,6252,min,optimal,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta084,6254,min,optimal,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta085,6285,min,best_known,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta086,6329,min,best_known,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta087,6223,min,best_known,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta088,6357,min,best_known,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta089,6246,min,best_known,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta090,6404,min,optimal,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta091,10862,min,optimal,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta092,10480,min,optimal,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta093,10922,min,optimal,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta094,10889,min,optimal,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta095,10524,min,optimal,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta096,10329,min,optimal,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta097,10854,min,optimal,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta098,10730,min,optimal,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta099,10438,min,optimal,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta100,10675,min,optimal,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta101,11158,min,optimal,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta102,11160,min,best_known,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta103,11281,min,optimal,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta104,11275,min,optimal,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta105,11259,min,optimal,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta106,11176,min,optimal,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta107,11337,min,optimal,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta108,11301,min,optimal,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta109,11146,min,optimal,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta110,11284,min,optimal,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta111,26040,min,optimal,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta112,26500,min,optimal,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta113,26371,min,optimal,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta114,26456,min,optimal,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta115,26334,min,optimal,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta116,26469,min,optimal,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta117,26389,min,optimal,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta118,26560,min,optimal,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta119,26005,min,optimal,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+pfsp,ta120,26457,min,optimal,Brunner (2026) Zenodo doi:10.5281/zenodo.18514248 v9
+mkp,mk5.100-00,24585.9027,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk5.100-01,24538.2090,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk5.100-02,23895.8289,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk5.100-03,23724.1386,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk5.100-04,24223.0303,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk5.100-05,24884.2370,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk5.100-06,25793.4018,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk5.100-07,23657.8822,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk5.100-08,24445.6154,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk5.100-09,24635.6919,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk5.100-10,42939.5223,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk5.100-11,42706.7021,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk5.100-12,42165.1872,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk5.100-13,45347.0741,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk5.100-14,42434.1225,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk5.100-15,43082.2310,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk5.100-16,42190.5978,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk5.100-17,45265.4734,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk5.100-18,43567.4912,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk5.100-19,44796.6256,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk5.100-20,60016.5552,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk5.100-21,62228.2212,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk5.100-22,59963.2957,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk5.100-23,60644.2100,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk5.100-24,61338.9592,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk5.100-25,59161.8681,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk5.100-26,61696.0809,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk5.100-27,61727.4554,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk5.100-28,59618.0063,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk5.100-29,60242.9126,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk5.250-00,59442.4703,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk5.250-01,61629.3360,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk5.250-02,62259.5446,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk5.250-03,59578.2276,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk5.250-04,59078.3664,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk5.250-05,60238.9337,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk5.250-06,60525.7668,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk5.250-07,61638.3996,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk5.250-08,62032.5947,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk5.250-09,59050.4736,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk5.250-10,109220.6396,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk5.250-11,109960.3399,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk5.250-12,108648.7567,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk5.250-13,109510.7918,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk5.250-14,110834.2436,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk5.250-15,110366.8388,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk5.250-16,109152.6065,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk5.250-17,109137.6625,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk5.250-18,110123.0638,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk5.250-19,107162.1198,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk5.250-20,149765.6731,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk5.250-21,156084.2694,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk5.250-22,149433.9023,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk5.250-23,152244.8136,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk5.250-24,150469.5264,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk5.250-25,150132.7457,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk5.250-26,148697.0584,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk5.250-27,149906.6353,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk5.250-28,155209.9244,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk5.250-29,154818.7943,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk5.500-00,120234.9167,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk5.500-01,117955.1642,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk5.500-02,121213.3259,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk5.500-03,120888.5246,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk5.500-04,122426.4940,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk5.500-05,122125.9705,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk5.500-06,119218.7580,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk5.500-07,120643.1278,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk5.500-08,121663.2808,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk5.500-09,120800.6754,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk5.500-10,218500.0832,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk5.500-11,221272.4055,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk5.500-12,217615.7970,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk5.500-13,223653.2095,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk5.500-14,219067.4667,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk5.500-15,220616.9622,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk5.500-16,220076.5478,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk5.500-17,218282.7059,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk5.500-18,217059.9036,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk5.500-19,219812.8230,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk5.500-20,295896.3770,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk5.500-21,308157.5968,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk5.500-22,299878.6351,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk5.500-23,306554.1294,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk5.500-24,300412.5580,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk5.500-25,302661.7501,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk5.500-26,301400.2454,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk5.500-27,306517.2731,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk5.500-28,302896.7613,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk5.500-29,299973.7178,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk10.100-00,23480.6394,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk10.100-01,23220.6858,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk10.100-02,22493.7436,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk10.100-03,23087.4724,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk10.100-04,23073.8783,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk10.100-05,23053.4873,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk10.100-06,22257.7926,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk10.100-07,22964.1687,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk10.100-08,22882.4378,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk10.100-09,23090.5843,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk10.100-10,41712.6360,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk10.100-11,42597.3196,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk10.100-12,42759.3186,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk10.100-13,45959.3631,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk10.100-14,42183.1183,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk10.100-15,43377.9629,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk10.100-16,43927.9390,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk10.100-17,43335.8271,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk10.100-18,42611.6013,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk10.100-19,41542.7850,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk10.100-20,57626.3343,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk10.100-21,59268.5620,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk10.100-22,58654.6924,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk10.100-23,62202.2474,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk10.100-24,61170.2374,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk10.100-25,61688.3900,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk10.100-26,56663.3438,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk10.100-27,59663.6853,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk10.100-28,60518.7951,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk10.100-29,60986.0572,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk10.250-00,59489.3392,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk10.250-01,59024.3016,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk10.250-02,58413.1501,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk10.250-03,61262.9970,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk10.250-04,58363.3416,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk10.250-05,59052.3273,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk10.250-06,58894.6667,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk10.250-07,59204.5268,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk10.250-08,59701.6931,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk10.250-09,59495.1594,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk10.250-10,111147.1530,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk10.250-11,108947.6175,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk10.250-12,109211.3665,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk10.250-13,110306.4946,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk10.250-14,108728.5174,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk10.250-15,111106.7992,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk10.250-16,106371.3326,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk10.250-17,106922.7346,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk10.250-18,110094.4423,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk10.250-19,106973.0719,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk10.250-20,152031.3866,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk10.250-21,149021.6165,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk10.250-22,152141.2599,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk10.250-23,151490.0214,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk10.250-24,152169.5517,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk10.250-25,152326.7554,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk10.250-26,153365.4362,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk10.250-27,153765.1634,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk10.250-28,149372.8263,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk10.250-29,149916.7225,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk10.500-00,118019.4769,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk10.500-01,119437.2875,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk10.500-02,119405.7000,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk10.500-03,119066.0934,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk10.500-04,116697.9550,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk10.500-05,119709.9543,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk10.500-06,120033.3124,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk10.500-07,118545.7056,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk10.500-08,118001.5964,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk10.500-09,119440.6447,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk10.500-10,217552.9167,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk10.500-11,219255.1917,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk10.500-12,217987.7817,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk10.500-13,217040.6700,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk10.500-14,214010.3138,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk10.500-15,215261.3324,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk10.500-16,218109.1985,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk10.500-17,220175.5590,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk10.500-18,214561.0414,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk10.500-19,221083.6368,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk10.500-20,304555.0316,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk10.500-21,302552.9693,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk10.500-22,302581.5438,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk10.500-23,300956.7228,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk10.500-24,304584.7349,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk10.500-25,301952.5157,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk10.500-26,305139.7265,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk10.500-27,296636.5734,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk10.500-28,301547.6274,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk10.500-29,307249.9947,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk30.100-00,22579.0692,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk30.100-01,22367.8446,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk30.100-02,21270.5014,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk30.100-03,22049.6345,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk30.100-04,22531.4547,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk30.100-05,22910.0724,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk30.100-06,22530.0916,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk30.100-07,22088.7587,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk30.100-08,23201.2069,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk30.100-09,21524.8181,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk30.100-10,41276.3623,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk30.100-11,41866.7337,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk30.100-12,42232.9606,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk30.100-13,41634.8750,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk30.100-14,41410.8849,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk30.100-15,41603.1636,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk30.100-16,41616.1303,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk30.100-17,43388.0493,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk30.100-18,42656.5629,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk30.100-19,42262.7024,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk30.100-20,57987.7711,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk30.100-21,60486.8249,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk30.100-22,58541.8430,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk30.100-23,61239.5243,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk30.100-24,59380.8202,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk30.100-25,60452.5800,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk30.100-26,58635.3405,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk30.100-27,59550.7087,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk30.100-28,59520.2201,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk30.100-29,61140.1591,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk30.250-00,57430.1481,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk30.250-01,59080.0314,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk30.250-02,57176.7412,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk30.250-03,57568.9203,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk30.250-04,57277.6958,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk30.250-05,57844.0808,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk30.250-06,56922.6946,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk30.250-07,57106.2129,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk30.250-08,58097.7280,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk30.250-09,57036.6421,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk30.250-10,108258.0694,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk30.250-11,108899.8000,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk30.250-12,106905.7150,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk30.250-13,107396.6141,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk30.250-14,107954.0922,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk30.250-15,107763.2091,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk30.250-16,106850.8551,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk30.250-17,104574.0864,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk30.250-18,107373.8410,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk30.250-19,106321.7791,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk30.250-20,150574.3176,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk30.250-21,150341.4961,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk30.250-22,153434.2888,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk30.250-23,153689.7713,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk30.250-24,150697.7268,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk30.250-25,148996.5444,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk30.250-26,147914.6749,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk30.250-27,153312.3357,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk30.250-28,150037.9021,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk30.250-29,150037.6619,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk30.500-00,116619.0081,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk30.500-01,115370.1300,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk30.500-02,117342.4515,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk30.500-03,115946.4048,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk30.500-04,117079.2872,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk30.500-05,116377.5519,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk30.500-06,114689.6512,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk30.500-07,114847.8283,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk30.500-08,115902.6071,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk30.500-09,117668.7711,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk30.500-10,218601.5212,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk30.500-11,215074.7110,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk30.500-12,216401.0655,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk30.500-13,218350.4833,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk30.500-14,216094.5100,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk30.500-15,216327.3547,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk30.500-16,216376.3035,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk30.500-17,217014.0890,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk30.500-18,217839.1818,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk30.500-19,215218.4753,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk30.500-20,302038.7577,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk30.500-21,300454.9959,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk30.500-22,305501.2080,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk30.500-23,302456.2134,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk30.500-24,304901.3510,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk30.500-25,297409.4373,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk30.500-26,303765.8813,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk30.500-27,307402.4960,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk30.500-28,303605.9239,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)
+mkp,mk30.500-29,301020.6298,max,lp_bound,OR-Library mkcbres.txt (LP relaxation; Chu & Beasley 1997)

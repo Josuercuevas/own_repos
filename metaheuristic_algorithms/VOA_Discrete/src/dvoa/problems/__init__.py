@@ -11,18 +11,20 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Dict, List, Tuple
 
-from ..instances import DATA, read_orlib_gap, read_single_gap
+from ..instances import DATA, read_mknapcb, read_orlib_gap, read_single_gap, taillard_pfsp
 from .base import Problem, Reference
 from .cvrp import CVRP
 from .gap import GAP
+from .mkp import MKP
+from .pfsp import PFSP
 from .qap import QAP
 from .top import TOP
 from .tsp import TSP
 
-KINDS = ("tsp", "cvrp", "qap", "gap", "top")
-SENSE = {"tsp": "min", "cvrp": "min", "qap": "min", "top": "max"}
+KINDS = ("tsp", "cvrp", "qap", "gap", "top", "pfsp", "mkp")
+SENSE = {"tsp": "min", "cvrp": "min", "qap": "min", "top": "max", "pfsp": "min", "mkp": "max"}
 
-__all__ = ["Problem", "Reference", "TSP", "CVRP", "QAP", "GAP", "TOP", "KINDS", "load",
+__all__ = ["Problem", "Reference", "TSP", "CVRP", "QAP", "GAP", "TOP", "PFSP", "MKP", "KINDS", "load",
            "available", "reference"]
 
 
@@ -70,10 +72,35 @@ def _gap_index() -> Dict[str, Tuple[Path, int, str]]:
     return out
 
 
+@lru_cache(maxsize=None)
+def _pfsp_index() -> Dict[str, Tuple[int, int, int]]:
+    """Taillard flow-shop instances: key -> (jobs, machines, time seed)."""
+    with open(DATA / "pfsp" / "taillard.csv", newline="") as fh:
+        return {r["key"]: (int(r["jobs"]), int(r["machines"]), int(r["time_seed"])) for r in csv.DictReader(fh)}
+
+
+@lru_cache(maxsize=None)
+def _mkp_index() -> Dict[str, Tuple[Path, int]]:
+    """Chu & Beasley instances: key ``mk{m}.{n}-{kk}`` -> (file, index), as named in mkcbres.txt."""
+    out: Dict[str, Tuple[Path, int]] = {}
+    for path in sorted((DATA / "mkp").glob("mknapcb*.txt")):
+        t = path.read_text().split()
+        count, pos = int(t[0]), 1
+        for k in range(count):
+            n, m = int(t[pos]), int(t[pos + 1])
+            out[f"mk{m}.{n}-{k:02d}"] = (path, k)
+            pos += 3 + n + m * n + m
+    return out
+
+
 def available(kind: str) -> List[str]:
     """Instance keys of a kind that have a data file."""
     if kind == "gap":
         return sorted(_gap_index())
+    if kind == "pfsp":
+        return sorted(_pfsp_index())
+    if kind == "mkp":
+        return sorted(_mkp_index())
     ext = {"tsp": ".tsp", "cvrp": ".vrp", "qap": ".dat", "top": ".txt"}[kind]
     return sorted(p.name[: -len(ext)] for p in (DATA / kind).glob("*" + ext))
 
@@ -94,4 +121,15 @@ def load(kind: str, key: str) -> Problem:
         path, index, sense = _gap_index()[key]
         d = read_orlib_gap(path, index) if index else read_single_gap(path)
         return GAP(key, d["profit"], d["resource"], d["capacity"], sense, ref)
+    if kind == "pfsp":
+        if key not in _pfsp_index():
+            raise KeyError(f"unknown PFSP instance {key}")
+        n, m, seed = _pfsp_index()[key]
+        return PFSP(key, taillard_pfsp(seed, n, m), ref)
+    if kind == "mkp":
+        if key not in _mkp_index():
+            raise KeyError(f"unknown MKP instance {key}")
+        path, index = _mkp_index()[key]
+        d = read_mknapcb(path, index)
+        return MKP(key, d["profit"], d["weights"], d["capacity"], ref)
     raise KeyError(f"unknown problem kind {kind!r}; expected one of {KINDS}")

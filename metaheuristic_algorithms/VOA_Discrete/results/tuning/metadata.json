@@ -1,7 +1,7 @@
 [
   {
-    "time": "2026-12-23T10:41:17-0600",
-    "command": "/private/tmp/claude-501/s/141576407180/scratchpad/venv/bin/dvoa-bench tune --out results/tuning --workers 14",
+    "time": "2026-12-27T15:29:01-0600",
+    "command": "/Users/josuercuevas/.venvs/dvoa/bin/dvoa-bench tune --out results/tuning --workers 14",
     "dvoa_version": "1.0.0.dev0",
     "python": "3.9.6",
     "numpy": "2.0.2",
@@ -9,15 +9,63 @@
     "scipy": "1.13.1",
     "platform": "macOS-26.7.3-arm64-arm-64bit",
     "machine": "arm64",
-    "tasks": 3240,
-    "to_run": 1080,
+    "tasks": 7200,
+    "to_run": 7200,
     "stage": "tuning",
     "kinds": [
       "tsp",
       "cvrp",
       "qap",
       "gap",
-      "top"
+      "top",
+      "pfsp",
+      "mkp"
+    ]
+  },
+  {
+    "time": "2026-12-27T16:14:05-0600",
+    "command": "/Users/josuercuevas/.venvs/dvoa/bin/dvoa-bench tune --out results/tuning --workers 14",
+    "dvoa_version": "1.0.0.dev0",
+    "python": "3.9.6",
+    "numpy": "2.0.2",
+    "numba": "0.60.0",
+    "scipy": "1.13.1",
+    "platform": "macOS-26.7.3-arm64-arm-64bit",
+    "machine": "arm64",
+    "tasks": 7200,
+    "to_run": 0,
+    "stage": "tuning",
+    "kinds": [
+      "tsp",
+      "cvrp",
+      "qap",
+      "gap",
+      "top",
+      "pfsp",
+      "mkp"
+    ]
+  },
+  {
+    "time": "2026-12-30T17:47:43-0600",
+    "command": "/Users/josuercuevas/.venvs/dvoa/bin/dvoa-bench tune --out results/tuning --workers 14",
+    "dvoa_version": "1.0.0.dev0",
+    "python": "3.9.6",
+    "numpy": "2.0.2",
+    "numba": "0.60.0",
+    "scipy": "1.13.1",
+    "platform": "macOS-26.7.3-arm64-arm-64bit",
+    "machine": "arm64",
+    "tasks": 7200,
+    "to_run": 0,
+    "stage": "tuning",
+    "kinds": [
+      "tsp",
+      "cvrp",
+      "qap",
+      "gap",
+      "top",
+      "pfsp",
+      "mkp"
     ]
   }
 ]

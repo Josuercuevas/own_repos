@@ -28,11 +28,14 @@ def _grid(**axes) -> List[Dict]:
 
 
 GRIDS: Dict[str, List[Dict]] = {
-    # the same six kick strengths as ILS (common change = twice the strong change) x one switch
-    "dvoa": [{"kick_strong": k, "kick_common": 2 * k, "antivirus_mode": m}
-             for k in (1, 2, 3, 4, 8, 16) for m in ("voa", "worse")],
+    # 12 configurations per algorithm; the six kick strengths are shared by every kick-based
+    # method (DVOA's common change is twice its strong change)
+    "dvoa": [{"kick_strong": k, "kick_common": 2 * k, "patience": pt}
+             for k in (1, 2, 3, 4, 8, 16) for pt in (8, 20)],
     "ils": _grid(kick=[1, 2, 3, 4, 8, 16], restart_after=[0, 500]),
-    "ma": _grid(population=[10, 20, 40], p_mutation=[0.2, 0.5], kick=[2, 8]),
+    "ma": _grid(population=[10, 20, 40], kick=[2, 8], survival=["replace_worst", "immune"]),
+    "sa": _grid(kick=[1, 2, 3, 4, 8, 16], t0=[0.001, 0.01]),
+    "lahc": _grid(kick=[1, 2, 3, 4, 8, 16], history=[10, 100]),
 }
 assert len({len(g) for g in GRIDS.values()}) == 1, "equal tuning effort: grids must have equal size"
 

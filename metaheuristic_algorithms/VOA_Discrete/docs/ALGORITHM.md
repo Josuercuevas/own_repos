@@ -1,175 +1,156 @@
 # The discrete Virus Optimization Algorithm (DVOA)
 
 Implementation: `src/dvoa/algorithms/voa.py`. DVOA extends the continuous Virus Optimization
-Algorithm (VOA; Liang & Cuevas Juárez, 2016) to discrete permutation and assignment problems,
-keeping VOA's search mechanisms (Sec. 3). Section 4 records how the design was reached.
+Algorithm (VOA; Liang & Cuevas Juárez, 2016) to discrete permutation, assignment and selection
+problems. It keeps VOA's mechanisms (Sec. 4), translates them to a search space of local
+optima, and adds the two mechanisms a virus population needs in that space: co-infection
+(recombination between viruses) and an immune system that keeps the population diverse.
 
 ## 1. Origin
 
-The Virus Optimization Algorithm (VOA; Liang & Cuevas Juárez, 2016) is a population metaheuristic
-for continuous optimisation. Its viruses have these elements:
+VOA is a population metaheuristic for continuous optimisation. Its viruses have these elements:
 
 - **Strong and common viruses.** The best viruses are *strong* and the rest *common*.
 - **Replication.** Strong viruses replicate with small steps and common viruses with large
   steps.
 - **Intensity.** It grows when the population stops improving and shrinks the strong viruses'
   steps.
-- **Antivirus.** It removes a random number of the worst common viruses.
+- **Antivirus.** The immune response removes viruses from the population.
 - **Population limit.** The population is cut back to its initial size when it grows too large.
-
-DVOA keeps these elements. It replaces the continuous formulas with moves on permutations or
-assignment vectors, and it improves every new virus by local search (a memetic algorithm).
 
 ## 2. Algorithm
 
+Every new virus is improved by the problem's local search (LS); one LS call is one evaluation
+of the budget.
+
 ```
-input: problem P (random_solution, perturb, local_search, key), budget B, parameters
-pop ← { LS(random_solution()) : n_initial times }            # each LS call costs 1 evaluation
+input: problem P (random_solution, perturb, crossover, local_search, distance, key), budget B
+pop ← { LS(random_solution()) : n_initial times }
 intensity ← 1;  stall ← 0;  prev ← +∞;  floor(v) ← 1 for every virus v
+p ← p_recomb;  s_co ← s_mut ← 1/2                       # co-infection probability and success rates
 while evaluations < B:
-    rank pop by key, the newest virus first among equal keys       # plateau drift
+    rank pop by key, the newest virus first among equal keys            # plateau drift
     S ← best n_strong viruses (strong);  C ← the rest (common)
-    k ← round(kick_strong / intensity)                             # VOA's intensity rule
+    q ← immune score of every virus (quality rank + diversity rank)    # immune system
+    k ← round(kick_strong / intensity)                                  # VOA's intensity rule
     for v in S:  repeat growth_strong times:
-        w ← LS(perturb(v, max(k, floor(v))))
-        if w = v: floor(v) ← floor(v) + 1                          # basin floor
+        with probability p:                                             # co-infection
+            u ← binary tournament on q among the other viruses
+            w ← LS(crossover(v, u));  s_co ← s_co + α([w better than v] − s_co)
+        otherwise:                                                      # small change
+            w ← LS(perturb(v, max(k, floor(v))))
+            s_mut ← s_mut + α([w better than v] − s_mut)
+            if w = v: floor(v) ← min(kick_common, floor(v) + 1)         # basin floor
         add w
     for v in C:  repeat growth_common times:  add LS(perturb(v, kick_common))
+    p ← clip(s_co / (s_co + s_mut), p_min, 1 − p_min)                   # adaptive co-infection
     remove exact duplicates;  rank
     m ← mean key of the n_strong best
     if m < prev: stall ← 0  else: stall ← stall + 1;  intensity ← intensity + 1
     prev ← m
-    antivirus: remove r common viruses, those worse than the mean first
-               r ~ U{0, …, |C|} (VOA) or r ~ U{0, …, |C worse than the mean|}
-    if stall ≥ patience:                                      # stagnation restart
+    if stall ≥ patience:                                                # stagnation restart
         keep only S; refill to n_initial with LS(perturb(best, kick_common))
         intensity ← 1;  stall ← 0;  prev ← +∞
-    if |pop| > max_population: keep the best n_initial
+    if |pop| > max_population:                                          # antivirus
+        repeat until |pop| = n_initial: remove the common virus with the worst immune score
 return best solution found
 ```
 
-Two rules adapt VOA to a search space where every virus is a local optimum:
+## 3. Mechanisms
 
-- **Basin floor.** VOA's intensity rule shrinks the strong viruses' step while the search
-  stagnates. In the discrete setting the smallest steps are undone by the local search: the
-  offspring falls back into its parent's basin, the local search returns the parent itself, and
-  the evaluation is wasted. Each strong virus therefore keeps a minimum step, raised by one move
-  every time one of its offspring falls back. The intensity rule still shrinks the step down to
-  that floor. The floor is capped at `kick_common`.
-- **Plateau drift.** Among viruses of equal quality the newest ranks first, so an equally good
-  new virus takes its parent's place among the strong viruses. The search can then move across
-  plateaus of equal objective value, as iterated local search does when it accepts equal moves.
+**Replication and intensity (VOA).** Strong viruses replicate more (`growth_strong` offspring
+each) and with small changes; common viruses replicate with large changes (`kick_common` moves
+of the problem's kick neighbourhood). The intensity grows by one in every iteration in which the
+mean quality of the strong viruses does not improve, and the strong change is
+`round(kick_strong / intensity)` moves, as in VOA.
 
-`perturb(v, k)` applies k random moves of the problem's kick neighbourhood:
+**Basin floor.** In a space of local optima the smallest changes are undone by the local
+search: the offspring falls back into its parent's basin, the local search returns the parent
+itself, and the evaluation is wasted. Each strong virus therefore keeps a minimum change, raised
+by one move every time one of its offspring falls back (capped at `kick_common`). The intensity
+rule still shrinks the change down to that floor.
 
-| Problem | Move |
+**Plateau drift.** Among viruses of equal quality the newest ranks first, so an equally good new
+virus takes its parent's place among the strong viruses, and the search moves across plateaus of
+equal quality, as iterated local search does when it accepts equal moves.
+
+**Co-infection.** When a strong virus replicates, it may co-infect a host cell with another
+virus: the offspring combines the genetic material of both through the problem's recombination
+operator (e.g. distance-preserving crossover for TSP, path-based crossover for TOP), then the
+local search improves it. Co-infection exchanges information between viruses; without it the
+population is a set of independent searches.
+
+**Adaptive co-infection.** The probability `p` that a strong replication is a co-infection
+follows the success of the two replication modes: each keeps an exponential moving average
+(weight `adapt_rate`) of the share of offspring better than their parent, and `p` is the share of
+co-infection in the sum (probability matching; Thierens 2005), bounded to [p_min, 1 − p_min].
+The search thus leans on recombination where it pays off and on small changes where
+single-trajectory search is stronger.
+
+**Immune system (antivirus).** The immune system recognises viruses that are both poor and
+similar to others. Each virus is scored by its quality rank plus `(1 − n_strong / m)` times its
+diversity rank, where diversity is the mean distance (`Problem.distance`) to its `n_close`
+nearest viruses (the biased fitness of Vidal et al. 2012). The score is used twice:
+
+- **Antivirus:** when the population exceeds `max_population`, viruses are removed one at a time,
+  the worst score first, until `n_initial` remain; strong viruses are never removed.
+- **Partner choice:** co-infection partners are chosen by binary tournament on the score, so
+  strong viruses combine with good *and* different viruses.
+
+Distances: broken-pairs distance (share of adjacencies of one solution absent from the other) for
+sequence representations (TSP, CVRP giant tours, TOP, PFSP); Hamming distance for assignment and
+selection vectors (QAP, GAP, MKP).
+
+**Stagnation restart.** After `patience` iterations without improvement of the strong viruses,
+only the strong viruses survive, the population is refilled with large changes of the best virus,
+and the intensity returns to 1.
+
+## 4. Correspondence with the continuous VOA
+
+| VOA (continuous) | DVOA (discrete) |
 |---|---|
-| TSP | segment swap (localised double bridge) |
-| QAP | exchange of two facilities |
-| CVRP, TOP | insert move on the giant tour or token sequence |
-| GAP | reassignment of a job to another agent |
+| strong / common viruses | the same, by rank of the key |
+| replication of strong viruses in a small radius | small change (`perturb`) of `max(floor, round(kick_strong / intensity))` moves, or co-infection |
+| replication of common viruses in a large radius | large change of `kick_common` moves |
+| intensity grows when the strong viruses stop improving and shrinks their radius | the same; the shrinking stops at the basin floor |
+| antivirus | immune system: removal by quality and similarity when the population is full |
+| population limit | the same limit triggers the antivirus |
+| — | co-infection with adaptive probability (recombination between viruses) |
+| — | local search on every new virus (memetic design) |
 
-`LS` is the problem's deterministic local search. Both are described in the module docstrings of
-`src/dvoa/problems/`.
+## 5. Parameters
 
-Default parameters (`DVOAConfig`): n_initial 10, n_strong 3, growth_strong 4, growth_common 1,
-kick_strong 4, kick_common 8, max_population 40, patience 8, antivirus "voa", basin floor on,
-plateau drift on. The reported experiments use the kick strengths and antivirus chosen by the
-tuning procedure of `docs/PROTOCOL.md`, Sec. 5.
+| Parameter | Default | Role |
+|---|---|---|
+| `n_initial` | 20 | initial population and size after an antivirus action |
+| `n_strong` | 3 | number of strong viruses |
+| `growth_strong`, `growth_common` | 4, 1 | offspring per strong / common virus |
+| `kick_strong`, `kick_common` | tuned | strong change (before intensity) and common change, in kick moves |
+| `max_population` | 40 | population size that triggers the antivirus |
+| `patience` | tuned | iterations without improvement before a restart |
+| `p_recomb` | 0.5 | initial co-infection probability |
+| `adapt_rate`, `p_min` | 0.1, 0.1 | adaptation weight and bounds of the co-infection probability |
+| `n_close` | 5 | neighbours in the diversity measure |
 
-## 3. Correspondence with the continuous VOA
+`kick_strong` (with `kick_common = 2 × kick_strong`) and `patience` are tuned per problem
+(`docs/PROTOCOL.md`, Sec. 5). The other defaults were fixed by screening on the tuning instances
+only.
 
-| VOA (continuous) | DVOA |
-|---|---|
-| Strong and common viruses by rank | Same |
-| Strong replication, step `rand · v / intensity` | `max(floor, round(kick_strong / intensity))` random moves |
-| Common replication, step `rand · v` | `kick_common` random moves |
-| Intensity +1 when the population average does not improve | +1 when the strong viruses' average does not improve |
-| Antivirus | Same (`voa.antivirus`); optionally restricted to below-average viruses |
-| Population limit → initial size | Same |
-| — | Local search on every new virus (memetic) |
-| — | Duplicate viruses are kept once; equal viruses: newest first |
-| — | Stagnation restart |
+## 6. Ablation switches
 
-## 4. Design history
+Each component can be switched off for the ablation study: `use_coinfection`, `use_adaptation`,
+`use_immune` (off: survival of the best and uniform partners), `use_intensity`, `use_basin`,
+`use_drift` and `use_restart`. The variants `dvoa-no*` (`dvoa.algorithms.ABLATIONS`) switch off
+one each.
 
-The design was reached in three steps. Every design decision used only the tuning instances
-(`dvoa.bench.suites.TUNING`), except where stated. All numbers below are in
-`results/development/`.
+## References
 
-### 4.1 First version (v0 → v1)
-
-- **v0** mapped the VOA rules literally: intensity followed the whole population's average, and
-  there was no restart. A small check on QAP showed the intensity increasing in almost every
-  iteration, and that version performed about like multi-start local search. The check used
-  kra30a (a test instance), tai40a and sko49 (tuning instances); no parameter or design choice
-  was taken from the kra30a numbers.
-- A **design study** on tuning instances (`scripts/development/design_study_v0.py`, results in
-  `results/development/design_study_v0.txt`, 8 runs each) compared four variants. The variant
-  with intensity driven by the strong viruses' mean and a stagnation restart was the best
-  overall and became **v1** (`dvoa-v1`).
-
-### 4.2 Development run of v1
-
-v1 was tuned (12 configurations, `results/development/tuning/`) and run on the 426 test
-instances, 30 runs each (`results/development/main/REPORT.md`):
-
-- It beat multi-start local search on 302 instances and lost on 6 (Mann–Whitney, Holm).
-- It ranked behind ILS on all five problems and behind MA on TSP, QAP and GAP. Average ranks
-  among DVOA, ILS, MA and MLS: TSP 2.52 (ILS 1.59), CVRP 2.05 (ILS 1.39), QAP 2.81 (ILS 1.78),
-  GAP 2.40 (MA 1.78), TOP 2.35 (ILS 1.48).
-- Its ablations showed the restart helping on QAP, GAP and TOP, the antivirus hurting on QAP and
-  TOP, and the intensity rule helping on CVRP but hurting on GAP.
-
-### 4.3 Diagnosis (tuning instances)
-
-Two instrumented re-implementations of v1 (`scripts/development/diag_*.py`) counted, on the
-tuning instances, where the evaluations go and which ones improve:
-
-- **Budget by virus class** (`results/development/screening/diag_sources.txt`). Strong viruses
-  receive 54–68% of the evaluations, common viruses 28–44%. On TSP, CVRP and GAP the common
-  viruses produce only 1–8% of the improvement of the best solution; on QAP and TOP they produce
-  27–30%.
-- **Strong changes by size** (`results/development/screening/diag_kicks.txt`). Because the
-  intensity grows during every stall, 59–79% of the strong offspring are made with a single
-  kick move. On QAP, GAP and TOP, 96–100% of those offspring are returned to their parent by the
-  local search, a wasted evaluation. On TSP and CVRP they improve their parent 2.5 to 24 times less
-  often than offspring of the tuned kick size.
-- **Tuning asymmetry.** The v1 grid limited the strong change to at most 4 moves, while ILS could
-  choose kicks of up to 16 and did so on QAP and TOP.
-
-### 4.4 Screening (tuning instances, 10 runs, base seed 20261224)
-
-Three rounds compared variants of v1 with the tuned ILS and MA
-(`results/development/screening/screen{1,2,3}.txt`; average rank over the 18 tuning
-instances among the eight algorithms listed, 1 = best):
-
-| Variant | Average rank |
-|---|---|
-| ILS | 2.94 |
-| MA | 4.03 |
-| basin floor + plateau drift + strong change ×2, no antivirus | 4.11 |
-| basin floor + plateau drift + strong change ×2 | 4.39 |
-| basin floor + strong change ×2 | 4.78 |
-| plateau drift, intensity off, ILS's kick | 4.89 |
-| plateau drift only | 5.36 |
-| v1 | 5.50 |
-
-- An adaptive split of the offspring between strong and common viruses (round 1) did not improve
-  on v1 and was removed.
-- The basin floor removed the wasted evaluations and helped most on GAP; plateau drift helped on
-  CVRP and QAP in combination with it.
-- Removing the antivirus gave a small further gain (4.11 against 4.39 with 10 runs). The
-  antivirus is kept as part of VOA, and the tuning chooses per problem between VOA's antivirus
-  and the milder one that removes only below-average viruses.
-
-### 4.5 Final version
-
-The design was frozen on 2026-12-23 with the basin floor and plateau drift (Sec. 2), and with a
-tuning grid that offers DVOA the same six kick strengths as ILS (`docs/PROTOCOL.md`, Sec. 5).
-The final evaluation compares it with ILS, MA and MLS on the test suite and on a held-out suite
-never used during development, and measures each component with the variants `dvoa-v1`,
-`dvoa-nobasin`, `dvoa-nodrift`, `dvoa-noint`, `dvoa-noav` and `dvoa-nors`.
-
-Any later change to the algorithm must be recorded in the "Changes" section of
-`docs/PROTOCOL.md`, and the experiments must be rerun.
+- Burke, E. K., & Bykov, Y. (2017). The late acceptance hill-climbing heuristic. *European
+  Journal of Operational Research*, 258(1), 70–78.
+- Liang, Y.-C., & Cuevas Juárez, J. R. (2016). A novel metaheuristic for continuous optimization
+  problems: Virus optimization algorithm. *Engineering Optimization*, 48(1), 73–93.
+- Thierens, D. (2005). An adaptive pursuit strategy for allocating operator probabilities.
+  *Proceedings of GECCO 2005*, 1539–1546.
+- Vidal, T., Crainic, T. G., Gendreau, M., Lahrichi, N., & Rei, W. (2012). A hybrid genetic
+  algorithm for multidepot and periodic vehicle routing problems. *Operations Research*, 60(3),
+  611–624.

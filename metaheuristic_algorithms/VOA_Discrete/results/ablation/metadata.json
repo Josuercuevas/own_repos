@@ -1,0 +1,38 @@
+[
+  {
+    "time": "2026-12-28T10:21:34-0600",
+    "command": "/Users/josuercuevas/.venvs/dvoa/bin/dvoa-bench run --out results/ablation --suite ablation --params results/tuning/tuned.json --workers 14 --algorithms dvoa,dvoa-nocoinf,dvoa-noadapt,dvoa-noimmune,dvoa-noint,dvoa-nobasin,dvoa-nodrift,dvoa-nors",
+    "dvoa_version": "1.0.0.dev0",
+    "python": "3.9.6",
+    "numpy": "2.0.2",
+    "numba": "0.60.0",
+    "scipy": "1.13.1",
+    "platform": "macOS-26.7.3-arm64-arm-64bit",
+    "machine": "arm64",
+    "tasks": 64560,
+    "to_run": 64560,
+    "stage": "run",
+    "suite": "ablation",
+    "params_file": "results/tuning/tuned.json",
+    "algorithms": "dvoa,dvoa-nocoinf,dvoa-noadapt,dvoa-noimmune,dvoa-noint,dvoa-nobasin,dvoa-nodrift,dvoa-nors",
+    "kinds": "tsp,cvrp,qap,gap,top,pfsp,mkp"
+  },
+  {
+    "time": "2026-12-30T17:48:10-0600",
+    "command": "/Users/josuercuevas/.venvs/dvoa/bin/dvoa-bench run --out results/ablation --suite ablation --params results/tuning/tuned.json --workers 14 --algorithms dvoa,dvoa-nocoinf,dvoa-noadapt,dvoa-noimmune,dvoa-noint,dvoa-nobasin,dvoa-nodrift,dvoa-nors",
+    "dvoa_version": "1.0.0.dev0",
+    "python": "3.9.6",
+    "numpy": "2.0.2",
+    "numba": "0.60.0",
+    "scipy": "1.13.1",
+    "platform": "macOS-26.7.3-arm64-arm-64bit",
+    "machine": "arm64",
+    "tasks": 64560,
+    "to_run": 62193,
+    "stage": "run",
+    "suite": "ablation",
+    "params_file": "results/tuning/tuned.json",
+    "algorithms": "dvoa,dvoa-nocoinf,dvoa-noadapt,dvoa-noimmune,dvoa-noint,dvoa-nobasin,dvoa-nodrift,dvoa-nors",
+    "kinds": "tsp,cvrp,qap,gap,top,pfsp,mkp"
+  }
+]

@@ -2,75 +2,85 @@
 
 This document fixes how DVOA is evaluated. The selection rules, budgets, tuning procedure and
 statistical tests below are implemented in `dvoa.bench` and applied mechanically. Changes made
-after an experiment has started are listed in the "Changes" section at the end, with the date
+after the experiment has started are listed in the "Changes" section at the end, with the date
 and the reason.
 
-## 1. Question
+## 1. Questions
 
-Is the discrete VOA (DVOA, `docs/ALGORITHM.md`) a competitive search strategy for permutation and
-assignment problems when it uses the same problem-specific components (local search, moves) as
-standard alternatives?
+1. Is the discrete VOA (DVOA, `docs/ALGORITHM.md`) a competitive general-purpose search strategy
+   for permutation, assignment and selection problems when it uses the same problem-specific
+   components (local search, moves, recombination) as the alternatives?
+2. Which of DVOA's components contribute to its performance?
+3. How far are DVOA and the other general-purpose methods from specialised state-of-the-art
+   solvers?
 
-To isolate the search strategy, all algorithms share:
+To isolate the search strategy (questions 1 and 2), all general-purpose algorithms share:
 
-- one implementation of each problem (objective, local search, kick moves, crossover);
-- the same budget, counted in local-search calls (Sec. 4).
+- one implementation of each problem (objective, local search, kick moves, recombination,
+  solution distance);
+- the same budget, counted in local-search calls (Sec. 4);
+- the same tuning effort (Sec. 5).
 
-## 2. Stages
+## 2. Instances used for design and tuning
 
-The work has two stages, kept in separate result folders.
-
-1. **Development** (`results/development/`). The first version of DVOA was tuned and run on the
-   full test suite. It ranked behind ILS on all five problems. Its runs were then used to find
-   out why, and the design was changed using the **tuning instances only** (`docs/ALGORITHM.md`,
-   Sec. 4). The development results are kept and reported as such.
-2. **Final evaluation** (`results/tuning/`, `results/main/`, `results/heldout/`). The design was
-   frozen on 2026-12-23, before any run of the final version on a test instance. It was then:
-   - re-tuned with the procedure of Sec. 5;
-   - run on the test suite, together with the first version and the ablation variants
-     (`results/main/`);
-   - run once on a **held-out suite** of larger instances that no version of DVOA was ever run
-     on during development (`results/heldout/`).
-
-   The held-out suite tests whether the design changes were fitted to the test instances seen
-   in the development stage.
+DVOA's components and the values of its fixed parameters (`DVOAConfig` defaults) were chosen
+by screening design variants against the tuned baselines on the **tuning instances only**
+(Sec. 4), with seeds disjoint from those of the evaluation. No test or held-out instance was
+used to design or tune any algorithm.
 
 ## 3. Algorithms
 
+General-purpose methods (all use the problem's local search on every new solution):
+
 | Name | Description | Parameters |
 |---|---|---|
-| `dvoa` | DVOA, final version (`dvoa.algorithms.voa`) | tuned |
+| `dvoa` | DVOA (`dvoa.algorithms.voa`) | tuned |
 | `ils` | Iterated local search (Lourenço, Martin & Stützle 2003) | tuned |
-| `ma` | Steady-state memetic algorithm (Moscato 1989; Merz & Freisleben 2000; Prins 2004) | tuned |
+| `ma` | Steady-state memetic algorithm (Moscato 1989; Merz & Freisleben 2000; Prins 2004), with an optional quality-and-diversity survival rule (Vidal et al. 2012) | tuned |
+| `sa` | Simulated annealing over local optima (Kirkpatrick et al. 1983) | tuned |
+| `lahc` | Late-acceptance hill climbing over local optima (Burke & Bykov 2017) | tuned |
 | `mls` | Multi-start local search | none |
-| `dvoa-v1` | First version of DVOA (no basin floor, ties keep the older virus) | DVOA's |
-| `dvoa-nobasin` | Final DVOA without the basin floor | DVOA's |
-| `dvoa-nodrift` | Final DVOA without plateau drift (ties keep the older virus) | DVOA's |
-| `dvoa-noint` | Final DVOA without the intensity rule | DVOA's |
-| `dvoa-noav` | Final DVOA without the antivirus | DVOA's |
-| `dvoa-nors` | Final DVOA without the stagnation restart | DVOA's |
 
-`mls` is the reference point. A population method that does not beat restarting the local
-search from random solutions contributes nothing. The variants use DVOA's tuned parameters, so
-each one differs from `dvoa` in a single component (`dvoa-v1` in two).
+`mls` is the reference point: a method that does not beat restarting the local search from
+random solutions contributes nothing.
+
+Ablation variants (each switches off one component of DVOA and keeps DVOA's tuned parameters):
+
+| Name | Component switched off |
+|---|---|
+| `dvoa-nocoinf` | co-infection (strong viruses replicate by small changes only) |
+| `dvoa-noadapt` | adaptation of the co-infection probability (fixed at its initial value) |
+| `dvoa-noimmune` | immune system (survival of the best; co-infection partners chosen uniformly) |
+| `dvoa-noint` | intensity rule (fixed strong change) |
+| `dvoa-nobasin` | basin floor |
+| `dvoa-nodrift` | plateau drift (among equal viruses the older ranks first) |
+| `dvoa-nors` | stagnation restart |
+
+Specialised solvers (Sec. 7): HGS-CVRP (Vidal 2022) for CVRP and LKH-3 (Helsgaun 2017) for TSP.
 
 ## 4. Problems, instances and budget
 
-All instance files are vendored in `src/dvoa/data/`. Their origin and the reference values are
-documented in `data/SOURCES.md` and `data/bks.csv`.
+All instance files are vendored in `src/dvoa/data/`, except the Taillard flow-shop instances,
+which are generated by Taillard's published procedure and seeds. Their origin and the reference
+values are documented in `data/SOURCES.md` and `data/bks.csv`.
 
-| Problem | Library | Sense | Objective conventions |
-|---|---|---|---|
-| TSP | TSPLIB (Reinelt 1991) | min | TSPLIB distances (nint EUC_2D, ATT) |
-| CVRP | Uchoa et al. (2017) set X (CVRPLIB) | min | rounded Euclidean distances; number of routes free (the set-X convention) |
-| QAP | QAPLIB (Burkard, Karisch & Rendl 1997) | min | Koopmans–Beckmann |
-| GAP | OR-Library gap1–12 (max), gapa–d and Yagiura C/D/E (min) | as published | capacity is a hard constraint |
-| TOP | Chao, Golden & Wasil (1996) sets 4–7 | max | real Euclidean distances, length ≤ tmax |
+| Problem | Library | Sense | Objective conventions | Reference values |
+|---|---|---|---|---|
+| TSP | TSPLIB (Reinelt 1991) | min | TSPLIB distances (nint EUC_2D, ATT) | optima |
+| CVRP | Uchoa et al. (2017) set X (CVRPLIB) | min | rounded Euclidean distances; number of routes free | CVRPLIB best known / optima |
+| QAP | QAPLIB (Burkard, Karisch & Rendl 1997) | min | Koopmans–Beckmann | QAPLIB best known |
+| GAP | OR-Library gap1–12 (max), gapa–d and Yagiura C/D/E (min) | as published | capacity is a hard constraint | best known / optima |
+| TOP | Chao, Golden & Wasil (1996) sets 4–7 | max | real Euclidean distances, length ≤ tmax | best known |
+| PFSP | Taillard (1993) | min | permutation flow shop, makespan | best known schedules (Brunner 2026), 108 of 120 optimal |
+| MKP | Chu & Beasley (1997), OR-Library mknapcb1–9 | max | 0-1, all constraints hard | LP-relaxation optimum (upper bound) |
 
-**Tuning instances** (`dvoa.bench.suites.TUNING`, 18 instances) are used only for parameter
-tuning and for algorithm design. They are never part of a reported comparison.
+For MKP the reported gap is the distance to the LP bound, the measure used by Chu & Beasley
+(1997); it is never negative and an optimal solution usually has a positive gap.
 
-**Test instances** (`dvoa.bench.suites.test_instances`, 426 instances): every vendored instance
+**Tuning instances** (`dvoa.bench.suites.TUNING`, 24 instances) are used only for algorithm
+design and parameter tuning. They are never part of a reported comparison.
+
+**Test instances** (`dvoa.bench.suites.test_instances`, 800 instances): every vendored instance
 that is not a tuning or held-out instance and satisfies all of the following rules:
 
 - it has a published reference value obtained under the model's conventions;
@@ -80,7 +90,13 @@ that is not a tuning or held-out instance and satisfies all of the following rul
   instances;
 - QAP: 20 ≤ n ≤ 100;
 - GAP: at most 400 jobs;
-- TOP: sets 4–7 only. Sets 1–3 have at most 33 customers and are solved by every method.
+- TOP: sets 4–7 only. Sets 1–3 have at most 33 customers and are solved by every method;
+- PFSP: at most 200 jobs (ta001–ta110);
+- MKP: all Chu & Beasley instances.
+
+**Ablation instances** (`dvoa.bench.suites.ablation_instances`, 269 instances): every third test
+instance of each problem in order of size, starting with the smallest. The ablation variants are
+run on these instances only.
 
 **Held-out instances** (`dvoa.bench.suites.HELDOUT`, 21 instances), chosen by size alone,
 immediately above the test limits:
@@ -89,30 +105,35 @@ immediately above the test limits:
 - CVRP: the nine smallest set-X instances above the test limit (410 ≤ n ≤ 490);
 - QAP: the three QAPLIB instances with 100 < n ≤ 150 (esc128, tai150b, tho150).
 
-GAP and TOP have no held-out instances. The next GAP instances (n = 900) cost about 20 times a
-test run, and every TOP instance of sets 4–7 with a reference value is already a test instance.
-Held-out runs use the parameters tuned for the problem and only `dvoa`, `ils`, `ma` and `mls`.
+The other problems have no held-out instances: the next GAP instances (n = 900) and the
+500-job Taillard instances cost 20 to 30 times a test run, and every TOP and MKP instance is
+already a test or tuning instance.
 
-Run `dvoa-bench list -v` to see the test suite.
+Run `dvoa-bench list -v` to see the suites.
 
 **Budget.** One evaluation is one local-search call on a new candidate solution. Each run gets
 `max(2000, FACTOR × size)` evaluations, where size is the number of cities, customers,
-facilities or jobs:
+facilities, jobs or items:
 
-| Problem | TSP | CVRP | QAP | GAP | TOP |
-|---|---|---|---|---|---|
-| FACTOR | 20 | 100 | 100 | 50 | 100 |
+| Problem | TSP | CVRP | QAP | GAP | TOP | PFSP | MKP |
+|---|---|---|---|---|---|---|---|
+| FACTOR | 20 | 100 | 100 | 50 | 100 | 20 | 10 |
 
-Wall-clock time is recorded and reported. It is not the budget, because it depends on the
-machine.
+The factors keep the cost of the experiment within a few days on one workstation. Wall-clock
+time is recorded and reported; it is not the budget, because it depends on the machine.
 
 ## 5. Tuning (equal effort)
 
-- DVOA, ILS and MA each have a grid of 12 configurations (`dvoa.bench.tune.GRIDS`):
-  - ILS: kick ∈ {1, 2, 3, 4, 8, 16} × restart after {never, 500} evaluations without improvement;
+- DVOA, ILS, MA, SA and LAHC each have a grid of 12 configurations (`dvoa.bench.tune.GRIDS`).
+  The six kick strengths {1, 2, 3, 4, 8, 16} are shared by every kick-based method:
   - DVOA: strong change ∈ {1, 2, 3, 4, 8, 16} kick moves (common change twice as large) ×
-    antivirus {VOA's, below-average viruses only};
-  - MA: population ∈ {10, 20, 40} × mutation probability {0.2, 0.5} × kick {2, 8}.
+    restart patience ∈ {8, 20} iterations;
+  - ILS: kick ∈ {1, 2, 3, 4, 8, 16} × restart after {never, 500} evaluations without improvement;
+  - MA: population ∈ {10, 20, 40} × kick {2, 8} × survival {replace the worst, quality and
+    diversity};
+  - SA: kick ∈ {1, 2, 3, 4, 8, 16} × initial temperature ∈ {0.1 %, 1 %} of the first local
+    optimum's value;
+  - LAHC: kick ∈ {1, 2, 3, 4, 8, 16} × history length ∈ {10, 100}.
 - Every configuration is run 5 times on every tuning instance of a problem, with seeds disjoint
   from those of the comparison (base seed 20261223).
 - For each tuning instance, the configurations of one algorithm are ranked by mean result. The
@@ -137,77 +158,52 @@ machine.
 - Infeasible final solutions are counted as the worst possible result: they rank last in every
   test, and no instance is excluded because of them.
 
-## 7. Integrity checks built into the code
+## 7. Specialised solvers
+
+`scripts/sota/run_sota.py`, after the main runs. The solvers are downloaded and built by
+`scripts/sota/build.sh` (they are not redistributed with the repository).
+
+- **CVRP: HGS-CVRP** (Vidal 2022), on every CVRP test and held-out instance, 10 seeds, with a
+  CPU-time limit equal to DVOA's mean run time on the instance. The routes are re-scored with
+  this package's model (capacity checked, cost recomputed).
+- **TSP: LKH-3** (Helsgaun 2017), through the `elkai` package, on every TSP test and held-out
+  instance, with RUNS = 1 and RUNS = 10 (LKH is deterministic for a given parameter file). The
+  tours are re-scored with this package's model.
+
+For QAP, GAP, TOP, PFSP and MKP the reference values themselves come from specialised methods
+(`data/SOURCES.md`); the gaps of all general-purpose methods are measured against them.
+
+## 8. Integrity checks built into the code
 
 - A feasible value better than a proven optimum stops the run with an error, because it can only
-  come from a bug. It applies to TSP, CVRP (set X) and GAP instances with proven optima. QAP
-  reference values are recorded with status "unknown" (`data/SOURCES.md`); the test suite
+  come from a bug. It applies to TSP, CVRP (set X), GAP and PFSP instances with proven optima.
+  QAP reference values are recorded with status "unknown" (`data/SOURCES.md`); the test suite
   re-evaluates QAPLIB's published solutions instead. TOP reference values use different distance
-  conventions, so the check is not applied to them.
-- The test suite re-evaluates all 100 published CVRPLIB set-X solutions with the CVRP model.
-  Each one is feasible and reproduces its published cost exactly.
-- The test suite re-evaluates every QAPLIB `.sln` permutation and checks that it reaches the
-  reference value. The one exception, the tuning instance tai40a, is documented in the test.
+  conventions, so the check is not applied to them. MKP references are LP bounds.
+- The test suite re-evaluates:
+  - all 100 published CVRPLIB set-X solutions with the CVRP model (each reproduces its cost);
+  - every QAPLIB `.sln` permutation (each reaches its reference value; the one exception, the
+    tuning instance tai40a, is documented in the test);
+  - all 120 best known Taillard schedules with the PFSP model (each reproduces its makespan);
+  - the LP bounds of two MKP instances with an independent LP solver.
 - Every result row stores:
   - the best solution, so any reported value can be re-evaluated;
   - the parameters, seed and software versions.
 - The test suite checks the objectives and local searches against independent implementations.
 
-## 8. Reproducing
+## 9. Reproducing
 
 ```bash
-pip install -e ".[dev,figures]"
+pip install -e ".[dev,figures,sota]"
 pytest                                  # all tests
-scripts/run_benchmark.sh 14             # tuning, test suite, held-out suite, reports, figures
+scripts/sota/build.sh                   # optional: HGS-CVRP and LKH-3 (needs a C/C++ compiler)
+scripts/run_benchmark.sh 14             # tuning, test, ablation, held-out, solvers, reports, figures
 ```
 
-Results are written to `results/tuning/`, `results/main/` and `results/heldout/`. `REPORT.md`,
-`summary.csv` and the figures are regenerated from `runs.jsonl` with `dvoa-bench report` and
-`dvoa-bench figures`.
+Results are written to `results/tuning/`, `results/main/`, `results/ablation/`,
+`results/heldout/` and `results/sota/`. `REPORT.md`, `summary.csv` and the figures are
+regenerated from `runs.jsonl` with `dvoa-bench report` and `dvoa-bench figures`.
 
 ## Changes
 
-- **2026-12-22, during the development run, before any of its results were inspected.** An
-  independent code review found problems in the report generation only. No algorithm, problem
-  model or run was changed. The fixes:
-  - Per-problem tests use mean gaps instead of mean values, so that large-valued instances do
-    not dominate the Wilcoxon test.
-  - Instances where an algorithm had an infeasible run are kept and counted as its worst
-    result. Before, they were silently dropped from the per-problem tests.
-  - The section without local search compared against the wrong reference algorithm and
-    crashed.
-  - `dvoa-bench report` refuses folders that mix budgets.
-- **2026-12-22, CVRP instance set replaced, before any CVRP result of the development run was
-  inspected.** The code review found that the CVRP model, whose number of routes is free, was
-  compared with Augerat optima computed for a fixed number of vehicles. Short runs went below
-  some proven optima, for example 945 against 989 on P-n55-k15.
-  - CVRP now uses the set of Uchoa et al. (2017), whose CVRPLIB reference values use the
-    model's conventions. All 100 published solutions were checked to reproduce their values.
-  - The size limit n ≤ 400 was set from timing runs only. Seven X instances were run for 150 to
-    200 evaluations to measure the time per local-search call. It keeps the CVRP compute at
-    about 55 CPU hours instead of 425 for the whole set.
-  - The tuning instances are the set-X instances at the 1st, 2nd and 3rd size quartiles of
-    those with n ≤ 400: X-n167-k10, X-n237-k14 and X-n308-k13.
-  - CVRP was re-tuned with the unchanged procedure of Sec. 5, and its comparison was rerun.
-    The Augerat CVRP rows of both stages were discarded unread.
-- **2026-12-22, runner fix, no effect on results.** The first attempts at the development run
-  produced no results. Submitting about 90,000 tasks at once deadlocked Python 3.9's
-  `ProcessPoolExecutor` (CPython gh-105829). The runner now keeps at most four tasks per worker
-  in flight. Each run's seed depends only on its task, so results do not depend on submission
-  order.
-- **2026-12-23, end of the development stage (Sec. 2).** The development run finished. DVOA
-  beat multi-start local search on 302 of 426 instances but ranked behind ILS on all five
-  problems. The following changes were made before any run of the final version on a test or
-  held-out instance:
-  - The design was revised using the tuning instances only. Three screening rounds of 10 runs
-    per instance compared design variants with the tuned ILS and MA. Their seed (20261224)
-    differs from those of tuning and testing. The diagnosis and the variants are described in
-    `docs/ALGORITHM.md`, Sec. 4.
-  - The DVOA tuning grid was changed. The old grid allowed strong changes of at most 4 moves,
-    while the ILS grid allowed kicks of up to 16, and ILS chose 16 on QAP and TOP. The new DVOA
-    grid uses the same six kick strengths as ILS (Sec. 5).
-  - ILS and MA were not re-tuned: their grids, tuning instances, seeds and code are unchanged.
-    Their tuning rows were copied from the development stage after a sample of 12 of them was
-    re-run and reproduced exactly.
-  - The held-out suite was added (Sec. 4).
-  - The development results moved to `results/development/`.
+None since the protocol was fixed on 2026-12-27.

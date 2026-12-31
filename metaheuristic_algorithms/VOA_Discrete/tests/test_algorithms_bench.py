@@ -23,10 +23,10 @@ def test_reproducible_exact_budget_and_consistent_result(alg):
 
 
 @pytest.mark.parametrize("kind,key", [("tsp", "eil51"), ("cvrp", "A-n32-k5"), ("gap", "c515-1"),
-                                      ("top", "p1.3.r")])
+                                      ("top", "p1.3.r"), ("pfsp", "ta001"), ("mkp", "mk5.100-00")])
 def test_every_algorithm_runs_on_every_kind(kind, key):
     p = load(kind, key)
-    for alg in ("dvoa", "ils", "ma", "mls", "dvoa-nols"):
+    for alg in ("dvoa", "ils", "ma", "sa", "lahc", "mls", "dvoa-nols"):
         r = make(alg).run(p, 200, np.random.default_rng(0))
         assert r.feasible and r.evals == 200
 
@@ -55,13 +55,14 @@ def test_budget_validation_and_config_validation():
 
 
 def test_dvoa_ablation_switches():
+    from dvoa.algorithms import ABLATIONS
     p = load("qap", "had16")
-    r = make("dvoa-noint").run(p, 300, np.random.default_rng(1))
-    assert r.info["config"]["use_intensity"] is False and r.info["final_intensity"] == 1
-    r = make("dvoa-noav").run(p, 300, np.random.default_rng(1))
-    assert r.info["config"]["use_antivirus"] is False
-    r = make("dvoa-v1").run(p, 300, np.random.default_rng(1))
-    assert r.info["config"]["kick_floor"] == "none" and r.info["config"]["ties"] == "older"
+    for name, switch in ABLATIONS.items():
+        r = make(name).run(p, 300, np.random.default_rng(1))
+        assert all(r.info["config"][k] == v for k, v in switch.items())
+    assert make("dvoa-noint").run(p, 300, np.random.default_rng(1)).info["final_intensity"] == 1
+    assert make("dvoa-nocoinf").run(p, 300, np.random.default_rng(1)).info["coinfections"] == 0
+    assert make("dvoa").run(p, 300, np.random.default_rng(1)).info["coinfections"] > 0
 
 
 def test_dvoa_records_dynamics_and_validates_options():
@@ -69,22 +70,75 @@ def test_dvoa_records_dynamics_and_validates_options():
     r = make("dvoa").run(p, 400, np.random.default_rng(2))
     assert r.evals == 400 and r.feasible
     dyn = r.info["dynamics"]
-    assert dyn and all(d[1] >= 1 and d[2] >= 1 and d[3] >= 1 for d in dyn)  # population, intensity, kick
-    for bad in ({"ties": "other"}, {"kick_floor": "other"}, {"antivirus_mode": "other"}):
+    # population, intensity, strong change >= 1; co-infection probability within its bounds
+    assert dyn and all(d[1] >= 1 and d[2] >= 1 and d[3] >= 1 and 0.1 <= d[4] <= 0.9 for d in dyn)
+    for bad in ({"p_recomb": 1.5}, {"p_min": 0.5}, {"adapt_rate": 0.0}, {"n_initial": 3, "n_strong": 3}):
         with pytest.raises(ValueError):
             DVOAConfig(**bad)
 
 
-def test_basin_floor_raises_the_strong_change_after_fallbacks():
-    """On QAP a 1-move change is undone by the swap local search, so the first version keeps
-    wasting evaluations at the smallest change while the basin floor raises it."""
+def test_adaptation_moves_the_coinfection_probability_and_noadapt_keeps_it():
     p = load("qap", "nug20")
-    params = {"kick_strong": 1, "kick_common": 8}
-    v2 = make("dvoa", params).run(p, 1500, np.random.default_rng(3))
-    v1 = make("dvoa-v1", params).run(p, 1500, np.random.default_rng(3))
-    assert v2.info["basin_fallbacks"] > 0 and v1.info["basin_fallbacks"] == 0
-    assert max(d[3] for d in v2.info["dynamics"]) > 1
-    assert all(d[3] == 1 for d in v1.info["dynamics"])
+    a = make("dvoa").run(p, 1500, np.random.default_rng(3))
+    f = make("dvoa-noadapt").run(p, 1500, np.random.default_rng(3))
+    assert len({round(d[4], 6) for d in a.info["dynamics"]}) > 1
+    assert {d[4] for d in f.info["dynamics"]} == {0.5}
+
+
+def test_basin_floor_raises_the_strong_change_after_fallbacks():
+    """On QAP a 1-move change is undone by the swap local search; the basin floor raises the
+    strong change of the viruses where that happens."""
+    p = load("qap", "nug20")
+    params = {"kick_strong": 1, "kick_common": 8, "use_coinfection": False}
+    on = make("dvoa", params).run(p, 1500, np.random.default_rng(3))
+    off = make("dvoa-nobasin", params).run(p, 1500, np.random.default_rng(3))
+    assert on.info["basin_fallbacks"] > 0 and off.info["basin_fallbacks"] == 0
+    assert max(d[3] for d in on.info["dynamics"]) > 1
+    assert all(d[3] == 1 for d in off.info["dynamics"])
+
+
+def test_immune_cull_keeps_strong_and_prefers_distinct_viruses():
+    from dvoa.algorithms.base import Population
+    from dvoa.algorithms.voa import DistanceCache, immune_cull
+    p = load("qap", "had12")
+    rng = np.random.default_rng(0)
+    best = p.local_search(p.random_solution(rng))[0]
+    pop = Population()
+    pop.add(best, 0.0)
+    clone = best.copy()
+    clone[[0, 1]] = clone[[1, 0]]          # a near-copy of the best, second best quality
+    pop.add(clone, 1.0)
+    far = rng.permutation(p.size)          # a distinct virus of slightly worse quality
+    pop.add(far, 2.0)
+    for k in range(3, 6):
+        pop.add(rng.permutation(p.size), float(k))
+    immune_cull(pop, 4, 1, 1, 2, DistanceCache(p))
+    kept = {x.tobytes() for x in pop.sols}
+    assert len(pop) == 4 and best.tobytes() in kept and far.tobytes() in kept
+
+
+def test_distances_are_zero_for_identical_and_symmetric():
+    for kind, key in (("tsp", "eil51"), ("cvrp", "A-n32-k5"), ("qap", "had12"), ("gap", "c515-1"),
+                      ("top", "p1.3.r"), ("pfsp", "ta001"), ("mkp", "mk5.100-00")):
+        p = load(kind, key)
+        rng = np.random.default_rng(1)
+        a, b = p.random_solution(rng), p.random_solution(rng)
+        assert p.distance(a, a) == 0.0
+        assert 0.0 < p.distance(a, b) <= 1.0
+        if kind in ("qap", "gap", "mkp"):
+            assert p.distance(a, b) == p.distance(b, a)
+
+
+def test_crossovers_return_valid_solutions_and_keep_identical_parents():
+    for kind, key in (("tsp", "eil51"), ("cvrp", "A-n32-k5"), ("qap", "had12"), ("gap", "c515-1"),
+                      ("top", "p1.3.r"), ("pfsp", "ta001"), ("mkp", "mk5.100-00")):
+        p = load(kind, key)
+        rng = np.random.default_rng(2)
+        for _ in range(50):
+            a, b = p.random_solution(rng), p.random_solution(rng)
+            p.validate(p.crossover(a, b, rng))
+        if kind in ("tsp", "qap", "gap", "mkp"):
+            assert np.array_equal(p.crossover(a, a, rng), a)
 
 
 def test_population_ties_newer_first():
@@ -96,18 +150,6 @@ def test_population_ties_newer_first():
     assert [int(x[0]) for x in pop.sols] == [3, 1, 4, 2, 0]
     pop.sort()
     assert [int(x[0]) for x in pop.sols] == [3, 1, 4, 2, 0]  # stable: keeps the current order
-
-
-def test_antivirus_modes_never_remove_strong_and_worse_mode_spares_good_viruses():
-    from dvoa.algorithms.voa import antivirus
-    keys = np.arange(20, dtype=float)  # ascending; mean 9.5
-    for seed in range(200):
-        rng = np.random.default_rng(seed)
-        keep, n = antivirus(keys, 3, rng, "voa")
-        assert keep[:3].all() and n == (~keep).sum()
-        keep, n = antivirus(keys, 3, np.random.default_rng(seed), "worse")
-        assert keep[:10].all()  # every virus better than the mean survives
-        assert n <= 10
 
 
 def test_task_seeds_are_stable_and_distinct():
@@ -202,7 +244,7 @@ def test_figures_from_a_small_results_folder(tmp_path):
     pytest.importorskip("matplotlib")
     from dvoa.bench.figures import make_all
     args = ["run", "--out", str(tmp_path), "--kinds", "qap", "--instances", "had12,had14",
-            "--algorithms", "dvoa,ils,ma,mls,dvoa-v1,dvoa-noav", "--runs", "3", "--evals", "120", "--workers", "2"]
+            "--algorithms", "dvoa,ils,ma,sa,lahc,mls,dvoa-nocoinf,dvoa-noimmune", "--runs", "3", "--evals", "120", "--workers", "2"]
     bench_main(args)
     paths = make_all(tmp_path)
     names = {p.stem for p in paths}

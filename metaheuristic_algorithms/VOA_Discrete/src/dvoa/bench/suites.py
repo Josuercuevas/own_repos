@@ -1,11 +1,11 @@
 """Instance suites and evaluation budgets of the benchmark protocol (docs/PROTOCOL.md).
 
-TUNING instances are used only to choose parameters (``bench.tune``) and are excluded from the
+TUNING instances are used only to design and tune the algorithms and are excluded from the
 reported comparison. The TEST suite is every other vendored instance that satisfies the size
-rules below; the rules are fixed in advance and applied mechanically. The HELD-OUT suite holds
-larger instances that were never run during the development of DVOA (docs/PROTOCOL.md, Sec. 3):
-they are outside the size rules of the test suite and are run once, with the final design and the
-tuned parameters.
+rules below; the rules are fixed in advance and applied mechanically. The ABLATION suite is a
+fixed, size-stratified third of the test suite (every third test instance in order of size), on
+which the component variants of DVOA are run. The HELD-OUT suite holds larger instances, outside
+the size rules of the test suite, that are run once with the tuned parameters.
 """
 from __future__ import annotations
 
@@ -22,6 +22,10 @@ TUNING: Dict[str, List[str]] = {
     "qap": ["nug28", "tai40a", "sko49", "ste36b"],
     "gap": ["c520-1", "b10200", "d10200", "e10200"],
     "top": ["p4.3.k", "p5.3.r", "p7.2.p"],
+    # one instance of each 20-machine size class (the hardest Taillard classes)
+    "pfsp": ["ta025", "ta055", "ta085"],
+    # one instance per number of constraints, at the three sizes
+    "mkp": ["mk5.100-15", "mk10.250-15", "mk30.500-15"],
 }
 
 HELDOUT: Dict[str, List[str]] = {
@@ -34,14 +38,16 @@ HELDOUT: Dict[str, List[str]] = {
     "qap": ["esc128", "tai150b", "tho150"],
     "gap": [],  # the next larger GAP instances (n = 900) cost about 20 times a test run; none
     "top": [],  # every Chao instance of sets 4-7 with a reference value is already in the test suite
+    "pfsp": [],  # ta111-ta120 (500 x 20): a run costs about 30 times a 200-job run; none
+    "mkp": [],   # every Chu & Beasley instance is in the test or tuning suite
 }
 
 # evaluations (local-search calls) per run = FACTOR * size, at least MIN_EVALS
-FACTOR = {"tsp": 20, "cvrp": 100, "qap": 100, "gap": 50, "top": 100}
+FACTOR = {"tsp": 20, "cvrp": 100, "qap": 100, "gap": 50, "top": 100, "pfsp": 20, "mkp": 10}
 MIN_EVALS = 2000
 
-MAX_SIZE = {"tsp": 1002, "cvrp": 400, "qap": 100, "gap": 400, "top": 1000}
-MIN_SIZE = {"tsp": 100, "cvrp": 1, "qap": 20, "gap": 1, "top": 1}
+MAX_SIZE = {"tsp": 1002, "cvrp": 400, "qap": 100, "gap": 400, "top": 1000, "pfsp": 200, "mkp": 500}
+MIN_SIZE = {"tsp": 100, "cvrp": 1, "qap": 20, "gap": 1, "top": 1, "pfsp": 1, "mkp": 1}
 
 
 @lru_cache(maxsize=None)
@@ -78,12 +84,20 @@ def test_instances(kind: str) -> List[str]:
     return out
 
 
+def ablation_instances(kind: str) -> List[str]:
+    """Every third test instance in order of (size, name), starting with the first."""
+    ordered = sorted(test_instances(kind), key=lambda i: (size(kind, i), i))
+    return ordered[::3]
+
+
 def suite_instances(kind: str, suite: str) -> List[str]:
-    """Instances of ``suite`` ("test", "heldout" or "tuning") for one problem kind."""
+    """Instances of ``suite`` ("test", "ablation", "heldout" or "tuning") for one problem kind."""
     if suite == "test":
         return test_instances(kind)
+    if suite == "ablation":
+        return ablation_instances(kind)
     if suite == "heldout":
         return list(HELDOUT[kind])
     if suite == "tuning":
         return list(TUNING[kind])
-    raise KeyError(f"unknown suite {suite!r}; expected test, heldout or tuning")
+    raise KeyError(f"unknown suite {suite!r}; expected test, ablation, heldout or tuning")

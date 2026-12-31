@@ -20,10 +20,11 @@ import numpy as np
 from ..algorithms import ALGORITHMS, make
 from ..problems import KINDS, load
 from .runner import DEFAULT_SEED, Task, load_runs, params_json, run_tasks
-from .suites import HELDOUT, TUNING, budget, size, suite_instances, test_instances
+from .suites import HELDOUT, TUNING, ablation_instances, budget, size, suite_instances, test_instances
 from .tune import tune, tuned_params
 
-MAIN_ALGORITHMS = "dvoa,ils,ma,mls,dvoa-v1,dvoa-nobasin,dvoa-nodrift,dvoa-noint,dvoa-noav,dvoa-nors"
+MAIN_ALGORITHMS = "dvoa,ils,ma,sa,lahc,mls"
+ABLATION_ALGORITHMS = "dvoa,dvoa-nocoinf,dvoa-noadapt,dvoa-noimmune,dvoa-noint,dvoa-nobasin,dvoa-nodrift,dvoa-nors"
 
 
 def _split(v: str) -> List[str]:
@@ -33,8 +34,8 @@ def _split(v: str) -> List[str]:
 def cmd_list(a):
     for kind in _split(a.kinds):
         test = test_instances(kind)
-        print(f"{kind}: {len(test)} test instances, {len(TUNING[kind])} tuning instances, "
-              f"{len(HELDOUT[kind])} held-out instances")
+        print(f"{kind}: {len(test)} test instances ({len(ablation_instances(kind))} in the ablation "
+              f"suite), {len(TUNING[kind])} tuning instances, {len(HELDOUT[kind])} held-out instances")
         for inst in test if a.verbose else []:
             print(f"   {inst:12s} size {size(kind, inst):5d}  evals {budget(kind, inst)}")
 
@@ -137,7 +138,7 @@ def main(argv=None) -> None:
     p.add_argument("--algorithms", default=MAIN_ALGORITHMS)
     p.add_argument("--kinds", default=",".join(KINDS))
     p.add_argument("--instances", default="", help="comma-separated subset (default: the --suite)")
-    p.add_argument("--suite", default="test", choices=["test", "heldout", "tuning"])
+    p.add_argument("--suite", default="test", choices=["test", "ablation", "heldout", "tuning"])
     p.add_argument("--runs", type=int, default=30)
     p.add_argument("--evals", type=int, default=0, help="override the budget rule")
     p.add_argument("--params", default="", help="tuned.json from `dvoa-bench tune`")

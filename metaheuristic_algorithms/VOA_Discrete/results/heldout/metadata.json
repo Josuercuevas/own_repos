@@ -1,0 +1,20 @@
+[
+  {
+    "time": "2026-12-30T22:24:50-0600",
+    "command": "/Users/josuercuevas/.venvs/dvoa/bin/dvoa-bench run --out results/heldout --suite heldout --params results/tuning/tuned.json --workers 14",
+    "dvoa_version": "1.0.0.dev0",
+    "python": "3.9.6",
+    "numpy": "2.0.2",
+    "numba": "0.60.0",
+    "scipy": "1.13.1",
+    "platform": "macOS-26.7.3-arm64-arm-64bit",
+    "machine": "arm64",
+    "tasks": 3780,
+    "to_run": 3780,
+    "stage": "run",
+    "suite": "heldout",
+    "params_file": "results/tuning/tuned.json",
+    "algorithms": "dvoa,ils,ma,sa,lahc,mls",
+    "kinds": "tsp,cvrp,qap,gap,top,pfsp,mkp"
+  }
+]

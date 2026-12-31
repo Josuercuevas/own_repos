@@ -11,7 +11,8 @@ from dvoa.problems.qap import best_improvement, qap_cost, swap_delta
 
 SAMPLES = [("tsp", "berlin52"), ("tsp", "a280"), ("tsp", "att48"), ("cvrp", "A-n32-k5"),
            ("cvrp", "X-n101-k25"), ("cvrp", "X-n237-k14"), ("qap", "had12"), ("qap", "kra30a"), ("gap", "c515-1"),
-           ("gap", "d05100"), ("top", "p1.2.p"), ("top", "p1.4.p")]
+           ("gap", "d05100"), ("top", "p1.2.p"), ("top", "p1.4.p"), ("pfsp", "ta001"), ("pfsp", "ta055"),
+           ("mkp", "mk5.100-00"), ("mkp", "mk30.250-04")]
 
 
 def independent_objective(p, sol):
@@ -38,6 +39,15 @@ def independent_objective(p, sol):
         ok = all(sum(p.D[a, b] for a, b in zip([0] + q + [p.nc + 1], q + [p.nc + 1])) <= p.tmax + 1e-9
                  for q in paths)
         return float(sum(p.score[c] for q in paths for c in q)), ok
+    if p.kind == "pfsp":
+        C = np.zeros(p.m)
+        for j in sol:
+            for i in range(p.m):
+                C[i] = max(C[i], C[i - 1] if i else 0.0) + p.P[i, j]
+        return float(C[-1]), True
+    if p.kind == "mkp":
+        x = np.asarray(sol, dtype=bool)
+        return float(p.p[x].sum()), bool(np.all(p.W[:, x].sum(axis=1) <= p.b))
     raise AssertionError
 
 
@@ -234,3 +244,41 @@ def test_qap_reference_values_are_reached_by_the_published_permutations():
         assert min(q.key(perm), q.key(np.argsort(perm))) <= ref, name
         checked += 1
     assert checked >= 100
+
+
+def test_taillard_instances_and_best_known_schedules():
+    """The generated Taillard instances reproduce the published first row of ta001, and every
+    best known schedule of the vendored dataset reaches its makespan (= the reference value)."""
+    import csv
+    assert load("pfsp", "ta001").P[0, :10].tolist() == [54, 83, 15, 71, 77, 36, 53, 38, 27, 87]
+    n = 0
+    with open(DATA / "pfsp" / "Taillard_UB_Schedules_v9.csv") as fh:
+        for row in csv.reader(fh, delimiter=";"):
+            if row[0] == "Name":
+                continue
+            p = load("pfsp", row[0].lower())
+            perm = np.array([int(x) - 1 for x in row[7].split()])
+            assert p.key(perm) == float(row[4]) == p.reference.value
+            n += 1
+    assert n == 120
+
+
+def test_pfsp_best_insertion_matches_brute_force():
+    from dvoa.problems.pfsp import best_insertion, makespan
+    p = load("pfsp", "ta012")
+    rng = np.random.default_rng(4)
+    seq = rng.permutation(p.size)
+    job, rest = seq[0], seq[1:].copy()
+    pos, c = best_insertion(rest, len(rest), job, p.P)
+    brute = [makespan(np.insert(rest, k, job), p.P) for k in range(len(rest) + 1)]
+    assert c == min(brute) and brute[pos] == c
+
+
+def test_mkp_lp_bounds_match_an_independent_lp_solve():
+    from scipy.optimize import linprog
+    for key in ("mk5.100-00", "mk10.250-13"):
+        p = load("mkp", key)
+        r = linprog(-p.p, A_ub=p.W, b_ub=p.b, bounds=[(0, 1)] * p.size, method="highs")
+        assert -r.fun == pytest.approx(p.reference.value, rel=1e-8)
+        x = p.local_search(p.random_solution(np.random.default_rng(0)))[0]
+        assert p.objective(x)[1] and p.objective(x)[0] <= p.reference.value

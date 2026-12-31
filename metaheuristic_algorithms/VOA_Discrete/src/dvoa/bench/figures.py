@@ -30,25 +30,34 @@ from . import stats
 from .runner import load_runs
 from .suites import size
 
-KIND_ORDER = ["tsp", "cvrp", "qap", "gap", "top"]
-KIND_LABEL = {"tsp": "TSP", "cvrp": "CVRP", "qap": "QAP", "gap": "GAP", "top": "TOP"}
+KIND_ORDER = ["tsp", "cvrp", "qap", "gap", "top", "pfsp", "mkp"]
+KIND_LABEL = {"tsp": "TSP", "cvrp": "CVRP", "qap": "QAP", "gap": "GAP", "top": "TOP", "pfsp": "PFSP",
+              "mkp": "MKP"}
 
 # Fixed identity per algorithm (validated categorical order; never re-assigned by rank).
 STYLE = {
-    "dvoa":        dict(color="#257de0", marker="o", ls="-",  label="DVOA"),
-    "ils":         dict(color="#f47230", marker="s", ls="--", label="ILS"),
-    "ma":          dict(color="#00b894", marker="^", ls="-.", label="MA"),
-    "mls":         dict(color="#f2a600", marker="D", ls=":",  label="MLS"),
-    "dvoa-v1":     dict(color="#6a4ce2", marker="v", ls="--", label="DVOA, first version"),
-    "dvoa-nobasin": dict(color="#6a4ce2", marker="<", ls="-.", label="DVOA, no basin floor"),
-    "dvoa-nodrift": dict(color="#00b894", marker=">", ls=":", label="DVOA, no plateau drift"),
-    "dvoa-noint":  dict(color="#ee7fac", marker="P", ls="-.", label="DVOA, no intensity"),
-    "dvoa-noav":   dict(color="#008a17", marker="X", ls=":",  label="DVOA, no antivirus"),
-    "dvoa-nors":   dict(color="#ec4647", marker="*", ls=(0, (5, 1)), label="DVOA, no restart"),
+    "dvoa":   dict(color="#257de0", marker="o", ls="-",  label="DVOA"),
+    "ils":    dict(color="#f47230", marker="s", ls="--", label="ILS"),
+    "ma":     dict(color="#00b894", marker="^", ls="-.", label="MA"),
+    "sa":     dict(color="#f2a600", marker="v", ls=":",  label="SA"),
+    "lahc":   dict(color="#ee7fac", marker="P", ls=(0, (5, 1)), label="LAHC"),
+    "mls":    dict(color="#008a17", marker="D", ls=(0, (1, 2)), label="MLS"),
+    "dvoa-nocoinf":  dict(color="#6a4ce2", marker="<", ls="--", label="DVOA, no co-infection"),
+    "dvoa-noadapt":  dict(color="#6a4ce2", marker=">", ls=":",  label="DVOA, no adaptation"),
+    "dvoa-noimmune": dict(color="#6a4ce2", marker="X", ls="-.", label="DVOA, no immune system"),
+    "dvoa-noint":    dict(color="#6a4ce2", marker="P", ls="-.", label="DVOA, no intensity"),
+    "dvoa-nobasin":  dict(color="#6a4ce2", marker="h", ls=":",  label="DVOA, no basin floor"),
+    "dvoa-nodrift":  dict(color="#6a4ce2", marker="d", ls="--", label="DVOA, no plateau drift"),
+    "dvoa-nors":     dict(color="#6a4ce2", marker="*", ls=(0, (5, 1)), label="DVOA, no restart"),
 }
-MAIN = ["dvoa", "ils", "ma", "mls"]
+MAIN = ["dvoa", "ils", "ma", "sa", "lahc", "mls"]
 INK, INK2, GRID = "#191919", "#666666", "#e6e6e6"
 Q05 = {2: 1.960, 3: 2.343, 4: 2.569, 5: 2.728, 6: 2.850, 7: 2.949, 8: 3.031, 9: 3.102, 10: 3.164}
+
+
+def _width(res) -> float:
+    """Figure width in inches: a 7-inch text width, wider when there are many problem panels."""
+    return max(7.0, 1.45 * len(res.kinds))
 
 
 GAP_FLOOR = 1e-3  # gaps below this (including 0) are drawn at the floor of the log axis
@@ -141,7 +150,7 @@ def fig_convergence(res: Results, out: Path, algorithms: Sequence[str] = MAIN):
     plt = _setup()
     algs = _present(res, algorithms)
     grid = np.linspace(0, 1, 101)
-    fig, axes = plt.subplots(1, len(res.kinds), figsize=(7.0, 1.9), squeeze=False)
+    fig, axes = plt.subplots(1, len(res.kinds), figsize=(_width(res), 1.9), squeeze=False)
     for ax, kind in zip(axes[0], res.kinds):
         insts = res.instances(kind, algs)
         if not insts:
@@ -193,7 +202,7 @@ def fig_ranks(res: Results, out: Path, algorithms: Sequence[str] = MAIN, name: s
     plt = _setup()
     algs = _present(res, algorithms)
     k = len(algs)
-    fig, axes = plt.subplots(1, len(res.kinds), figsize=(7.0, 2.0), sharey=True, squeeze=False)
+    fig, axes = plt.subplots(1, len(res.kinds), figsize=(_width(res), 2.0), sharey=True, squeeze=False)
     for ax, kind in zip(axes[0], res.kinds):
         avg, n = average_ranks(res, kind, algs)
         cd = Q05.get(k, np.nan) * np.sqrt(k * (k + 1) / (6.0 * max(n, 1)))
@@ -230,7 +239,7 @@ def fig_ranks(res: Results, out: Path, algorithms: Sequence[str] = MAIN, name: s
 def fig_gap_ecdf(res: Results, out: Path, algorithms: Sequence[str] = MAIN):
     plt = _setup()
     algs = _present(res, algorithms)
-    fig, axes = plt.subplots(1, len(res.kinds), figsize=(7.0, 1.9), squeeze=False, sharey=True)
+    fig, axes = plt.subplots(1, len(res.kinds), figsize=(_width(res), 1.9), squeeze=False, sharey=True)
     for ax, kind in zip(axes[0], res.kinds):
         insts = res.instances(kind, algs)
         for a in algs:
@@ -256,15 +265,16 @@ def fig_gap_ecdf(res: Results, out: Path, algorithms: Sequence[str] = MAIN):
 
 
 def fig_ablation(res: Results, out: Path, ref: str = "dvoa",
-                 variants: Sequence[str] = ("dvoa-v1", "dvoa-nobasin", "dvoa-nodrift", "dvoa-noint",
-                                            "dvoa-noav", "dvoa-nors")):
+                 variants: Sequence[str] = ("dvoa-nocoinf", "dvoa-noadapt", "dvoa-noimmune",
+                                            "dvoa-noint", "dvoa-nobasin", "dvoa-nodrift",
+                                            "dvoa-nors")):
     """Diverging bars: instances where the full DVOA is significantly better (right) or worse
     (left) than each variant; the grey middle is no significant difference."""
     plt = _setup()
     vs = _present(res, variants)
     if ref not in res.algorithms or not vs:
         return []
-    fig, axes = plt.subplots(1, len(res.kinds), figsize=(7.0, 0.32 * len(vs) + 0.9), sharey=True,
+    fig, axes = plt.subplots(1, len(res.kinds), figsize=(_width(res), 0.32 * len(vs) + 0.9), sharey=True,
                              squeeze=False)
     for ax, kind in zip(axes[0], res.kinds):
         insts = res.instances(kind, [ref] + list(vs))
@@ -308,8 +318,9 @@ def fig_dynamics(res: Results, out: Path, alg: str = "dvoa"):
     if not kinds:
         return []
     grid = np.linspace(0, 1, 51)
-    panels = [("population size", 1), ("intensity $I$", 2), ("mean strong change\n(kick moves)", 3)]
-    fig, axes = plt.subplots(len(panels), len(kinds), figsize=(7.0, 4.2), sharex=True, squeeze=False)
+    panels = [("population size", 1), ("intensity $I$", 2), ("mean strong change\n(kick moves)", 3),
+              ("co-infection\nprobability $p$", 4)]
+    fig, axes = plt.subplots(len(panels), len(kinds), figsize=(_width(res), 5.4), sharex=True, squeeze=False)
     for col, kind in enumerate(kinds):
         insts = sorted({r["instance"] for r in rows[kind]}, key=lambda i: (size(kind, i), i))
         inst = insts[len(insts) // 2]
@@ -339,7 +350,7 @@ def fig_dynamics(res: Results, out: Path, alg: str = "dvoa"):
 def fig_runtime(res: Results, out: Path, algorithms: Sequence[str] = MAIN):
     plt = _setup()
     algs = _present(res, algorithms)
-    fig, axes = plt.subplots(1, len(res.kinds), figsize=(7.0, 1.9), squeeze=False)
+    fig, axes = plt.subplots(1, len(res.kinds), figsize=(_width(res), 1.9), squeeze=False)
     for ax, kind in zip(axes[0], res.kinds):
         insts = res.instances(kind, algs)
         xs = np.array([size(kind, i) for i in insts], float)
